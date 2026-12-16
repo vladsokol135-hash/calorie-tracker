@@ -16,6 +16,7 @@
 <h2>Что съел?</h2>
 <textarea id="text" rows="3" placeholder="например: два банана и тарелка борща"></textarea>
 <button id="go">Разобрать</button>
+<button id="mic">🎤 Диктовать</button>
 <p id="status"></p>
 <ul id="items"></ul>
 <div id="actions" hidden>
@@ -54,13 +55,17 @@ function reset() {
   $('actions').hidden = true;
 }
 
-$('go').onclick = async () => {
+$('go').onclick = () => {
   const text = $('text').value.trim();
-  if (!text) return;
+  if (text) run({ text });
+};
+
+async function run(payload) {
   reset();
   $('status').textContent = 'Разбираю…';
   try {
-    const data = await api({ text });
+    const data = await api(payload);
+    if (payload.audio && data.transcript) $('text').value = data.transcript;
     let total = 0;
     for (const it of data.items) {
       const li = document.createElement('li');
@@ -87,6 +92,71 @@ $('go').onclick = async () => {
   } catch (e) {
     $('status').textContent = 'Ошибка: ' + e.message;
   }
+}
+
+let rec = null, chunks = [], stream = null;
+
+async function toWav(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const rate = 16000;
+  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * rate), rate);
+  const src = off.createBufferSource();
+  src.buffer = buf;
+  src.connect(off.destination);
+  src.start();
+  const data = (await off.startRendering()).getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVEfmt ');
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data');
+  out.setUint32(40, data.length * 2, true);
+  for (let i = 0; i < data.length; i++) {
+    const s = Math.max(-1, Math.min(1, data[i]));
+    out.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return out.buffer;
+}
+
+function toBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+$('mic').onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    $('status').textContent = 'Нет доступа к микрофону';
+    return;
+  }
+  chunks = [];
+  rec = new MediaRecorder(stream);
+  rec.ondataavailable = e => chunks.push(e.data);
+  rec.onstop = async () => {
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, { type: rec.mimeType });
+    rec = null;
+    $('mic').textContent = '🎤 Диктовать';
+    try {
+      $('status').textContent = 'Обрабатываю запись…';
+      const audio = toBase64(await toWav(blob));
+      await run({ audio });
+    } catch (e) {
+      $('status').textContent = 'Ошибка: ' + e.message;
+    }
+  };
+  rec.start();
+  $('mic').textContent = '⏹ Стоп';
+  $('status').textContent = 'Слушаю… нажми «Стоп», когда закончишь';
 };
 
 $('save').onclick = async () => {
