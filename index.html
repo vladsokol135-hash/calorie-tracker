@@ -77,7 +77,11 @@ async function run(payload) {
         li.className = 'skip';
       } else {
         total += it.kcal;
-        li.textContent = it.name + ' — ' + it.grams + ' г: ' + it.kcal +
+        let how = '';
+        if (it.unit !== 'г' && it.unit !== 'мл') {
+          how = ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')';
+        }
+        li.textContent = it.name + how + ' — ' + it.grams + ' г: ' + it.kcal +
           ' ккал (Б ' + it.p + ' / Ж ' + it.f + ' / У ' + it.c + ')';
       }
       $('items').appendChild(li);
