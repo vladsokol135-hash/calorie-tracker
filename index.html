@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калории</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 480px; margin: 20px auto; padding: 0 16px; }
+  textarea { width: 100%; font-size: 18px; padding: 8px; box-sizing: border-box; }
+  button { font-size: 18px; padding: 10px 18px; margin-top: 8px; margin-right: 8px; }
+  li { font-size: 18px; margin: 4px 0; }
+  .skip { color: #888; }
+</style>
+</head>
+<body>
+<h2>Что съел?</h2>
+<textarea id="text" rows="3" placeholder="например: два банана и тарелка борща"></textarea>
+<button id="go">Разобрать</button>
+<p id="status"></p>
+<ul id="items"></ul>
+<div id="actions" hidden>
+  <button id="save">Записать</button>
+  <button id="cancel">Отмена</button>
+</div>
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbyEM3_VOBqirkf10id0LqMkmUyjebhCDFs46HqaaXDWqRDpOTB9prxp8JPDBO1LftibGA/exec';
+let current = [];
+const $ = id => document.getElementById(id);
+
+async function api(payload) {
+  let pw = localStorage.getItem('pw');
+  if (!pw) {
+    pw = prompt('Пароль:');
+    if (!pw) throw new Error('нужен пароль');
+    localStorage.setItem('pw', pw);
+  }
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(Object.assign({ password: pw }, payload))
+  });
+  const data = await res.json();
+  if (!data.ok) {
+    if (data.error === 'Неверный пароль') localStorage.removeItem('pw');
+    throw new Error(data.error);
+  }
+  return data;
+}
+
+function reset() {
+  current = [];
+  $('items').innerHTML = '';
+  $('actions').hidden = true;
+}
+
+$('go').onclick = async () => {
+  const text = $('text').value.trim();
+  if (!text) return;
+  reset();
+  $('status').textContent = 'Разбираю…';
+  try {
+    const data = await api({ text });
+    let total = 0;
+    for (const it of data.items) {
+      const li = document.createElement('li');
+      if (!it.found) {
+        li.textContent = it.name + ' — нет в базе (не будет записано)';
+        li.className = 'skip';
+      } else if (it.grams === null) {
+        li.textContent = it.name + ' — не знаю вес (' + it.quantity + ' ' + it.unit + '), не будет записано';
+        li.className = 'skip';
+      } else {
+        total += it.kcal;
+        li.textContent = it.name + ' — ' + it.grams + ' г: ' + it.kcal +
+          ' ккал (Б ' + it.p + ' / Ж ' + it.f + ' / У ' + it.c + ')';
+      }
+      $('items').appendChild(li);
+    }
+    current = data.items.filter(it => it.found && it.grams !== null);
+    if (current.length) {
+      $('status').textContent = 'Итого ' + total + ' ккал. Записать?';
+      $('actions').hidden = false;
+    } else {
+      $('status').textContent = 'Нечего записывать.';
+    }
+  } catch (e) {
+    $('status').textContent = 'Ошибка: ' + e.message;
+  }
+};
+
+$('save').onclick = async () => {
+  $('save').disabled = true;
+  try {
+    const data = await api({ action: 'save', items: current });
+    reset();
+    $('text').value = '';
+    $('status').textContent = 'Записано строк: ' + data.saved;
+  } catch (e) {
+    $('status').textContent = 'Ошибка записи: ' + e.message;
+  } finally {
+    $('save').disabled = false;
+  }
+};
+
+$('cancel').onclick = () => {
+  reset();
+  $('status').textContent = '';
+};
+</script>
+</body>
+</html>
