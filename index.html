@@ -619,4 +619,283 @@ function renderProducts() {
     const key = S.sort.key, dir = S.sort.dir;
     list.sort((a, b) => key === 'name' ? byName(a, b) * dir : ((a[key] || 0) - (b[key] || 0)) * dir || byName(a, b));
   } else {
-    list.sort((a, b) => ((a.status ===
+    list.sort((a, b) => ((a.status === 'оценка' ? 0 : 1) - (b.status === 'оценка' ? 0 : 1)) || byName(a, b));
+  }
+
+  const box = $('p-list');
+  box.innerHTML = '';
+  const hd = document.createElement('div');
+  hd.className = 'pt h';
+  hd.innerHTML = PCOLS.map(c =>
+    '<span class="' + (c[0] === 'name' ? '' : 'n') + '" data-s="' + c[0] + '">' + c[1] +
+    (S.sort && S.sort.key === c[0] ? (S.sort.dir > 0 ? ' ↑' : ' ↓') : '') + '</span>').join('');
+  hd.onclick = e => {
+    const c = e.target.closest('[data-s]');
+    if (c) setSort(c.dataset.s);
+  };
+  box.appendChild(hd);
+
+  if (S.edit === 'new') box.appendChild(editCard({ id: '', name: '', synonyms: '', kcal: '', p: '', f: '', c: '', unitGrams: '', status: '' }));
+  list.forEach(p => box.appendChild(S.edit === p.id ? editCard(p) : tableRow(p)));
+  if (!list.length && S.edit !== 'new') {
+    const m = document.createElement('div');
+    m.className = 'msg';
+    m.textContent = 'Ничего не найдено.';
+    box.appendChild(m);
+  }
+}
+$('p-search').oninput = renderProducts;
+$('p-chips').onclick = e => {
+  const b = e.target.closest('[data-f]');
+  if (b) { S.pf = b.dataset.f; renderProducts(); }
+};
+$('p-add').onclick = () => { S.edit = 'new'; renderProducts(); };
+
+/* ---------- настройки ---------- */
+
+function fillSettings() {
+  const s = S.stats ? S.stats.settings : { kcal: 2000, p: 110, f: 65, c: 220 };
+  $('set-kcal').value = s.kcal; $('set-p').value = s.p; $('set-f').value = s.f; $('set-c').value = s.c;
+  $('set-status').textContent = '';
+}
+$('set-save').onclick = async () => {
+  $('set-save').disabled = true;
+  try {
+    await api({ action: 'settings_save', settings: { kcal: $('set-kcal').value, p: $('set-p').value, f: $('set-f').value, c: $('set-c').value } });
+    await loadStats();
+    $('set-status').textContent = 'Сохранено.';
+  } catch (e) {
+    $('set-status').textContent = 'Ошибка: ' + e.message;
+  } finally {
+    $('set-save').disabled = false;
+  }
+};
+
+/* ---------- ввод еды ---------- */
+
+const tx = $('tx');
+
+function syncClear() {
+  $('clr').hidden = !tx.value || !$('rec').hidden;
+}
+
+function fit() {
+  tx.style.height = 'auto';
+  tx.style.height = Math.min(tx.scrollHeight, 132) + 'px';
+  syncClear();
+}
+tx.addEventListener('input', fit);
+tx.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('send').click();
+});
+$('clr').onclick = () => {
+  tx.value = '';
+  fit();
+  tx.focus();
+};
+
+function how(it) {
+  return (it.unit !== 'г' && it.unit !== 'мл')
+    ? ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')' : '';
+}
+
+function hidePreview() {
+  S.items = [];
+  $('preview').hidden = true;
+  $('pv-list').innerHTML = '';
+  fitBar();
+}
+
+function renderPreview(items) {
+  let total = 0;
+  let h = '';
+  items.forEach(it => {
+    if (!it.found) {
+      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не нашёл, не будет записано</span></div>';
+    } else if (it.grams === null) {
+      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не знаю вес (' + it.quantity + ' ' + esc(it.unit) + '), не будет записано</span></div>';
+    } else {
+      total += it.kcal;
+      h += '<div class="pvi"><div><div>' + (it.estimate ? '<span class="warn">≈</span> ' : '') + esc(it.name) + esc(how(it)) +
+        (it.newProduct ? '<span class="badge">новый, оценка</span>' : (it.estimate ? '<span class="badge">оценка</span>' : '')) +
+        '</div><div class="hint">' + it.grams + ' г · Б ' + n1(it.p) + ' · Ж ' + n1(it.f) + ' · У ' + n1(it.c) +
+        '</div></div><div>' + it.kcal + ' ккал</div></div>';
+    }
+  });
+  S.items = items.filter(it => it.found && it.grams !== null);
+  if (!S.items.length) {
+    setStatus('Нечего записывать.');
+    $('preview').hidden = false;
+    $('pv-list').innerHTML = h;
+    $('pv-total').textContent = '';
+    $('pv-save').hidden = true;
+  } else {
+    setStatus('');
+    $('pv-list').innerHTML = h;
+    $('pv-total').textContent = 'Итого ' + total + ' ккал';
+    $('pv-save').hidden = false;
+    $('preview').hidden = false;
+  }
+  fitBar();
+}
+
+async function run(payload) {
+  hidePreview();
+  setStatus('Разбираю…');
+  try {
+    const data = await api(payload);
+    if (payload.audio && data.transcript) { tx.value = data.transcript; fit(); }
+    renderPreview(data.items);
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message);
+  }
+}
+
+$('send').onclick = () => {
+  const text = tx.value.trim();
+  if (text) run({ text });
+};
+
+$('pv-save').onclick = async () => {
+  $('pv-save').disabled = true;
+  try {
+    const data = await api({ action: 'save', items: S.items });
+    hidePreview();
+    tx.value = ''; fit();
+    setStatus('Записано строк: ' + data.saved +
+      (data.created ? '. Новых продуктов: ' + data.created + ', проверь их во вкладке «Продукты»' : ''));
+    await loadStats();
+  } catch (e) {
+    setStatus('Ошибка записи: ' + e.message);
+  } finally {
+    $('pv-save').disabled = false;
+  }
+};
+$('pv-cancel').onclick = () => { hidePreview(); setStatus(''); };
+
+/* ---------- голос ---------- */
+
+let rec = null, chunks = [], stream = null, actx = null, waveTimer = null, clockTimer = null, sec = 0, hs = [];
+
+async function toWav(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const rate = 16000;
+  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * rate), rate);
+  const src = off.createBufferSource();
+  src.buffer = buf;
+  src.connect(off.destination);
+  src.start();
+  const data = (await off.startRendering()).getChannelData(0);
+  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); out.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVEfmt ');
+  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
+  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
+  out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data');
+  out.setUint32(40, data.length * 2, true);
+  for (let i = 0; i < data.length; i++) {
+    const s = Math.max(-1, Math.min(1, data[i]));
+    out.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+  }
+  return out.buffer;
+}
+
+function toBase64(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(bin);
+}
+
+function paintWave() {
+  $('wave').innerHTML = hs.map(x => '<span style="height:' + x + 'px"></span>').join('');
+}
+
+function recUI(on) {
+  $('micw').classList.toggle('recording', on);
+  $('mic').classList.toggle('on', on);
+  $('mic').innerHTML = on ? ICONS.stop : ICONS.mic;
+  $('rec').hidden = !on;
+  tx.hidden = on;
+  $('send').hidden = on;
+  syncClear();
+}
+
+function startWave() {
+  hs = new Array(40).fill(3);
+  let level = () => 3 + Math.random() * 16;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = actx.createAnalyser();
+    an.fftSize = 256;
+    actx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    level = () => {
+      an.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) { const x = (buf[i] - 128) / 128; s += x * x; }
+      return 3 + Math.min(16, Math.sqrt(s / buf.length) * 100);
+    };
+  } catch (e) { /* запасной вариант: случайные волны */ }
+  paintWave();
+  waveTimer = setInterval(() => { hs.shift(); hs.push(Math.round(level())); paintWave(); }, 80);
+}
+
+function stopTimers() {
+  clearInterval(waveTimer);
+  clearInterval(clockTimer);
+  if (actx) { try { actx.close(); } catch (e) {} actx = null; }
+}
+
+$('mic').onclick = async () => {
+  if (rec) { rec.stop(); return; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    setStatus('Нет доступа к микрофону');
+    return;
+  }
+  hidePreview();
+  chunks = [];
+  const r = new MediaRecorder(stream);
+  rec = r;
+  r.ondataavailable = e => chunks.push(e.data);
+  r.onstop = async () => {
+    stopTimers();
+    stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(chunks, { type: r.mimeType });
+    rec = null;
+    recUI(false);
+    try {
+      setStatus('Обрабатываю запись…');
+      const audio = toBase64(await toWav(blob));
+      await run({ audio });
+    } catch (e) {
+      setStatus('Ошибка: ' + e.message);
+    }
+  };
+  r.start();
+  recUI(true);
+  setStatus('');
+  sec = 0;
+  $('tm').textContent = '0:00';
+  startWave();
+  clockTimer = setInterval(() => {
+    sec++;
+    $('tm').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    if (sec >= 120 && rec) rec.stop();
+  }, 1000);
+};
+
+/* ---------- старт ---------- */
+
+show('today');
+fit();
+loadStats();
+</script>
+</body>
+</html>
