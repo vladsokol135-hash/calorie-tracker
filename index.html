@@ -126,11 +126,7 @@ button.n100:disabled{opacity:1}
 #food button{font-size:inherit;display:block;text-align:left;min-height:35px;width:100%;overflow-wrap:anywhere}
 .ai{display:inline-block}
 #empty,.empty{text-align:center;color:var(--muted);padding:20px 12px}
-#statBars{display:grid;grid-template-columns:repeat(var(--n),minmax(42px,1fr));min-width:calc(var(--n) * 42px);position:relative;margin:20px 0 6px}
-#statScroll{overflow-x:auto}
-#statBars:before{content:"";position:absolute;top:calc(20px + var(--goal));left:0;right:0;opacity:.65;border-top:1px dashed var(--muted)}
 .col{min-width:0}.col .shaft{align-items:flex-end}
-#statBars .shaft{height:120px}
 .col:not(.cur):last-child i{background:var(--pick)}
 .col:not(.cur):last-child,.col:not(.cur):last-child small{color:var(--ink)}
 .col.over i,#bars .col.over:not(.cur):last-child i{background:var(--danger)}
@@ -215,7 +211,6 @@ summary{cursor:pointer;font-size:14px;color:var(--green);padding:10px 0}
 #suggest{max-height:min(395px,48dvh)}
 #suggest .prodRow b{overflow-wrap:anywhere}
 #mac .used{white-space:nowrap}
-#statBars .col.over i{background:var(--danger)}
 td:not(:first-child){padding-inline:1.5px}
 td:last-child{padding-right:4px}
 @media(max-width:370px){.portion{flex-wrap:wrap}.step{max-width:155px}.step button{min-width:34px}#cal small{font-size:11px}#mac .used{font-size:10.8px}table{font-size:11.7px}.ai{font-size:10px}}
@@ -233,9 +228,76 @@ td:last-child{padding-right:4px}
 .ingredients .ai{font-size:10px}
 #suggest .prodRow:active{background:var(--soft)}
 #dialog #content{overflow-wrap:anywhere}
-#statBars.week{grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
 #mac button{min-width:0}
-@media(max-width:360px){#statBars .col{font-size:10px}.ingredients{font-size:11px}.ingredients .partName{font-size:12px}dialog{padding-inline:12px}#log{padding-inline:3px}td:not(:first-child){font-size:11px}}
+@media(max-width:360px){.ingredients{font-size:11px}.ingredients .partName{font-size:12px}dialog{padding-inline:12px}#log{padding-inline:3px}td:not(:first-child){font-size:11px}}
+
+/* Дневник */
+#food time{display:block;font-size:11.5px;line-height:1.2;margin-top:3px;font-weight:500;color:var(--muted);letter-spacing:.05px}
+#food td:first-child{padding-block:5px}
+#food button{min-height:37px;line-height:1.28;letter-spacing:-.2px}
+#food .ai{line-height:1.12}
+#dialog .mealClock{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;font-size:14px;color:var(--muted);gap:8px}
+#mealTime{width:auto;max-width:54%;font-weight:650;color:var(--green);background:var(--panel);border:none;padding:8px 10px;min-height:39px;margin:0}
+#mealTime::-webkit-date-and-time-value{text-align:center}
+#analytics,#analytics *{scrollbar-width:none}
+#analytics::-webkit-scrollbar,#analytics *::-webkit-scrollbar{height:0;width:0;display:none}
+#analytics{overflow-y:auto;overflow-x:hidden;padding:12px 13px}
+#trends{padding:10px 0 9px;margin:11px 0}
+#trends>.apart{margin:0 16px}
+#trends .periodLine{color:var(--muted);font-size:12.5px;gap:4px}
+#calendar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);min-height:34px}
+#calendar svg{width:16px;height:16px;flex-shrink:0}
+#grouping{white-space:nowrap}
+#trends #statSummary{margin-top:6px}
+#statSummary strong{display:block;font-size:clamp(22px,6vw,25px);font-weight:720;letter-spacing:-.6px}
+#statSummary small{display:block;font-size:12.5px;margin-top:2px}
+#statSummary span{font-size:13px;font-weight:600;color:var(--pick);background:var(--light);padding:8px 11px;border-radius:20px}
+#trendPlot{cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#trendPlot:focus-visible{outline:2px solid var(--pick);outline-offset:-3px}
+#trendPlot svg{width:100%;height:auto;display:block;fill:initial;stroke:none;stroke-width:initial;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+#trendPlot text{stroke:none;letter-spacing:-.15px}
+#inspect{display:flex;align-items:stretch;border-radius:13px;background:var(--light);margin:6px 12px 0;min-height:42px;color:var(--pick)}
+#stepAhead,#stepBack{width:40px;font-size:24px;font-weight:500;border-radius:12px;line-height:1}
+#inspect button:disabled{opacity:.25}
+#openPoint,.weekDay{display:flex;align-items:center;gap:5px;flex:1;justify-content:space-between;min-width:0;font-size:13.5px;font-weight:560;border-radius:9px}
+#openPoint b,.weekDay b{margin-left:auto;white-space:nowrap;font-weight:680}
+#openPoint .arrow{display:none}
+.weekDay{width:100%;min-height:48px;border-top:1px solid var(--line);font-size:15px;text-align:left}
+.weekDay .arrow{font-size:21px;margin-left:5px;color:var(--green)}
+.excessValue{color:var(--red)}
+#trends #frequency,#trends #bestRun{font-size:14px;letter-spacing:-.22px;line-height:1.3;gap:5px;margin-top:15px}
+#trends #bestRun{margin-top:13px;padding-top:11px;border-top:1px solid var(--line);align-items:baseline}
+#frequency b,#bestRun b{font-size:14.5px;font-weight:680;text-align:right}
+#frequency em{font-style:normal;color:var(--pick);font-weight:680}
+#bestRun small{font-size:12px;display:block;letter-spacing:0;color:var(--muted);margin-top:2px}
+#runMeter{height:5px;margin:8px 16px 0;border-radius:4px;background:var(--light)}
+#runMeter i{display:block;height:100%;background:var(--pick);border-radius:4px}
+.calculation{margin:6px 16px 0;display:flex;align-items:center;gap:6px;min-height:29px;color:var(--muted);font-size:12px;text-align:left}
+.calculation:after{content:"i";border:1px solid currentColor;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;font-size:10.5px;font-weight:650;flex:none;line-height:1}
+#analytics .panel:last-child{margin-top:12px}
+@media(max-width:370px){
+ #analytics{padding-inline:8px}
+ #trends>.apart{margin-inline:11px}
+ #runMeter,.calculation{margin-inline:11px}
+ #trends #frequency,#trends #bestRun,#frequency b,#bestRun b{font-size:13px}
+ #openPoint{font-size:12.4px}
+ #stepAhead,#stepBack{width:30px}
+ #statSummary span{font-size:12px;padding:7px 9px}
+ #calendar,#grouping{font-size:11.7px}
+ #food time{font-size:11px}
+}
+#trendPlot .barLabels text{stroke:#fff;stroke-width:3px;paint-order:stroke fill;stroke-linejoin:round}
+#frequency b{white-space:nowrap}
+#frequency span{min-width:0}
+@media(max-width:389px){
+ #frequency b{font-size:13.4px}
+ #trends #frequency{font-size:13.4px}
+}
+@media(max-width:348px){
+ #frequency b,#trends #frequency{font-size:12.4px}
+ #trends>.apart{margin-inline:9px}
+ #inspect{margin-inline:7px}
+}
 </style>
 </head><body>
 <div id="splash">Открываю дневник…</div>
@@ -259,11 +321,19 @@ td:last-child{padding-right:4px}
 </section></main>
 <main id="analytics" hidden>
 <div id="statControls"></div>
-<section class="card panel">
- <div id="statSummary"></div>
- <div id="statScroll"><div id="statBars"></div></div>
- <p id="weekCount"></p><small>Среднее за завершённые дни с записями. Нажми на столбец, чтобы открыть день.</small>
- <button id="calendar" class="link">Выбрать дату</button>
+<section class="card panel" id="trends">
+ <div class="apart periodLine"><button id="calendar" aria-label="Выбрать дату в дневнике"></button><span id="grouping"></span></div>
+ <div id="statSummary" class="apart"></div>
+ <div id="trendPlot" role="slider" aria-label="Выбор даты на графике" aria-orientation="horizontal" tabindex="0"></div>
+ <div id="inspect">
+  <button id="stepBack" aria-label="Назад по графику">‹</button>
+  <button id="openPoint"></button>
+  <button id="stepAhead" aria-label="Вперёд по графику">›</button>
+ </div>
+ <div id="frequency" class="apart"></div>
+ <div id="runMeter"><i></i></div>
+ <div id="bestRun" class="apart"></div>
+ <button id="rules" class="calculation">Как считаем</button>
 </section>
 <section class="card panel"><div class="apart"><h2>Вес</h2><button id="addW" class="link">+ Записать</button></div>
 <div class="line"><b id="weightNow"></b><small id="weightDiff"></small></div><div id="weightGraph"></div></section>
@@ -533,12 +603,17 @@ function demoData(){
  ['Яйцо',155,13,11,1,55],['Сливочное масло',748,0.5,82.5,0.8,0],['Капуста',27,1.8,0.1,4.7,0],['Картофель',77,2,.1,17,0],['Свёкла',43,1.6,.2,10,0],['Говядина',180,20,11,0,0],
  ['Лук',40,1.1,.1,9.3,0],['Морковь',40,1,.2,9.6,0],['Томатная паста',84,4,.4,16,0],['Масло',900,0,100,0,0]];
  d.products=products.map(([name,kcal,p,f,c,unit],i)=>({id:String(i+1),name,kcal,p,f,c,unit,est:i===0,synonyms:({4:'гречка, гречки',6:'банана, бананов',7:'творог',10:'грудка',11:'яйца, яиц'})[i]||''}));
- for(let n=29;n>=0;n--){
-  const date=shift(t,-n),g=n? [150+(n*67)%300,150,180+30*(n%5),125,180,115+(n%3)*60]:[400,240,300,200,300,150];
+ const recent=[1570,1710,1690,1910,1820,2080,1840,1640,1590,1720,1850,1960,2180,2340,2010,1850,1910,1630,1390,1550,1890,2140,1960,1840,1730,1960,2160,1930,1820,2240];
+ for(let n=179;n>=0;n--){
+  const date=shift(t,-n),target=n<30?recent[29-n]:1850+220*Math.sin(n*.17)+130*Math.cos(n*.62)+105*Math.sin(n*1.31);
+  const raw=[300+100*Math.sin(n*2),160,245+55*Math.cos(n),175,230+70*Math.cos(n*1.8),170+65*Math.sin(n*.7)];
+  const scale=target/raw.reduce((v,g,j)=>v+g*d.products[j].kcal/100,0);
+  const g=n?raw.map(x=>5*Math.round(x*scale/5)):[400,240,300,200,300,150];
+  const times=['20:35','17:10','13:45','10:20','08:30','08:30'];
   g.forEach((grams,j)=>{
-   const p=d.products[j];d.log.push({id:idNew(),pid:p.id,name:p.name,est:p.est,g:grams,at:date+'T'+pad(18-j*2)+':20:00',...per(p,grams)});
+   const p=d.products[j];d.log.push({id:idNew(),pid:p.id,name:p.name,est:p.est,g:grams,at:date+'T'+times[j]+':00',...per(p,grams)});
   });
-  d.weights.push({id:idNew(),at:date+'T09:00:00',kg:round(81.2+n*.035+Math.sin(n)*.25)});
+  d.weights.push({id:idNew(),at:date+'T09:00:00',kg:round(81.2+n*.015+Math.sin(n)*.25+Math.sin(n*.15)*.26)});
  }
  const parts=d.products.slice(13).map((p,i)=>({...p,pid:p.id,g:[300,400,300,400,100,150,50,20][i]}));
  apply(d,{id:idNew(),dish:{id:'dish-'+idNew(),name:'Борщ домашний',total:3000,parts,at:shift(t,-1)+'T10:00:00'}});
@@ -567,10 +642,10 @@ function aggregate(){
 function chartData(end,n){
  return Array.from({length:n},(_,i)=>shift(end,i-n+1)).map(date=>({date,amount:dates.get(date)?.[K[index]]??0}));
 }
-function graph(el,series,big){
+function graph(el,series){
  const [title,unit,col,bg]=meta[index],goal=db.goals[K[index]];
  const max=series.reduce((m,p)=>Math.max(m,p.amount),goal)*1.11;
- const h=big?120:76;
+ const h=76;
  el.style.setProperty('--goal',(h*(1-goal/max))+'px');
  el.style.setProperty('--n',series.length);el.classList.toggle('week',series.length===7);
  el.innerHTML=series.map(({date,amount:v})=>{
@@ -586,7 +661,7 @@ function plot(k){
  st.setProperty('--pick',col);st.setProperty('--light',bg);
  $('title').textContent=title+' · 7 дней';
  $('goal').textContent='Цель '+spaced(db.goals[K[k]])+' '+unit;
- graph($('bars'),chartData(chartEnd,7),false);
+ graph($('bars'),chartData(chartEnd,7));
  $('log').querySelectorAll('tr').forEach(row=>[...row.children].forEach((cell,i)=>cell.classList.toggle('mark',i===k+2)));
  highlight();
 }
@@ -606,33 +681,24 @@ function drawDay(){
   const key=K[i+1],ate=bucket[key],target=db.goals[key],d=round(ate-target);
   return '<button data-k="'+(i+1)+'" aria-controls="above" style="--color:'+c+';--fill:'+['#4389cb','#e29a31','#2bb490'][i]+'"><small>'+label+'</small><strong>'+(d>0?'+':'')+fmt(Math.abs(d))+' г</strong><div class="used">'+fmt(ate)+' / '+fmt(target)+' г</div><span class="track"><i style="width:'+Math.min(100,100*ate/target)+'%"></i></span></button>';
  }).join('');
- $('food').innerHTML=items.map(r=>'<tr data-entry="'+esc(r.id)+'"><td><button aria-label="Изменить '+esc(r.name)+'">'+esc(r.name)+(r.est?' <span class="ai">Оценка ИИ</span>':'')+'</button></td>'+[r.g,...K.map(k=>r[k])].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+ $('food').innerHTML=items.map(r=>'<tr data-entry="'+esc(r.id)+'"><td><button aria-label="Изменить '+esc(r.name)+', '+esc(r.at.slice(11,16))+'">'+esc(r.name)+(r.est?' <span class="ai">Оценка ИИ</span>':'')+'<time datetime="'+esc(r.at)+'">'+esc(r.at.slice(11,16))+'</time></button></td>'+[r.g,...K.map(k=>r[k])].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
  $('empty').hidden=!!items.length;
  plot(index);
 }
 function segments(labels,current,id){
- return '<div class="tabs">'+labels.map(([key,label])=>'<button class="'+(key===current?'sel':'')+'" data-'+id+'="'+key+'">'+esc(label)+'</button>').join('')+'</div>';
+ return '<div class="tabs">'+labels.map(([key,label])=>'<button class="'+(key===current?'sel':'')+'" aria-pressed="'+(key===current)+'" data-'+id+'="'+key+'">'+esc(label)+'</button>').join('')+'</div>';
 }
-function stats(){
- const total=period||Math.max(7,Math.round((Date.parse(today())-Date.parse(firstDay))/86400000)+1);
- const series=chartData(today(),total),[title,unit]=meta[index],goal=db.goals[K[index]];
- const done=series.filter(p=>p.date!==today()&&dates.has(p.date));
- const avg=done.length?round(done.reduce((s,p)=>s+p.amount,0)/done.length):null;
- const ok=done.filter(({amount:v})=>index===1?v>=goal:v<=goal).length;
- $('statControls').innerHTML=segments(meta.map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],period,'period');
- $('statSummary').innerHTML='<div class="apart"><h2>'+title+'</h2><span class="light">Цель '+fmt(goal)+' '+unit+'</span></div><div class="statBig">'+(avg===null?'—':fmt(avg)+' '+unit)+' <small>в среднем</small></div>';
- $('weekCount').textContent=(index===1?'Цель достигнута':'В пределах цели')+' · '+ok+' из '+done.length+' дн.';
- graph($('statBars'),series,true);
+function weightStats(first){
  const recent=new Map();
  [...db.weights].sort((a,b)=>a.at.localeCompare(b.at)).forEach(w=>recent.set(w.at.slice(0,10),w.kg));
- const w=Array.from(recent).filter(([d])=>!period||d>=series[0].date);
+ const w=Array.from(recent).filter(([d])=>!period||d>=first);
  $('weightNow').textContent=w.length?fmt(w.at(-1)[1])+' кг':'Нет записей за период';
  const low=w.reduce((s,x)=>Math.min(s,x[1]),Infinity),high=w.reduce((s,x)=>Math.max(s,x[1]),0);
  const pts=w.map(([date,kg])=>[w.length===1?160:10+300*(Date.parse(date)-Date.parse(w[0][0]))/(Date.parse(w.at(-1)[0])-Date.parse(w[0][0])),low===high?45:10+65*(high-kg)/(high-low)]);
  const diff=w.length?round(w.at(-1)[1]-w[0][1]):0;
  $('weightDiff').textContent=w.length>1?(diff>0?'+':'')+fmt(diff)+' кг за период':'';
  $('weightGraph').innerHTML=w.length?'<svg viewBox="0 0 320 88"><polyline stroke="currentColor" points="'+pts.map(a=>a.join(',')).join(' ')+'"/>'+pts.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="currentColor"><title>'+w[i][0]+' · '+fmt(w[i][1])+' кг</title></circle>').join('')+'</svg><div class="apart muted">'+ruDay(w[0][0])+'<span>'+ruDay(w.at(-1)[0])+'</span></div>':'';
- requestAnimationFrame(()=>{$('statScroll').scrollLeft=$('statScroll').scrollWidth});
+
 }
 function productRow(p,quick=false){
  return '<button class="prodRow" data-'+(quick?'pick':'product')+'="'+esc(p.id)+'"><span><b>'+esc(p.name)+'</b> '+(p.est?'<span class="ai">Оценка ИИ</span>':'')+'<small>'+infoN(p)+'</small>'+
@@ -692,6 +758,235 @@ function weightEdit(){
  showDialog('Записать вес');
  $('content').innerHTML=field('Вес сегодня, кг','kg')+primary('Записать');
  $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),weight:{id:idNew(),kg:readNum('kg'),at:stamp()}});closeDialog()});
+}
+
+// Информация на графике берётся из дневника на устройстве.
+// У недельных точек единицы те же, что у дневной цели.
+const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
+const isSuccess=(amount,k,goal)=>k===1?amount>=goal:amount<=goal;
+const statColors=['#399c77','#5892d0','#dc9439','#30ac92'];
+const statMonth=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const statDow=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+function shortDay(d){return +d.slice(8)+' '+statMonth[+d.slice(5,7)-1]}
+function dateLabel(a,b,year=false){
+ const full=d=>shortDay(d)+' '+d.slice(0,4);
+ if(a.slice(0,4)!==b.slice(0,4))return full(a)+' – '+full(b);
+ return (a===b?shortDay(a):a.slice(0,7)===b.slice(0,7)?+a.slice(8)+'–'+shortDay(b):shortDay(a)+' – '+shortDay(b))+(year?' '+b.slice(0,4):'');
+}
+const dow=date=>new Date(date+'T12:00:00Z').getUTCDay();
+function buildStats(records,first,end,span,k,goal){
+ const length=span||Math.max(1,Math.round((Date.parse(end)-Date.parse(first))/86400000)+1);
+ const start=shift(end,1-length),weekly=length>=90;
+ const days=[],points=[];
+ let sum=0,count=0,success=0,run=0,best=0,bestFrom='',bestTo='';
+ for(let i=0;i<length;i++){
+  const date=shift(start,i),amount=records.get(date)?.[K[k]]??null;
+  const complete=date<end&&amount!==null;
+  const item={date,amount,complete};
+  days.push(item);
+  if(complete){
+   sum+=amount;count++;
+   if(isSuccess(amount,k,goal)){
+    success++;run++;
+    if(run>best){best=run;bestFrom=days[i-run+1].date;bestTo=date}
+   }else run=0;
+  }else run=0;
+  if(!weekly)points.push({from:date,to:date,days:[item],amount,count:amount===null?0:1});
+  else{
+   if(!points.length||dow(date)===1)points.push({from:date,to:date,days:[],sum:0,count:0,amount:null});
+   const week=points[points.length-1];
+   week.days.push(item);week.to=date;
+   if(complete){week.sum+=amount;week.count++}
+  }
+ }
+ if(weekly){
+  for(const w of points)if(w.count)w.amount=round(w.sum/w.count);
+  if(points.length>1&&points[points.length-1].from===end)points.pop();
+ }
+ return {start,end,length,k,goal,weekly,bars:span===7||span===14,points,
+  count,success,best,bestFrom,bestTo,average:count?round(sum/count):null,
+  percent:count?Math.round(100*success/count):null};
+}
+
+const plotLeft=43,plotWidth=347,baseY=175;
+const coord=x=>Math.round(x*100)/100;
+const svText=(str,x,y,size,fill,weight=500,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+esc(str)+'</text>';
+const svPath=(d,c,w,other='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" '+other+'/>';
+const svDot=(x,y,r,c,sw=1.7)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="'+sw+'"/>';
+function plotGeo(model){
+ const {points,goal,bars}=model,n=points.length,highest=points.reduce((m,w)=>Math.max(m,w.amount||0),goal);
+ const step=plotWidth/n;
+ return {
+  x:j=>coord(plotLeft+step*(j+.5)),y:v=>coord(baseY-129*v/(highest*1.08)),
+  barWidth:coord(step*(n===7?.57:.65)),n
+ };
+}
+function graphTicks(model){
+ const {points,bars,length}=model,n=points.length;
+ if(bars&&length===7)return [0,1,2,3,4,5,6];
+ const size=Math.min(n,length>365?4:5);
+ if(size===1)return [0];
+ return Array.from({length:size},(_,i)=>Math.round(i*(n-1)/(size-1)));
+}
+function trendSVG(model){
+ const {k,goal,points,bars,length}=model,{x,y,barWidth,n}=plotGeo(model);
+ const accent=meta[k][2],paint=statColors[k],danger='#df4a55',muted='#597267';
+ const gy=y(goal),labelled=bars&&n===7;
+ const high=v=>k===0&&v>goal;
+ let s='',labels='';
+ for(const v of [0,round(goal/2),goal]){
+  const yy=y(v);
+  s+=svText(fmt(v),36,yy+4,11.8,v===goal?accent:muted,v===goal?650:450,'end');
+  if(v!==goal)s+=svPath('M43 '+yy+'H390','#dfebe4',1);
+ }
+ if(bars){
+  points.forEach(({amount:v},j)=>{
+   if(v===null){s+=svText('–',x(j),168,14,muted,500,'middle');return}
+   const yy=y(v),color=high(v)?danger:paint;
+   s+='<rect x="'+coord(x(j)-barWidth/2)+'" y="'+yy+'" width="'+barWidth+'" height="'+(baseY-yy)+'" rx="4" fill="'+color+'" opacity=".94"/>';
+   if(labelled)labels+=svText(fmt(v),x(j),yy-9,12.4,high(v)?'#c32e37':accent,660,'middle');
+  });
+ }else{
+  s+='<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
+  const sw=n>150?1.6:n>60?2.1:2.7,edges='stroke-linejoin="round" stroke-linecap="round"';
+  // Неизвестные значения оставляем разрывами. Одиночное значение остаётся точкой.
+  for(let a=0;a<n;){
+   if(points[a].amount===null){a++;continue}
+   let b=a;
+   while(b<n-1&&points[b+1].amount!==null)b++;
+   const d='M'+points.slice(a,b+1).map((p,j)=>x(j+a)+' '+y(p.amount)).join('L');
+   if(b>a){
+    const area=d+'L'+x(b)+' '+baseY+'H'+x(a)+'Z';
+    s+='<path fill="url(#trendFill)" d="'+area+'"/>';
+    if(k===0)s+='<path d="'+area+'" clip-path="url(#limitClip)" fill="#ffe0e2"/>';
+    s+=svPath(d,accent,sw,edges);
+    if(k===0)s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip)"');
+   }
+   if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:accent);
+   a=b+1;
+  }
+ }
+ const dashed='stroke-dasharray="4 4" opacity=".75"';
+ s+=svPath('M43 '+gy+'H390','white',2,dashed)+svPath('M43 '+gy+'H390',accent,1.25,dashed);
+ if(labelled)s+='<g class="barLabels">'+labels+'</g>';
+ for(const j of graphTicks(model)){
+  const p=points[j],date=p.from;
+  const lab=labelled?statDow[dow(date)]+' '+Number(date.slice(8)):length>365?statMonth[+date.slice(5,7)-1]+' '+date.slice(2,4):shortDay(date);
+  const anchor=labelled||n===1?'middle':j===0?'start':j===n-1?'end':'middle';
+  s+=svText(lab,anchor==='start'?plotLeft:anchor==='end'?390:x(j),197,labelled?11.6:12.3,muted,500,anchor);
+ }
+ if(points.every(p=>p.amount===null)){
+  s+='<rect x="79" y="83" width="278" height="36" rx="10" fill="#f2f8f4"/>'+svText(model.weekly?'Нет завершённых дней с записями':'Нет записей за период',218,106,14.5,muted,560,'middle');
+ }
+ return '<svg viewBox="'+(labelled?'0 18 408 190':'0 0 408 208')+'" aria-hidden="true">'+s+'<g id="pointCursor"></g></svg>';
+}
+function marker(model,i){
+ const {k,goal,bars,points}=model,{x,y,barWidth,n}=plotGeo(model),xx=x(i),v=points[i].amount;
+ const c=!k&&v>goal?'#c32e37':meta[k][2];
+ const label=v===null?'—':spaced(v);
+ const w=Math.max(40,Math.round(label.length*7.4)+17),bx=Math.max(40,Math.min(402-w,xx-w/2));
+ let s='';
+ if(bars&&n===7)s+='<rect x="'+(xx-23)+'" y="182" width="46" height="21" rx="7" fill="'+c+'" opacity=".12"/>';
+ else{
+  s+=svPath('M'+xx+' 34V175',c,1,'stroke-dasharray="3 3" opacity=".74"');
+  s+='<rect x="'+bx+'" y="7" width="'+w+'" height="23" rx="7" fill="'+c+'"/>'+svText(label,bx+w/2,23,13,'white',650,'middle');
+ }
+ if(v!==null){
+  if(bars)s+='<rect x="'+coord(xx-barWidth/2)+'" y="'+y(v)+'" width="'+barWidth+'" height="'+(baseY-y(v))+'" rx="4" fill="'+c+'"/>';
+  else s+=svDot(xx,y(v),5.3,c,2.1);
+ }
+ return s;
+}
+let trend=null,pointIndex=0,focusDate='';
+function selectPoint(j){
+ const m=trend,n=m.points.length;
+ pointIndex=Math.max(0,Math.min(j,n-1));
+ const p=m.points[pointIndex],unit=meta[m.k][1];
+ const date=m.weekly?dateLabel(p.from,p.to,m.length>365):dateLabel(p.from,p.to,p.from.slice(0,4)!==m.end.slice(0,4));
+ const amount=p.amount===null?'Нет данных':spaced(p.amount)+' '+unit;
+ focusDate=p.to;
+ $('pointCursor').innerHTML=marker(m,pointIndex);
+ $('trendPlot').setAttribute('aria-valuenow',pointIndex+1);
+ $('trendPlot').setAttribute('aria-valuetext',date+', '+amount);
+ $('stepBack').disabled=pointIndex===0;
+ $('stepAhead').disabled=pointIndex===n-1;
+ $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(!m.k&&p.amount>m.goal?'excessValue':'')+'">'+amount+'</b><span class="arrow">›</span>';
+ $('openPoint').setAttribute('aria-label',(m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount);
+}
+function inspectPoint(){
+ const m=trend,p=m.points[pointIndex],unit=meta[m.k][1];
+ if(!m.weekly){goDate(p.from);return}
+ showDialog(dateLabel(p.from,p.to,true));
+ const caption=p.count?'В среднем '+spaced(p.amount)+' '+unit+' в день. В расчёте '+p.count+' '+daysWord(p.count)+' с записями.':'За завершённые дни записей пока нет.';
+ $('content').innerHTML='<p>'+caption+'</p><div id="weekDays">'+p.days.map(d=>{
+  const c=d.amount!==null&&!m.k&&d.amount>m.goal?'excessValue':'';
+  return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===m.end?' · сегодня':'')+'</span><b class="'+c+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
+ }).join('')+'</div>';
+ $('weekDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){closeDialog();goDate(b.dataset.open)}});
+}
+function showRules(){
+ const m=trend,unit=meta[m.k][1];
+ showDialog('Как считаем');
+ $('content').innerHTML='<b>'+meta[m.k][0]+' · '+(m.k===1?'не меньше ':'не больше ')+spaced(m.goal)+' '+unit+' в день</b>'+
+ '<p>Ко всему периоду применяется текущая цель. В среднее и процент входят только завершённые дни с записями. За сегодня результат ещё может измениться.</p>'+
+ '<p>Лучшая серия — максимальное число календарных дней подряд, когда цель выполнена. День без записей прерывает серию.</p>'+
+ (m.weekly?'<p>Точка на графике — среднее за день с понедельника по воскресенье. По краям периода учитывается только его часть. Дни без записей и сегодняшний день в среднее не входят. Нажми на точку, чтобы открыть список дней.</p>':'<p>На графике виден и сегодняшний день. Нажми на график, чтобы открыть день, или проведи пальцем по нему, чтобы посмотреть значения.</p>');
+}
+function bindTrends(){
+ $('stepBack').onclick=()=>selectPoint(pointIndex-1);
+ $('stepAhead').onclick=()=>selectPoint(pointIndex+1);
+ $('openPoint').onclick=act(inspectPoint);
+ $('rules').onclick=showRules;
+ const el=$('trendPlot');
+ const pick=x=>{
+  const r=el.getBoundingClientRect(),j=Math.floor(((x-r.left)*408/r.width-plotLeft)*trend.points.length/plotWidth);
+  if(pointIndex!==Math.max(0,Math.min(j,trend.points.length-1)))selectPoint(j);
+ };
+ let down=null;
+ el.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0)return;
+  down={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};el.setPointerCapture(e.pointerId);
+ };
+ el.onpointermove=e=>{
+  if(down?.id!==e.pointerId)return;
+  if(!down.drag&&Math.abs(e.clientX-down.x)>6)down.drag=true;
+  if(down.drag)pick(e.clientX);
+ };
+ el.onpointerup=act(e=>{
+  if(down?.id!==e.pointerId)return;
+  const tapped=!down.drag&&Math.abs(e.clientX-down.x)<=6&&Math.abs(e.clientY-down.y)<=7;down=null;
+  pick(e.clientX);
+  if(tapped)inspectPoint();
+ });
+ el.onlostpointercapture=el.onpointercancel=()=>{down=null};
+ el.onkeydown=act(e=>{
+  let pos=({ArrowLeft:pointIndex-1,ArrowRight:pointIndex+1,ArrowUp:pointIndex+1,ArrowDown:pointIndex-1,Home:0,End:trend.points.length-1})[e.key];
+  if(pos!==undefined){e.preventDefault();selectPoint(pos)}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPoint()}
+ });
+}
+function stats(){
+ const m=trend=buildStats(dates,firstDay,today(),period,index,db.goals[K[index]]);
+ const [title,unit]=meta[index];
+ $('statControls').innerHTML=segments(meta.map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],period,'period');
+ $('calendar').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>'+dateLabel(m.start,m.end);
+ $('grouping').textContent=m.weekly?'По неделям':'По дням';
+ $('statSummary').innerHTML='<div><strong>'+(m.average===null?'—':spaced(index?m.average:Math.round(m.average))+' '+unit)+'</strong><small>в среднем за день</small></div><span>Цель '+spaced(m.goal)+' '+unit+'</span>';
+ $('trendPlot').innerHTML=trendSVG(m);
+ $('trendPlot').setAttribute('aria-valuemin','1');$('trendPlot').setAttribute('aria-valuemax',m.points.length);
+ $('trendPlot').setAttribute('aria-label',title+(m.weekly?' по неделям':' по дням'));
+ let pos=m.points.findIndex(p=>focusDate>=p.from&&focusDate<=p.to);
+ if(pos===-1){
+  pos=m.points.length-1;
+  while(pos>0&&m.points[pos].amount===null)pos--;
+  if(m.points[pos].amount===null)pos=m.points.length-1;
+ }
+ selectPoint(pos);
+ $('frequency').innerHTML='<span>Цель достигнута</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
+ $('runMeter').firstElementChild.style.width=(m.percent??0)+'%';
+ $('bestRun').innerHTML='<span>Лучшая серия'+(m.best?'<small>'+dateLabel(m.bestFrom,m.bestTo,m.length>365)+'</small>':'')+'</span><b>'+(m.count?m.best+' '+daysWord(m.best)+(m.best>1?' подряд':''):'—')+'</b>';
+ $('rules').textContent=m.count?'За завершённые дни с записями':'Пока нет завершённых дней с записями';
+ weightStats(m.start);
 }
 
 function reveal(show,animate=true){
@@ -804,8 +1099,16 @@ function addItems(arr){
   draft.rows.push(row);
  }
 }
+function timeField(hhmm){
+ return '<label class="mealClock">Время приёма пищи<input id="mealTime" type="time" step="60" value="'+esc(hhmm)+'" required></label>';
+}
+function mealStamp(date,hhmm,initial){
+ need(/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm),'Укажи время приёма пищи.');
+ return date+'T'+hhmm+':'+(hhmm===initial.slice(11,16)?initial.slice(17,19):'00');
+}
 function startDraft(arr,recipeMode,transcript=''){
- draft={rows:[],mealDate:day,recipeMode,name:'',total:'',transcript};
+ const initial=stamp();
+ draft={rows:[],mealDate:day,initial,hhmm:initial.slice(11,16),recipeMode,name:'',total:'',transcript};
  addItems(arr);preview();
 }
 function fromAI(items){
@@ -878,11 +1181,12 @@ function recipeTable(d){
 function preview(){
  const d=draft,rec=d.recipeMode;
  showDialog(rec?'Новое блюдо':d.mealDate===today()?'Новая запись':ruDay(d.mealDate));
- $('content').innerHTML=(rec?field('Название блюда','recipeName',d.name,'text'):'')+
+ $('content').innerHTML=(rec?field('Название блюда','recipeName',d.name,'text'):timeField(d.hhmm))+
  (d.transcript?'<p class="quote">'+esc(d.transcript)+'</p>':'')+
  '<div class="apart"><strong>'+(rec?'Ингредиенты':'Продукты')+'</strong><button id="addMore" class="link">+ Добавить</button></div>'+
  (rec?recipeTable(d):d.rows.map(rowPreview).join(''))+(rec?field('Вес готового блюда без посуды, г','yield',d.total):'')+
  '<div class="sticky"><div id="running" aria-live="polite"></div>'+(!navigator.onLine&&!localDemo?'<small>Без сети. Отправлю в таблицу при подключении.</small>':'')+primary(rec?'Сохранить блюдо':d.mealDate===today()?(!navigator.onLine&&!localDemo?'Записать на устройстве':'Записать'):'Записать за '+ruDay(d.mealDate))+'</div>';
+ if(!rec)$('mealTime').oninput=()=>{d.hhmm=$('mealTime').value};
  if(rec){
   $('content').querySelectorAll('[data-part]').forEach(b=>b.onclick=()=>{
    const i=Number(b.dataset.part);d.expanded=d.expanded===i?null:i;preview();
@@ -980,7 +1284,7 @@ async function saveMeal(){
  if(d.recipeMode){
   op.dish={id:'dish-'+idNew(),name:d.name,total:parseN(d.total),at:stamp(),parts:partsOf(d.rows)};
  }else{
-  const at=d.mealDate+stamp().slice(10);
+  const at=mealStamp(d.mealDate,$('mealTime').value,d.initial);
   op.add=d.rows.map((x,i)=>({id:op.id+'.'+i,pid:x.p.id,g:parseN(x.g),at,before:x.p.parts?null:version(x.p)}));
  }
  await commit(op);
@@ -1055,11 +1359,11 @@ function productForm(p=null,r=null){
 }
 function dishForm(p,r=null){
  showDialog(p.name);
- const available=round(p.left+(r?.g||0));
+ const available=round(p.left+(r?.g||0)),initial=stamp(),mealDay=day;
  $('content').innerHTML='<p>Приготовлено '+ruDay(p.at.slice(0,10))+(p.closed?' · Архив':'')+'</p><div class="calc"><small>Осталось в кастрюле</small><div class="stock">'+spaced(p.left)+' г <small>из '+spaced(p.total)+' г</small></div><span class="track"><i style="--fill:var(--green);width:'+100*p.left/p.total+'%"></i></span></div>'+
  '<div class="nutBox"><b>На 100 г</b><small>'+infoN(p)+'</small></div>'+
  ((r||(!p.closed&&p.left))?'<div class="apart"><b>Моя порция</b>'+gramsControl('dishG','Моя порция, г',r?plain(r.g):'')+'</div>'+
- '<p id="dishResult"></p>'+primary(r?'Сохранить за '+ruDay(r.at.slice(0,10)):'Добавить за '+ruDay(day)):'')+
+ (r?'':timeField(initial.slice(11,16)))+'<p id="dishResult"></p>'+primary(r?'Сохранить за '+ruDay(r.at.slice(0,10)):'Добавить за '+ruDay(day)):'')+
  '<details><summary>Состав · '+p.parts.length+'</summary>'+p.parts.map(x=>'<div class="apart mini">'+esc(x.name)+'<b>'+fmt(x.g)+' г</b></div>').join('')+'</details>'+
  (r?'<button class="redLink" id="returnDish">Удалить порцию и вернуть остаток</button>':
  field('Фактический остаток, г','left',plain(p.left))+'<div class="apart"><button class="link" id="adjust">Изменить остаток</button><button id="archive" class="link">'+(p.closed?'Вернуть':'В архив')+'</button></div><p>При нулевом остатке блюдо скрывается. Уже съеденные порции остаются в дневнике.</p>');
@@ -1070,7 +1374,7 @@ function dishForm(p,r=null){
   };$('dishG').oninput();
   $('saveBtn').onclick=act(async()=>{
    const g=readNum('dishG'),id=idNew();
-   await commit(r?{id,entry:{id:r.id,g,before:version(r)}}:{id,add:[{id:id+'.0',g,pid:p.id,at:day+stamp().slice(10)}]});
+   await commit(r?{id,entry:{id:r.id,g,before:version(r)}}:{id,add:[{id:id+'.0',g,pid:p.id,at:mealStamp(mealDay,$('mealTime').value,initial)}]});
    if(!r){$('tx').value='';fitInput()}
    closeDialog();show('today');
   });
@@ -1094,7 +1398,7 @@ function settings(){
  (conflict?'<button class="redLink" id="skip">Пропустить одну конфликтующую правку</button>':'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.0 · UTC+4</p>';
+ '<p>Дневник · версия 2.1 · UTC+4</p>';
  $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),goals:mapN(k=>readNum('goal'+k))});closeDialog()});
  $('syncInfo').textContent=localDemo?'Демо на устройстве':(conflict||syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
  if(localDemo){$('demoReset').onclick=()=>location.reload();return}
@@ -1229,11 +1533,12 @@ function bind(){
  document.querySelector('.summary').onclick=e=>{
   const b=e.target.closest('[data-k]');if(b){plot(+b.dataset.k);reveal(true)}
  };
- for(const id of ['bars','statBars'])$(id).onclick=act(e=>{const b=e.target.closest('[data-date]');if(b)goDate(b.dataset.date)});
+ bindTrends();
+ $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b)goDate(b.dataset.date)});
  $('statControls').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.metric!=null)plot(+b.dataset.metric);
-  if(b.dataset.period!=null)period=+b.dataset.period;
+  if(b.dataset.period!=null&&period!==+b.dataset.period){period=+b.dataset.period;focusDate=''}
   stats();
  };
  $('food').onclick=e=>{
@@ -1281,7 +1586,7 @@ function bind(){
  let previous=today();
  function wake(){
   if(document.hidden)return;
-  if(previous!==today()){if(previous===day)day=today();chartEnd=day;previous=today();render()}
+  if(previous!==today()){if(previous===day)day=today();chartEnd=day;previous=today();focusDate='';render()}
   if(Date.now()-lastSync>120000)syncSoon(250);
  }
  setInterval(wake,120000);document.addEventListener('visibilitychange',wake);

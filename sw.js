@@ -1,7 +1,7 @@
 // Кешируем только оболочку, не запросы и ответы Apps Script.
-const prefix='green-v2:'+self.registration.scope+'::',key=prefix+'4e5857f5e611';
+const prefix='green-v2:'+self.registration.scope+'::',key=prefix+'6680e9766fba';
 const assets=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets))));
+self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  for(const n of await caches.keys())if(n.startsWith(prefix)&&n!==key)await caches.delete(n);
  await self.clients.claim();
