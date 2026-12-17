@@ -113,6 +113,35 @@ button{font:inherit;cursor:pointer}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .g4 input{padding:9px 6px;text-align:center}
 .g4 .lbl{text-align:center}
+
+/* Редактирование КБЖУ в предпросмотре */
+#bar{max-height:95vh;max-height:95dvh;overflow-y:auto}
+.pvl{max-height:46vh;max-height:46dvh;overscroll-behavior:contain}
+.pv{--ink:#6040cf;--tint:#f6f4ff}
+@media(prefers-color-scheme:dark){.pv{--ink:#c2b5ff;--tint:#2b2548}}
+.pvi.meal{display:block;padding:10px 0;line-height:1.4;overflow-wrap:anywhere}
+.meal-title{display:flex;justify-content:space-between;gap:8px;margin-bottom:3px}
+.meal-title>span:last-child{white-space:nowrap}
+.meal100,.meal-form{background:var(--tint);border-radius:9px;margin-top:8px;width:100%;padding:10px}
+.meal100{border:0;display:flex;gap:6px;align-items:center;text-align:left;font-size:12px;color:var(--text2);min-height:44px}
+.meal100 strong,.meal-form strong,.meal100 svg,.undo100{color:var(--ink);font-weight:550}
+.meal100 strong{white-space:nowrap}
+.meal100 svg{font-size:16px;flex:none;margin-left:auto}
+.meal-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.meal-fields input{margin-top:4px;padding:9px 6px;min-width:0}
+.meal-fields input:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.meal-fields input[aria-invalid=true]{border-color:var(--bad)}
+.meal-form .row{justify-content:flex-end;margin-top:8px}
+.meal-form .btn{min-height:40px;border:0}
+.meal-form .done100{background:var(--accent);color:white}
+.meal-form .hint,.meal100{line-height:1.45}
+.meal-note{margin-top:5px;font-size:12px;color:var(--ink)}
+.undo100{background:none;border:0;text-decoration:underline;padding:4px}
+#preview.busy{pointer-events:none;opacity:.7}
+@media(max-width:355px){.meal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#preview.editing ~ .inrow{display:none}
+#preview.editing .pvl{max-height:58vh;max-height:58dvh}
+
 </style>
 </head>
 <body>
@@ -867,45 +896,136 @@ function how(it) {
     ? ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')' : '';
 }
 
+const mealKeys = ['kcal','p','f','c'];
+let previewItems = [], editing100 = -1, savingMeal = false;
 function hidePreview() {
+  previewItems = [];
+  editing100 = -1;
   S.items = [];
+  $('preview').classList.remove('editing');
   $('preview').hidden = true;
   $('pv-list').innerHTML = '';
+  $('pv-save').disabled = false;
   fitBar();
 }
-
+function sameFood(a,b) {
+  return a.id || b.id ? String(a.id) === String(b.id) :
+    a.name.trim().toLowerCase() === b.name.trim().toLowerCase();
+}
+function portion100(v,g) {
+  const scale = g/100, one = x => Math.round(x*scale*10)/10;
+  return {kcal:Math.round(v.kcal*scale),p:one(v.p),f:one(v.f),c:one(v.c)};
+}
+function macros100(v) {
+  return 'Б ' + raw(v.p) + ' · Ж ' + raw(v.f) + ' · У ' + raw(v.c);
+}
+function mealEditor(it,v) {
+  const labels = ['Ккал','Белки, г','Жиры, г','Углев., г'];
+  return '<div class="meal-form"><strong>КБЖУ на 100 г</strong><div class="meal-fields">' +
+    mealKeys.map((k,i) => '<label class="hint">' + labels[i] +
+    '<input type="text" inputmode="decimal" autocomplete="off" id="nut-'+k+'" value="'+esc(raw(v[k]))+'"></label>').join('') +
+    '</div><div class="hint">' + (it.newProduct ?
+    'После правки и записи продукт появится в базе как подтверждённый.' :
+    'При записи изменения обновят продукт в базе и пересчитают предыдущие записи.') +
+    '</div><div id="nut-error" class="warn" role="alert"></div><div class="row">' +
+    '<button class="btn" data-act="cancel">Отменить</button><button class="btn done100" data-act="done">Готово</button></div></div>';
+}
 function renderPreview(items) {
-  let total = 0;
-  let h = '';
-  items.forEach(it => {
-    if (!it.found) {
-      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не нашёл, не будет записано</span></div>';
-    } else if (it.grams === null) {
-      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не знаю вес (' + it.quantity + ' ' + esc(it.unit) + '), не будет записано</span></div>';
-    } else {
-      total += it.kcal;
-      h += '<div class="pvi"><div><div>' + (it.estimate ? '<span class="warn">≈</span> ' : '') + esc(it.name) + esc(how(it)) +
-        (it.newProduct ? '<span class="badge">новый, оценка</span>' : (it.estimate ? '<span class="badge">оценка</span>' : '')) +
-        '</div><div class="hint">' + it.grams + ' г · Б ' + n1(it.p) + ' · Ж ' + n1(it.f) + ' · У ' + n1(it.c) +
-        '</div></div><div>' + it.kcal + ' ккал</div></div>';
-    }
-  });
-  S.items = items.filter(it => it.found && it.grams !== null);
-  if (!S.items.length) {
-    setStatus('Нечего записывать.');
-    $('preview').hidden = false;
-    $('pv-list').innerHTML = h;
-    $('pv-total').textContent = '';
-    $('pv-save').hidden = true;
-  } else {
-    setStatus('');
-    $('pv-list').innerHTML = h;
-    $('pv-total').textContent = 'Итого ' + total + ' ккал';
-    $('pv-save').hidden = false;
-    $('preview').hidden = false;
-  }
+  previewItems = items;
+  editing100 = -1;
+  S.items = items.filter(it=>it.found && it.grams != null);
+  setStatus(S.items.length ? '' : 'Нечего записывать.');
+  drawMeal();
+  $('pv-list').scrollTop = 0;
+}
+function drawMeal() {
+  const list = $('pv-list'), top = list.scrollTop;
+  list.innerHTML = previewItems.map((it,i) => {
+    if (!it.found || it.grams == null) return '<div class="pvi skip">' + esc(it.name) +
+      (it.found ? ' — не знаю вес ('+esc(it.quantity)+' '+esc(it.unit)+')' : ' — не нашёл') + ', не будет записано</div>';
+    const v = it.edit100 || it.per100;
+    const badge = it.estimate && !it.edit100 ? '<span class="badge">'+(it.newProduct?'новый, оценка':'оценка')+'</span>' : '';
+    let h = '<div class="pvi meal" id="meal-'+i+'"><div class="meal-title"><span>' +
+      (badge ? '<span class="warn">≈</span> ' : '') + esc(it.name) + esc(how(it)) + badge +
+      '</span><span id="cal-'+i+'">'+it.kcal+' ккал</span></div><div class="hint" id="portion-'+i+'">'+
+      it.grams+' г · '+macros100(it)+'</div>';
+    if (!v) return h+'<div class="hint">Для правки КБЖУ обнови скрипт и разбери запись заново.</div></div>';
+    if (i === editing100) return h + mealEditor(it,v) + '</div>';
+    h += '<button class="meal100" data-act="open" data-i="'+i+'" '+(editing100>=0?'disabled ':'')+
+      'aria-label="Изменить КБЖУ на 100 г для '+esc(it.name)+'"><strong>На 100 г</strong><span>· '+raw(v.kcal)+' ккал · '+macros100(v)+
+      '</span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16L16 4Q18 2 20 4Q22 6 20 8L8 20L3 21Z M14 6L18 10 M4 16L8 20"/></svg></button>';
+    if (it.edit100) h+='<div class="meal-note">КБЖУ исправлены · <button class="undo100" data-act="undo" data-i="'+i+'" '+(editing100>=0?'disabled':'')+'>Вернуть исходные</button></div>';
+    return h+'</div>';
+  }).join('');
+  $('preview').classList.toggle('editing',editing100>=0);
+  $('preview').hidden=false;
+  $('pv-save').hidden=!S.items.length;
+  $('pv-save').disabled=editing100>=0 || savingMeal;
+  $('pv-total').textContent=S.items.length ? 'Итого '+S.items.reduce((s,it)=>s+it.kcal,0)+' ккал' : '';
+  list.scrollTop=top;
   fitBar();
 }
+function draft100() {
+  const v = {};
+  let error = '';
+  mealKeys.forEach(k => {
+    const input=$('nut-'+k), str=input.value.trim().replace(',','.');
+    const n=Number(str), limit=k==='kcal'?1000:100;
+    const ok=/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(str) && n<=limit;
+    input.setAttribute('aria-invalid',String(!ok));
+    if(!ok && !error) error=META[k].name+' — введи число от 0 до '+limit+'.';
+    v[k]=n;
+  });
+  $('nut-error').textContent=error;
+  const target=previewItems[editing100];
+  let total=0;
+  previewItems.forEach((it,i)=>{
+    if(!it.found || it.grams==null) return;
+    const p=!error && sameFood(it,target) ? portion100(v,it.grams) : it;
+    $('cal-'+i).textContent=p.kcal+' ккал';
+    $('portion-'+i).textContent=it.grams+' г · '+macros100(p);
+    total+=p.kcal;
+  });
+  $('pv-total').textContent='Итого '+total+' ккал';
+  return error ? null : v;
+}
+function commit100(i,v) {
+  const target=previewItems[i];
+  S.items.filter(it=>sameFood(it,target)).forEach(it=>{
+    if(v && mealKeys.some(k=>v[k]!==it.per100[k])) it.edit100=v;
+    else delete it.edit100;
+    Object.assign(it,portion100(it.edit100 || it.per100,it.grams));
+  });
+}
+function mealAction(act,i) {
+  if(savingMeal) return;
+  if(act==='open'){
+    editing100=i;
+    drawMeal();
+    const list=$('pv-list'), card=$('meal-'+i);
+    list.scrollTop+=card.getBoundingClientRect().top-list.getBoundingClientRect().top;
+    $('nut-kcal').focus({preventScroll:true});
+    $('nut-kcal').select();
+    return;
+  }
+  if(act==='done'){
+    const v=draft100();
+    if(!v) return;
+    commit100(editing100,v);
+  } else if(act==='undo') commit100(i,null);
+  editing100=-1;
+  drawMeal();
+}
+$('pv-list').onclick=e=>{
+  const b=e.target.closest('button[data-act]');
+  if(b && !b.disabled) mealAction(b.dataset.act,Number(b.dataset.i));
+};
+$('pv-list').oninput=()=>{ if(editing100>=0) draft100(); };
+$('pv-list').onkeydown=e=>{
+  if(editing100>=0 && e.target.tagName==='INPUT' && ['Enter','Escape'].includes(e.key)){
+    e.preventDefault(); mealAction(e.key==='Enter'?'done':'cancel');
+  }
+};
 
 async function run(payload) {
   hidePreview();
@@ -925,18 +1045,27 @@ $('send').onclick = () => {
 };
 
 $('pv-save').onclick = async () => {
-  $('pv-save').disabled = true;
+  if (savingMeal || editing100>=0 || !S.items.length) return;
+  savingMeal=true;
+  $('preview').classList.add('busy');
+  $('preview').inert=true;
+  $('pv-cancel').disabled=$('send').disabled=$('mic').disabled=$('pv-save').disabled=true;
   try {
     const data = await api({ action: 'save', items: S.items });
     hidePreview();
     tx.value = ''; fit();
     setStatus('Записано строк: ' + data.saved +
-      (data.created ? '. Новых продуктов: ' + data.created + ', проверь их во вкладке «Продукты»' : ''));
+      (data.created ? '. Новых продуктов: ' + data.created : '') +
+      (data.confirmed ? '. Подтверждено продуктов: ' + data.confirmed : '') +
+      (data.updated ? '. Пересчитано прошлых записей: ' + data.updated : ''));
     await loadStats();
   } catch (e) {
     setStatus('Ошибка записи: ' + e.message);
   } finally {
-    $('pv-save').disabled = false;
+    savingMeal=false;
+    $('preview').classList.remove('busy');
+    $('preview').inert=false;
+    $('pv-cancel').disabled=$('send').disabled=$('mic').disabled=$('pv-save').disabled=false;
   }
 };
 $('pv-cancel').onclick = () => { hidePreview(); setStatus(''); };
