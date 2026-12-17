@@ -71,19 +71,19 @@ button{font:inherit;cursor:pointer}
 .card{border:.5px solid var(--border2);border-radius:12px;padding:12px;margin:8px 0}
 
 /* нижняя панель */
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border-top:.5px solid var(--border);padding:10px 16px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:10}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border-top:.5px solid var(--border);padding:8px 16px calc(10px + env(safe-area-inset-bottom)) 12px;z-index:10}
 .inrow{display:flex;align-items:flex-end;gap:8px}
-.rb{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;border:.5px solid var(--border2);background:transparent;color:var(--text)}
-.micw{position:relative;width:56px;height:56px;flex:none}
+.rb{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;border:.5px solid var(--border2);background:transparent;color:var(--text)}
+.micw{position:relative;width:38px;height:38px;flex:none}
 #mic{border:none;background:var(--primary);color:var(--onprimary);position:relative}
 #mic.on{background:var(--bad);color:#fff}
 .ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--bad);opacity:0;pointer-events:none}
 .recording .ring{animation:pulse 1.6s ease-out infinite}
 .recording .r2{animation-delay:.8s}
-@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
-#tx{min-height:56px;max-height:132px;padding:15px 12px}
-#rec{height:56px;border:.5px solid var(--border2);border-radius:8px;padding:0 12px;gap:10px}
-#wave{flex:1;display:flex;align-items:center;gap:2px;height:32px;overflow:hidden}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
+#tx{min-height:38px;max-height:132px;padding:8px 12px}
+#rec{height:38px;border:.5px solid var(--border2);border-radius:8px;padding:0 12px;gap:10px}
+#wave{flex:1;display:flex;align-items:center;gap:2px;height:22px;overflow:hidden}
 #wave span{width:3px;flex:none;border-radius:2px;background:var(--bad)}
 #tm{font-size:13px;font-variant-numeric:tabular-nums;color:var(--text2)}
 .pv{margin-bottom:10px;border:.5px solid var(--border2);border-radius:12px;padding:10px 12px}
@@ -152,8 +152,10 @@ button{font:inherit;cursor:pointer}
       <span id="s-title" class="sec">Ккал по дням</span>
       <span id="s-leg" class="hint"></span>
     </div>
-    <div id="s-chart" class="chart dense" style="height:132px;margin-bottom:6px"></div>
-    <div class="hint" style="margin-bottom:14px">Сегодняшний день (бледный) и дни без записей в подсчёт не входят.</div>
+    <div id="s-scroll" style="overflow-x:auto;margin-bottom:6px">
+      <div id="s-chart" class="chart dense" style="height:132px"></div>
+    </div>
+    <div id="s-note" class="hint" style="margin-bottom:14px"></div>
     <div class="sec" style="margin-bottom:8px">Средние за период</div>
     <div id="s-macros" style="margin-bottom:14px"></div>
     <div class="row between" style="margin-bottom:4px"><span class="sec">Вес, кг</span><span id="w-note" class="hint"></span></div>
@@ -208,7 +210,7 @@ button{font:inherit;cursor:pointer}
       <div style="flex:1;min-width:0">
         <textarea id="tx" rows="1" placeholder="Что съел? Можно сразу несколько продуктов"></textarea>
         <div id="rec" class="row" hidden>
-          <span style="color:var(--bad);font-size:20px;display:flex" data-ic="mic"></span>
+          <span style="color:var(--bad);font-size:18px;display:flex" data-ic="mic"></span>
           <div id="wave"></div>
           <span id="tm">0:00</span>
         </div>
@@ -247,6 +249,9 @@ const META = {
   f: { name: 'Жиры', color: 'var(--f)', bad: 'over', note: 'красное: выше нормы', unit: 'г' },
   c: { name: 'Углеводы', color: 'var(--c)', bad: 'over', note: 'красное: выше нормы', unit: 'г' }
 };
+
+const PERIODS = [[14, '14 дней'], [30, '30 дней'], [90, '90 дней'], ['all', 'Всё время']];
+const COL_W = 14; // ширина одного дня на графике «Всё время», px
 
 const S = { stats: null, products: [], view: 'today', wmetric: 'kcal', metric: 'kcal', period: 30, pf: 'all', edit: null, items: [] };
 
@@ -325,7 +330,7 @@ function macroRow(label, val, target, color, over) {
 
 async function loadStats() {
   try {
-    S.stats = await api({ action: 'stats', days: 90 });
+    S.stats = await api({ action: 'stats', days: 'all' });
     renderToday();
     if (S.view === 'stats') renderStats();
   } catch (e) {
@@ -366,7 +371,8 @@ function renderToday() {
   rows.forEach((r, i) => {
     if (r.estimate) hasEst = true;
     h += '<div class="log" data-i="' + i + '"><span class="t">' + esc(r.time) + '</span><span>' +
-      (r.estimate ? '<span class="warn">≈</span> ' : '') + esc(r.name) + '</span><span class="n">' + Math.round(r.kcal) +
+      (r.estimate ? '<span class="warn">≈</span> ' : '') + esc(r.name) +
+      '<span class="t">, ' + Math.round(r.grams) + ' г</span></span><span class="n">' + Math.round(r.kcal) +
       '</span><span class="n">' + Math.round(r.p) + '</span><span class="n">' + Math.round(r.f) +
       '</span><span class="n">' + Math.round(r.c) + '</span></div>';
   });
@@ -409,10 +415,18 @@ function renderStats() {
 
   $('s-mchips').innerHTML = Object.keys(META).map(x =>
     '<button class="chip' + (x === k ? ' on' : '') + '" data-k="' + x + '">' + META[x].name + '</button>').join('');
-  $('s-chips').innerHTML = [14, 30, 90].map(x =>
-    '<button class="chip' + (x === n ? ' on' : '') + '" data-p="' + x + '">' + x + ' дней</button>').join('');
+  $('s-chips').innerHTML = PERIODS.map(x =>
+    '<button class="chip' + (x[0] === n ? ' on' : '') + '" data-p="' + x[0] + '">' + x[1] + '</button>').join('');
 
-  const slice = st.days.slice(-n);
+  let slice;
+  if (n === 'all') {
+    const first = st.days.findIndex(d => d.kcal > 0);
+    slice = first < 0 ? st.days.slice(-14) : st.days.slice(first);
+  } else {
+    slice = st.days.slice(-n);
+  }
+  const len = slice.length;
+
   const done = slice.slice(0, -1).filter(d => d.kcal > 0);
   const avgOf = key => done.length ? done.reduce((a, d) => a + d[key], 0) / done.length : 0;
   const ok = done.filter(d => m.bad === 'over' ? d[k] <= target : d[k] >= target).length;
@@ -424,9 +438,18 @@ function renderStats() {
   $('s-title').textContent = m.name + ' по дням';
   $('s-leg').textContent = 'пунктир: норма ' + target + ' · ' + m.note;
 
-  const step = n <= 14 ? 1 : (n <= 31 ? 5 : 15);
-  const labels = slice.map((d, i) => ((slice.length - 1 - i) % step === 0 ? d.date.slice(8) : ''));
-  bars($('s-chart'), slice.map(d => d[k]), labels, target, m.color, m.bad, 100, false);
+  const step = n === 'all' ? (len <= 14 ? 1 : 7) : (len <= 14 ? 1 : (len <= 31 ? 5 : 15));
+  const labels = slice.map((d, i) => ((len - 1 - i) % step === 0
+    ? (step === 1 ? d.date.slice(8) : d.date.slice(8) + '.' + d.date.slice(5, 7)) : ''));
+
+  const scroll = $('s-scroll'), chart = $('s-chart');
+  chart.style.minWidth = n === 'all' ? (len * COL_W) + 'px' : '';
+  bars(chart, slice.map(d => d[k]), labels, target, m.color, m.bad, 100, false);
+  if (n === 'all') scroll.scrollLeft = scroll.scrollWidth;
+
+  const scrollable = n === 'all' && scroll.scrollWidth > scroll.clientWidth + 1;
+  $('s-note').textContent = 'Сегодняшний день (бледный) и дни без записей в подсчёт не входят.' +
+    (scrollable ? ' График можно прокручивать влево и вправо.' : '');
 
   $('s-macros').innerHTML = done.length
     ? macroRow('Белки', avgOf('p'), s.p, 'var(--p)', false) +
@@ -443,7 +466,7 @@ $('s-mchips').onclick = e => {
 };
 $('s-chips').onclick = e => {
   const b = e.target.closest('[data-p]');
-  if (b) { S.period = Number(b.dataset.p); renderStats(); }
+  if (b) { S.period = b.dataset.p === 'all' ? 'all' : Number(b.dataset.p); renderStats(); }
 };
 
 function renderWeight() {
@@ -522,7 +545,8 @@ function editCard(p) {
     '<div class="g2" style="margin-bottom:10px">' +
     f('ккал / 100 г', 'kcal', p.kcal) + f('белки', 'p', p.p) + f('жиры', 'f', p.f) + f('углеводы', 'c', p.c) +
     f('г в штуке / порции', 'unitGrams', p.unitGrams) + '</div>' +
-    (est ? '<div class="hint" style="margin-bottom:8px">Съедено раз: ' + (p.count || 0) + '. После подтверждения старые записи с этим продуктом пересчитаются.</div>' : '') +
+    (isNew ? '' : '<div class="hint" style="margin-bottom:8px">Съедено раз: ' + (p.count || 0) +
+      '. После сохранения все прошлые записи с этим продуктом пересчитаются по новым цифрам.</div>') +
     '<div class="row"><button class="btn pri" data-act="save">' + (est ? 'Подтвердить' : 'Сохранить') + '</button>' +
     (isNew ? '' : '<button class="btn" data-act="del">Удалить</button>') +
     '<button class="btn" data-act="cancel">Отмена</button></div>';
@@ -745,7 +769,7 @@ function recUI(on) {
 
 function startWave() {
   hs = new Array(40).fill(3);
-  let level = () => 3 + Math.random() * 24;
+  let level = () => 3 + Math.random() * 18;
   try {
     actx = new (window.AudioContext || window.webkitAudioContext)();
     const an = actx.createAnalyser();
@@ -756,7 +780,7 @@ function startWave() {
       an.getByteTimeDomainData(buf);
       let s = 0;
       for (let i = 0; i < buf.length; i++) { const x = (buf[i] - 128) / 128; s += x * x; }
-      return 4 + Math.min(26, Math.sqrt(s / buf.length) * 140);
+      return 3 + Math.min(18, Math.sqrt(s / buf.length) * 110);
     };
   } catch (e) { /* запасной вариант: случайные волны */ }
   paintWave();
