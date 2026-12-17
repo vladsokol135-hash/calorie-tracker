@@ -2,55 +2,255 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Калории</title>
 <style>
-  body { font-family: -apple-system, sans-serif; max-width: 480px; margin: 20px auto; padding: 0 16px; }
-  textarea, input[type=text] { width: 100%; font-size: 18px; padding: 8px; box-sizing: border-box; }
-  button { font-size: 18px; padding: 10px 18px; margin-top: 8px; margin-right: 8px; }
-  li { font-size: 18px; margin: 4px 0; }
-  .skip { color: #888; }
-  .est { color: #b45309; }
-  .tabs { margin-bottom: 8px; }
-  .tabs button { margin-top: 0; }
-  .tabs button.active { font-weight: bold; background: #ddd; }
-  .hint { color: #666; font-size: 15px; }
-  .card { border: 1px solid #bbb; border-radius: 8px; padding: 12px; margin: 12px 0; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-  .grid label { font-size: 14px; color: #555; display: block; }
-  .meta { font-size: 14px; color: #666; margin-top: 8px; }
+:root{
+  --bg:#f3f3f1;--surface:#fff;--text:#1c1c1a;--text2:#6b6b66;--border:#e3e3df;--border2:#c9c9c3;
+  --fill2:#ececea;--accent:#6a4ce2;--accentbg:#ece8fb;--p:#257de0;--f:#f2a600;--c:#00b894;
+  --bad:#ec4647;--warn:#b45309;--warnbg:#fdf0dc;--primary:#1c1c1a;--onprimary:#fff;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#121211;--surface:#1c1c1b;--text:#f0f0ec;--text2:#a3a39c;--border:#323230;--border2:#4a4a46;
+    --fill2:#2c2c2a;--accentbg:#2b2548;--warn:#f5b45a;--warnbg:#3a2c14;--primary:#f0f0ec;--onprimary:#1c1c1a;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+.app{max-width:520px;margin:0 auto;background:var(--surface);min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:env(safe-area-inset-top) 14px 0;border-bottom:.5px solid var(--border);position:sticky;top:0;background:var(--surface);z-index:5}
+.tab{background:none;border:none;border-bottom:2px solid transparent;border-radius:0;font:inherit;font-size:14px;color:var(--text2);padding:12px 0;margin-right:14px;cursor:pointer}
+.tab.on{color:var(--text);font-weight:500;border-bottom-color:var(--text)}
+.icon-btn{background:none;border:none;color:var(--text2);font-size:24px;padding:8px 0 8px 8px;cursor:pointer;display:flex}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pad{padding:12px 14px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.sec{font-size:14px;font-weight:500}
+.lbl{font-size:12px;color:var(--text2);margin-bottom:2px}
+input,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:.5px solid var(--border2);border-radius:8px;padding:9px 12px;width:100%}
+textarea{resize:none;line-height:1.4;overflow-y:auto}
+button{font:inherit;cursor:pointer}
+.btn{border:.5px solid var(--border2);background:transparent;color:var(--text);border-radius:8px;padding:9px 16px;font-size:15px}
+.btn.pri{background:var(--primary);color:var(--onprimary);border-color:var(--primary)}
+.btn:disabled{opacity:.5}
+.chip{font-size:12px;padding:4px 10px;border-radius:999px;border:.5px solid var(--border2);background:transparent;color:var(--text2);margin:0 4px 6px 0}
+.chip.on{background:var(--accentbg);color:var(--accent);border-color:var(--accent)}
+.track{height:6px;border-radius:3px;background:var(--fill2);margin-top:3px}
+.fill{height:6px;border-radius:3px}
+.mrow{margin-bottom:8px;font-size:12px}
+.tile{background:var(--bg);border-radius:8px;padding:10px 12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{font-size:11px;background:var(--warnbg);color:var(--warn);padding:2px 8px;border-radius:999px;margin-left:6px}
+.warn{color:var(--warn)}
+.hint{font-size:12px;color:var(--text2)}
+.msg{font-size:14px;color:var(--text2);margin:4px 0}
+
+/* график */
+.chart{position:relative;display:flex;align-items:flex-end;gap:6px}
+.chart.dense{gap:2px}
+.bc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0}
+.bv{font-size:11px;color:var(--text2);height:14px}
+.bb{width:100%;max-width:24px;border-radius:4px 4px 0 0}
+.bl{font-size:11px;height:18px;line-height:18px;color:var(--text2);white-space:nowrap}
+
+/* журнал */
+.log{display:grid;grid-template-columns:38px minmax(0,1fr) 40px 28px 28px 30px;gap:4px;align-items:center;font-size:13px;padding:8px 0;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;cursor:pointer}
+.log.h{font-size:11px;color:var(--text2);border-top:none;padding:2px 0;cursor:default}
+.log.tot{font-weight:500;cursor:default}
+.log .n{text-align:right}
+.log .t{font-size:12px;color:var(--text2)}
+
+/* продукты */
+.pr{padding:10px 0;border-top:.5px solid var(--border);cursor:pointer}
+.card{border:.5px solid var(--border2);border-radius:12px;padding:12px;margin:8px 0}
+
+/* нижняя панель */
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border-top:.5px solid var(--border);padding:10px 16px calc(12px + env(safe-area-inset-bottom)) 12px;z-index:10}
+.inrow{display:flex;align-items:flex-end;gap:8px}
+.rb{width:56px;height:56px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:26px;padding:0;border:.5px solid var(--border2);background:transparent;color:var(--text)}
+.micw{position:relative;width:56px;height:56px;flex:none}
+#mic{border:none;background:var(--primary);color:var(--onprimary);position:relative}
+#mic.on{background:var(--bad);color:#fff}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid var(--bad);opacity:0;pointer-events:none}
+.recording .ring{animation:pulse 1.6s ease-out infinite}
+.recording .r2{animation-delay:.8s}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.55);opacity:0}}
+#tx{min-height:56px;max-height:132px;padding:15px 12px}
+#rec{height:56px;border:.5px solid var(--border2);border-radius:8px;padding:0 12px;gap:10px}
+#wave{flex:1;display:flex;align-items:center;gap:2px;height:32px;overflow:hidden}
+#wave span{width:3px;flex:none;border-radius:2px;background:var(--bad)}
+#tm{font-size:13px;font-variant-numeric:tabular-nums;color:var(--text2)}
+.pv{margin-bottom:10px;border:.5px solid var(--border2);border-radius:12px;padding:10px 12px}
+.pvl{max-height:34vh;overflow-y:auto}
+.pvi{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:.5px solid var(--border);font-size:14px}
+.pvi:first-child{border-top:none}
+.pvi.skip{color:var(--text2)}
 </style>
 </head>
 <body>
-<div class="tabs">
-  <button id="tab-food" class="active">Еда</button>
-  <button id="tab-new">Новые продукты</button>
-</div>
+<div class="app">
 
-<div id="view-food">
-  <h2>Что съел?</h2>
-  <textarea id="text" rows="3" placeholder="например: два банана и тарелка борща"></textarea>
-  <button id="go">Разобрать</button>
-  <button id="mic">🎤 Диктовать</button>
-  <p id="status"></p>
-  <ul id="items"></ul>
-  <div id="actions" hidden>
-    <button id="save">Записать</button>
-    <button id="cancel">Отмена</button>
+  <div class="top">
+    <div class="row" style="gap:0">
+      <button class="tab on" data-v="today">Сегодня</button>
+      <button class="tab" data-v="stats">Статистика</button>
+      <button class="tab" data-v="prod">Продукты</button>
+    </div>
+    <button class="icon-btn" id="gear" aria-label="Настройки" data-ic="set"></button>
   </div>
-</div>
 
-<div id="view-new" hidden>
-  <h2>Новые продукты</h2>
-  <p class="hint">Продукты, которых не было в базе. Цифры на 100 г — оценка нейросети. Поправь и подтверди: продукт станет точным, а старые записи с ним пересчитаются.</p>
-  <p id="new-status"></p>
-  <div id="new-list"></div>
+  <!-- СЕГОДНЯ -->
+  <section id="v-today">
+    <div class="row pad" style="gap:16px">
+      <div style="position:relative;width:120px;height:120px;flex:none">
+        <svg viewBox="0 0 120 120" width="120" height="120" style="transform:rotate(-90deg)" aria-hidden="true">
+          <circle cx="60" cy="60" r="46" fill="none" stroke-width="10" style="stroke:var(--fill2)"/>
+          <circle id="ring-arc" cx="60" cy="60" r="46" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="0 289"/>
+        </svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div id="ring-num" style="font-size:26px;font-weight:500;line-height:1.1">—</div>
+          <div id="ring-lbl" style="font-size:11px;color:var(--text2)">осталось</div>
+        </div>
+      </div>
+      <div style="flex:1;min-width:0">
+        <div id="eaten" class="lbl" style="margin-bottom:8px">загружаю…</div>
+        <div id="macros"></div>
+      </div>
+    </div>
+
+    <div style="padding:4px 14px 12px">
+      <div class="row between" style="margin-bottom:8px">
+        <span class="sec">7 дней</span>
+        <span id="w-leg" class="hint"></span>
+      </div>
+      <div id="w-chips" style="margin-bottom:4px"></div>
+      <div id="w-chart" class="chart" style="height:134px"></div>
+    </div>
+
+    <div style="padding:0 14px 16px">
+      <div class="sec" style="margin-bottom:6px">Съедено сегодня</div>
+      <div id="log"></div>
+      <p id="status" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- СТАТИСТИКА -->
+  <section id="v-stats" class="pad" hidden>
+    <div id="s-mchips"></div>
+    <div id="s-chips" style="margin-bottom:6px"></div>
+    <div class="g2" style="margin-bottom:12px">
+      <div class="tile"><div id="s-ok-l" class="lbl">В пределах нормы</div><div id="s-ok" style="font-size:20px;font-weight:500">—</div></div>
+      <div class="tile"><div id="s-avg-l" class="lbl">В среднем за день</div><div id="s-avg" style="font-size:20px;font-weight:500">—</div></div>
+    </div>
+    <div class="row between" style="margin-bottom:8px">
+      <span id="s-title" class="sec">Ккал по дням</span>
+      <span id="s-leg" class="hint"></span>
+    </div>
+    <div id="s-chart" class="chart dense" style="height:132px;margin-bottom:6px"></div>
+    <div class="hint" style="margin-bottom:14px">Сегодняшний день (бледный) и дни без записей в подсчёт не входят.</div>
+    <div class="sec" style="margin-bottom:8px">Средние за период</div>
+    <div id="s-macros" style="margin-bottom:14px"></div>
+    <div class="row between" style="margin-bottom:4px"><span class="sec">Вес, кг</span><span id="w-note" class="hint"></span></div>
+    <svg id="w-svg" viewBox="0 0 320 90" width="100%" role="img" aria-label="График веса"></svg>
+    <div class="row" style="margin-top:8px">
+      <input id="w-in" type="text" inputmode="decimal" placeholder="Вес сегодня, кг">
+      <button id="w-add" class="btn" style="flex:none">Записать</button>
+    </div>
+    <p id="w-status" class="msg"></p>
+  </section>
+
+  <!-- ПРОДУКТЫ -->
+  <section id="v-prod" class="pad" hidden>
+    <div class="row" style="margin-bottom:10px">
+      <input id="p-search" type="text" placeholder="Найти продукт">
+      <button id="p-add" class="btn" style="flex:none">Добавить</button>
+    </div>
+    <div id="p-chips"></div>
+    <p id="p-status" class="msg"></p>
+    <div id="p-list"></div>
+  </section>
+
+  <!-- НАСТРОЙКИ -->
+  <section id="v-set" class="pad" hidden>
+    <div class="row" style="margin-bottom:12px">
+      <button class="icon-btn" id="set-back" aria-label="Назад" data-ic="back" style="padding:0;color:var(--text)"></button>
+      <span class="sec">Настройки</span>
+    </div>
+    <div class="lbl">Норма калорий в день</div>
+    <input id="set-kcal" type="text" inputmode="numeric" style="margin-bottom:10px">
+    <div class="g2" style="margin-bottom:12px">
+      <div><div class="lbl">Белки, г</div><input id="set-p" type="text" inputmode="numeric"></div>
+      <div><div class="lbl">Жиры, г</div><input id="set-f" type="text" inputmode="numeric"></div>
+      <div><div class="lbl">Углеводы, г</div><input id="set-c" type="text" inputmode="numeric"></div>
+    </div>
+    <button id="set-save" class="btn pri">Сохранить</button>
+    <p id="set-status" class="msg"></p>
+  </section>
+
+  <!-- НИЖНЯЯ ПАНЕЛЬ -->
+  <div id="bar">
+    <div id="preview" class="pv" hidden>
+      <div class="sec" style="margin-bottom:4px">Разобрал:</div>
+      <div id="pv-list" class="pvl"></div>
+      <div id="pv-total" class="sec" style="margin:8px 0"></div>
+      <div class="row">
+        <button id="pv-save" class="btn pri">Записать</button>
+        <button id="pv-cancel" class="btn">Отмена</button>
+      </div>
+    </div>
+    <div class="inrow">
+      <div style="flex:1;min-width:0">
+        <textarea id="tx" rows="1" placeholder="Что съел? Можно сразу несколько продуктов"></textarea>
+        <div id="rec" class="row" hidden>
+          <span style="color:var(--bad);font-size:20px;display:flex" data-ic="mic"></span>
+          <div id="wave"></div>
+          <span id="tm">0:00</span>
+        </div>
+      </div>
+      <button id="send" class="rb" aria-label="Разобрать" data-ic="up"></button>
+      <div id="micw" class="micw">
+        <span class="ring r1"></span><span class="ring r2"></span>
+        <button id="mic" class="rb" aria-label="Диктовать" data-ic="mic"></button>
+      </div>
+    </div>
+  </div>
+
 </div>
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbyEM3_VOBqirkf10id0LqMkmUyjebhCDFs46HqaaXDWqRDpOTB9prxp8JPDBO1LftibGA/exec';
-let current = [];
+
 const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const n1 = v => String(Math.round(v * 10) / 10).replace('.', ',');
+const WD = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const wd = date => WD[new Date(date + 'T12:00:00').getDay()];
+
+const ICONS = {
+  mic: '<svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  stop: '<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
+  up: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
+  set: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
+  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
+};
+document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ICONS[e.dataset.ic]; });
+
+const META = {
+  kcal: { name: 'Ккал', color: 'var(--accent)', bad: 'over', note: 'красное: выше нормы', unit: 'ккал' },
+  p: { name: 'Белки', color: 'var(--p)', bad: 'under', note: 'красное: не добрал', unit: 'г' },
+  f: { name: 'Жиры', color: 'var(--f)', bad: 'over', note: 'красное: выше нормы', unit: 'г' },
+  c: { name: 'Углеводы', color: 'var(--c)', bad: 'over', note: 'красное: выше нормы', unit: 'г' }
+};
+
+const S = { stats: null, products: [], view: 'today', wmetric: 'kcal', metric: 'kcal', period: 30, pf: 'all', edit: null, items: [] };
+
+/* ---------- API ---------- */
 
 async function api(payload) {
   let pw = localStorage.getItem('pw');
@@ -72,94 +272,429 @@ async function api(payload) {
   return data;
 }
 
+function setStatus(t) { $('status').textContent = t || ''; }
+
 /* ---------- вкладки ---------- */
 
-function showTab(name) {
-  $('view-food').hidden = name !== 'food';
-  $('view-new').hidden = name !== 'new';
-  $('tab-food').className = name === 'food' ? 'active' : '';
-  $('tab-new').className = name === 'new' ? 'active' : '';
-  if (name === 'new') loadPending();
+function show(v) {
+  S.view = v;
+  ['today', 'stats', 'prod', 'set'].forEach(x => { $('v-' + x).hidden = x !== v; });
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.v === v));
+  $('bar').hidden = v !== 'today';
+  fitBar();
+  window.scrollTo(0, 0);
+  if (v === 'prod') loadProducts();
+  if (v === 'set') fillSettings();
+  if (v === 'stats') renderStats();
 }
-$('tab-food').onclick = () => showTab('food');
-$('tab-new').onclick = () => showTab('new');
+document.querySelectorAll('.tab').forEach(t => { t.onclick = () => show(t.dataset.v); });
+$('gear').onclick = () => show('set');
+$('set-back').onclick = () => show('today');
+
+function fitBar() {
+  document.body.style.paddingBottom = $('bar').hidden ? '0' : $('bar').offsetHeight + 'px';
+}
+if (window.ResizeObserver) new ResizeObserver(fitBar).observe($('bar'));
+
+/* ---------- графики ---------- */
+
+function bars(el, vals, labels, target, color, bad, H, showVals) {
+  const max = Math.max(1, ...vals, target) * 1.15;
+  let h = '<div style="position:absolute;left:0;right:0;bottom:' + Math.round(18 + target / max * H) +
+    'px;border-top:1.5px dashed var(--text2)"></div>';
+  vals.forEach((v, i) => {
+    const last = i === vals.length - 1;
+    const isBad = !last && v > 0 && (bad === 'over' ? v > target : v < target);
+    const hh = v > 0 ? Math.max(2, Math.round(v / max * H)) : 2;
+    const bg = v > 0 ? (isBad ? 'var(--bad)' : color) : 'var(--fill2)';
+    h += '<div class="bc"><div class="bv">' + (showVals && v > 0 ? Math.round(v) : '') + '</div>' +
+      '<div class="bb" style="height:' + hh + 'px;background:' + bg + ';opacity:' + (last ? 0.5 : 1) + '"></div>' +
+      '<div class="bl">' + esc(labels[i]) + '</div></div>';
+  });
+  el.innerHTML = h;
+}
+
+function macroRow(label, val, target, color, over) {
+  const pct = Math.min(100, target ? val / target * 100 : 0);
+  return '<div class="mrow"><div class="row between"><span>' + label + '</span><span style="color:var(--text2)">' +
+    n1(val) + ' / ' + target + ' г</span></div><div class="track"><div class="fill" style="width:' + pct +
+    '%;background:' + (over ? 'var(--bad)' : color) + '"></div></div></div>';
+}
+
+/* ---------- данные ---------- */
+
+async function loadStats() {
+  try {
+    S.stats = await api({ action: 'stats', days: 90 });
+    renderToday();
+    if (S.view === 'stats') renderStats();
+  } catch (e) {
+    setStatus('Ошибка загрузки: ' + e.message);
+  }
+}
+
+function renderToday() {
+  const st = S.stats;
+  if (!st) return;
+  const s = st.settings;
+  const today = st.days[st.days.length - 1];
+
+  const left = Math.round(s.kcal - today.kcal);
+  const C = 2 * Math.PI * 46;
+  const frac = Math.min(1, today.kcal / s.kcal);
+  const arc = $('ring-arc');
+  arc.setAttribute('stroke-dasharray', (frac * C).toFixed(1) + ' ' + C.toFixed(1));
+  arc.setAttribute('stroke-linecap', frac > 0 ? 'round' : 'butt');
+  arc.style.stroke = left < 0 ? 'var(--bad)' : 'var(--accent)';
+  $('ring-num').textContent = left < 0 ? '−' + Math.abs(left) : left;
+  $('ring-lbl').textContent = left < 0 ? 'перебор' : 'осталось';
+  $('eaten').textContent = 'съедено ' + Math.round(today.kcal) + ' из ' + s.kcal + ' ккал';
+  $('macros').innerHTML =
+    macroRow('Белки', today.p, s.p, 'var(--p)', false) +
+    macroRow('Жиры', today.f, s.f, 'var(--f)', today.f > s.f) +
+    macroRow('Углеводы', today.c, s.c, 'var(--c)', today.c > s.c);
+
+  const k = S.wmetric, m = META[k], week = st.days.slice(-7);
+  $('w-chips').innerHTML = Object.keys(META).map(x =>
+    '<button class="chip' + (x === k ? ' on' : '') + '" data-k="' + x + '">' + META[x].name + '</button>').join('');
+  $('w-leg').textContent = 'пунктир: норма ' + s[k] + ' · ' + m.note;
+  bars($('w-chart'), week.map(d => d[k]), week.map(d => wd(d.date)), s[k], m.color, m.bad, 100, true);
+
+  const rows = st.today;
+  let h = '<div class="log h"><span></span><span></span><span class="n">ккал</span><span class="n">Б</span><span class="n">Ж</span><span class="n">У</span></div>';
+  let hasEst = false;
+  rows.forEach((r, i) => {
+    if (r.estimate) hasEst = true;
+    h += '<div class="log" data-i="' + i + '"><span class="t">' + esc(r.time) + '</span><span>' +
+      (r.estimate ? '<span class="warn">≈</span> ' : '') + esc(r.name) + '</span><span class="n">' + Math.round(r.kcal) +
+      '</span><span class="n">' + Math.round(r.p) + '</span><span class="n">' + Math.round(r.f) +
+      '</span><span class="n">' + Math.round(r.c) + '</span></div>';
+  });
+  if (!rows.length) {
+    h += '<div class="msg">Пока ничего не записано.</div>';
+  } else {
+    h += '<div class="log tot"><span></span><span>Итого</span><span class="n">' + Math.round(today.kcal) +
+      '</span><span class="n">' + Math.round(today.p) + '</span><span class="n">' + Math.round(today.f) +
+      '</span><span class="n">' + Math.round(today.c) + '</span></div>';
+    h += '<div class="hint" style="margin-top:4px">' + (hasEst ? '<span class="warn">≈</span> оценка нейросети: подтверди её во вкладке «Продукты». ' : '') +
+      'Нажми на строку, чтобы удалить запись.</div>';
+  }
+  $('log').innerHTML = h;
+}
+
+$('w-chips').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) { S.wmetric = b.dataset.k; renderToday(); }
+};
+
+$('log').onclick = async e => {
+  const row = e.target.closest('.log[data-i]');
+  if (!row) return;
+  const r = S.stats.today[Number(row.dataset.i)];
+  if (!confirm('Удалить запись «' + r.name + '» (' + Math.round(r.kcal) + ' ккал)?')) return;
+  try {
+    await api({ action: 'log_delete', row: r.row, name: r.name });
+    await loadStats();
+  } catch (err) {
+    setStatus('Ошибка: ' + err.message);
+  }
+};
+
+/* ---------- статистика ---------- */
+
+function renderStats() {
+  const st = S.stats;
+  if (!st) return;
+  const k = S.metric, m = META[k], n = S.period, s = st.settings, target = s[k];
+
+  $('s-mchips').innerHTML = Object.keys(META).map(x =>
+    '<button class="chip' + (x === k ? ' on' : '') + '" data-k="' + x + '">' + META[x].name + '</button>').join('');
+  $('s-chips').innerHTML = [14, 30, 90].map(x =>
+    '<button class="chip' + (x === n ? ' on' : '') + '" data-p="' + x + '">' + x + ' дней</button>').join('');
+
+  const slice = st.days.slice(-n);
+  const done = slice.slice(0, -1).filter(d => d.kcal > 0);
+  const avgOf = key => done.length ? done.reduce((a, d) => a + d[key], 0) / done.length : 0;
+  const ok = done.filter(d => m.bad === 'over' ? d[k] <= target : d[k] >= target).length;
+
+  $('s-ok-l').textContent = m.bad === 'over' ? 'В пределах нормы' : 'Норма добрана';
+  $('s-ok').textContent = done.length ? ok + ' из ' + done.length + ' дней' : '—';
+  $('s-avg-l').textContent = 'В среднем за день (норма ' + target + ')';
+  $('s-avg').textContent = done.length ? Math.round(avgOf(k)) + ' ' + m.unit : '—';
+  $('s-title').textContent = m.name + ' по дням';
+  $('s-leg').textContent = 'пунктир: норма ' + target + ' · ' + m.note;
+
+  const step = n <= 14 ? 1 : (n <= 31 ? 5 : 15);
+  const labels = slice.map((d, i) => ((slice.length - 1 - i) % step === 0 ? d.date.slice(8) : ''));
+  bars($('s-chart'), slice.map(d => d[k]), labels, target, m.color, m.bad, 100, false);
+
+  $('s-macros').innerHTML = done.length
+    ? macroRow('Белки', avgOf('p'), s.p, 'var(--p)', false) +
+      macroRow('Жиры', avgOf('f'), s.f, 'var(--f)', avgOf('f') > s.f) +
+      macroRow('Углеводы', avgOf('c'), s.c, 'var(--c)', avgOf('c') > s.c)
+    : '<div class="msg">Пока мало данных.</div>';
+
+  renderWeight();
+}
+
+$('s-mchips').onclick = e => {
+  const b = e.target.closest('[data-k]');
+  if (b) { S.metric = b.dataset.k; renderStats(); }
+};
+$('s-chips').onclick = e => {
+  const b = e.target.closest('[data-p]');
+  if (b) { S.period = Number(b.dataset.p); renderStats(); }
+};
+
+function renderWeight() {
+  const w = S.stats.weights;
+  const svg = $('w-svg');
+  if (w.length < 2) {
+    svg.innerHTML = '';
+    $('w-note').textContent = w.length ? 'последний вес: ' + n1(w[0].kg) + ' кг' : 'добавь вес, чтобы появился график';
+    return;
+  }
+  const kgs = w.map(x => x.kg);
+  const min = Math.min(...kgs), max = Math.max(...kgs), span = (max - min) || 1;
+  const pts = w.map((x, i) => [10 + i * (300 / (w.length - 1)), 10 + (max - x.kg) / span * 60]);
+  const last = pts[pts.length - 1];
+  svg.innerHTML = '<polyline fill="none" stroke="var(--p)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="' +
+    pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>' +
+    '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4" fill="var(--p)"/>' +
+    '<line x1="10" y1="86" x2="310" y2="86" style="stroke:var(--border2)"/>';
+  const diff = w[w.length - 1].kg - w[0].kg;
+  $('w-note').textContent = n1(w[w.length - 1].kg) + ' кг · с ' + w[0].date.slice(8) + '.' + w[0].date.slice(5, 7) +
+    ': ' + (diff > 0 ? '+' : diff < 0 ? '−' : '') + n1(Math.abs(diff));
+}
+
+$('w-add').onclick = async () => {
+  const v = $('w-in').value.trim();
+  if (!v) return;
+  $('w-add').disabled = true;
+  try {
+    await api({ action: 'weight_add', kg: v });
+    $('w-in').value = '';
+    $('w-status').textContent = 'Записано.';
+    await loadStats();
+  } catch (e) {
+    $('w-status').textContent = 'Ошибка: ' + e.message;
+  } finally {
+    $('w-add').disabled = false;
+  }
+};
+
+/* ---------- продукты ---------- */
+
+async function loadProducts() {
+  $('p-status').textContent = 'Загружаю…';
+  try {
+    const data = await api({ action: 'products' });
+    S.products = data.products;
+    $('p-status').textContent = '';
+    renderProducts();
+  } catch (e) {
+    $('p-status').textContent = 'Ошибка: ' + e.message;
+  }
+}
+
+function productRow(p) {
+  const d = document.createElement('div');
+  d.className = 'pr';
+  d.innerHTML = '<div style="font-size:14px">' + esc(p.name) + (p.status === 'оценка' ? '<span class="badge">оценка</span>' : '') +
+    '</div><div class="lbl">' + p.kcal + ' ккал · Б ' + n1(p.p) + ' · Ж ' + n1(p.f) + ' · У ' + n1(p.c) +
+    (p.unitGrams ? ' · штука/порция ' + p.unitGrams + ' г' : '') + '</div>';
+  d.onclick = () => { S.edit = p.id; renderProducts(); };
+  return d;
+}
+
+function editCard(p) {
+  const isNew = !p.id;
+  const est = p.status === 'оценка';
+  const d = document.createElement('div');
+  d.className = 'card';
+  const f = (label, key, val) => '<div><div class="lbl">' + label + '</div><input type="text" inputmode="decimal" data-k="' + key +
+    '" value="' + esc(val === 0 ? '' : val) + '"></div>';
+  d.innerHTML =
+    '<div class="row between" style="margin-bottom:8px"><span class="sec">' + (isNew ? 'Новый продукт' : esc(p.name)) + '</span>' +
+    (est ? '<span class="badge">оценка</span>' : '') + '</div>' +
+    '<div class="lbl">Название</div><input type="text" data-k="name" value="' + esc(p.name) + '" style="margin-bottom:8px">' +
+    '<div class="lbl">Синонимы (через запятую)</div><input type="text" data-k="synonyms" value="' + esc(p.synonyms) + '" style="margin-bottom:8px">' +
+    '<div class="g2" style="margin-bottom:10px">' +
+    f('ккал / 100 г', 'kcal', p.kcal) + f('белки', 'p', p.p) + f('жиры', 'f', p.f) + f('углеводы', 'c', p.c) +
+    f('г в штуке / порции', 'unitGrams', p.unitGrams) + '</div>' +
+    (est ? '<div class="hint" style="margin-bottom:8px">Съедено раз: ' + (p.count || 0) + '. После подтверждения старые записи с этим продуктом пересчитаются.</div>' : '') +
+    '<div class="row"><button class="btn pri" data-act="save">' + (est ? 'Подтвердить' : 'Сохранить') + '</button>' +
+    (isNew ? '' : '<button class="btn" data-act="del">Удалить</button>') +
+    '<button class="btn" data-act="cancel">Отмена</button></div>';
+  const val = () => {
+    const o = { id: p.id };
+    d.querySelectorAll('input').forEach(i => { o[i.dataset.k] = i.value; });
+    return o;
+  };
+  d.querySelector('[data-act=cancel]').onclick = () => { S.edit = null; renderProducts(); };
+  d.querySelector('[data-act=save]').onclick = async () => {
+    try {
+      const data = await api({ action: 'product_save', product: val() });
+      S.edit = null;
+      $('p-status').textContent = 'Сохранено.' + (data.updated ? ' Пересчитано записей в журнале: ' + data.updated : '');
+      await loadProducts();
+      await loadStats();
+    } catch (e) {
+      $('p-status').textContent = 'Ошибка: ' + e.message;
+    }
+  };
+  const del = d.querySelector('[data-act=del]');
+  if (del) del.onclick = async () => {
+    if (!confirm('Удалить продукт «' + p.name + '» из базы? Старые записи в журнале останутся.')) return;
+    try {
+      await api({ action: 'product_delete', id: p.id });
+      S.edit = null;
+      $('p-status').textContent = 'Удалено.';
+      await loadProducts();
+    } catch (e) {
+      $('p-status').textContent = 'Ошибка: ' + e.message;
+    }
+  };
+  return d;
+}
+
+function renderProducts() {
+  const q = $('p-search').value.trim().toLowerCase();
+  const all = S.products;
+  const pend = all.filter(p => p.status === 'оценка').length;
+  $('p-chips').innerHTML =
+    '<button class="chip' + (S.pf === 'all' ? ' on' : '') + '" data-f="all">Все ' + all.length + '</button>' +
+    '<button class="chip' + (S.pf === 'est' ? ' on' : '') + '" data-f="est">На проверку ' + pend + '</button>';
+  const list = all
+    .filter(p => (S.pf !== 'est' || p.status === 'оценка') && (!q || (p.name + ' ' + p.synonyms).toLowerCase().includes(q)))
+    .sort((a, b) => ((a.status === 'оценка' ? 0 : 1) - (b.status === 'оценка' ? 0 : 1)) || a.name.localeCompare(b.name, 'ru'));
+  const box = $('p-list');
+  box.innerHTML = '';
+  if (S.edit === 'new') box.appendChild(editCard({ id: '', name: '', synonyms: '', kcal: '', p: '', f: '', c: '', unitGrams: '', status: '' }));
+  list.forEach(p => box.appendChild(S.edit === p.id ? editCard(p) : productRow(p)));
+  if (!list.length && S.edit !== 'new') box.innerHTML = '<div class="msg">Ничего не найдено.</div>';
+}
+$('p-search').oninput = renderProducts;
+$('p-chips').onclick = e => {
+  const b = e.target.closest('[data-f]');
+  if (b) { S.pf = b.dataset.f; renderProducts(); }
+};
+$('p-add').onclick = () => { S.edit = 'new'; renderProducts(); };
+
+/* ---------- настройки ---------- */
+
+function fillSettings() {
+  const s = S.stats ? S.stats.settings : { kcal: 2000, p: 110, f: 65, c: 220 };
+  $('set-kcal').value = s.kcal; $('set-p').value = s.p; $('set-f').value = s.f; $('set-c').value = s.c;
+  $('set-status').textContent = '';
+}
+$('set-save').onclick = async () => {
+  $('set-save').disabled = true;
+  try {
+    await api({ action: 'settings_save', settings: { kcal: $('set-kcal').value, p: $('set-p').value, f: $('set-f').value, c: $('set-c').value } });
+    await loadStats();
+    $('set-status').textContent = 'Сохранено.';
+  } catch (e) {
+    $('set-status').textContent = 'Ошибка: ' + e.message;
+  } finally {
+    $('set-save').disabled = false;
+  }
+};
 
 /* ---------- ввод еды ---------- */
 
-function reset() {
-  current = [];
-  $('items').innerHTML = '';
-  $('actions').hidden = true;
+const tx = $('tx');
+function fit() {
+  tx.style.height = 'auto';
+  tx.style.height = Math.min(tx.scrollHeight, 132) + 'px';
+}
+tx.addEventListener('input', fit);
+tx.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('send').click();
+});
+
+function how(it) {
+  return (it.unit !== 'г' && it.unit !== 'мл')
+    ? ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')' : '';
 }
 
-$('go').onclick = () => {
-  const text = $('text').value.trim();
+function hidePreview() {
+  S.items = [];
+  $('preview').hidden = true;
+  $('pv-list').innerHTML = '';
+  fitBar();
+}
+
+function renderPreview(items) {
+  let total = 0;
+  let h = '';
+  items.forEach(it => {
+    if (!it.found) {
+      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не нашёл, не будет записано</span></div>';
+    } else if (it.grams === null) {
+      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не знаю вес (' + it.quantity + ' ' + esc(it.unit) + '), не будет записано</span></div>';
+    } else {
+      total += it.kcal;
+      h += '<div class="pvi"><div><div>' + (it.estimate ? '<span class="warn">≈</span> ' : '') + esc(it.name) + esc(how(it)) +
+        (it.newProduct ? '<span class="badge">новый, оценка</span>' : (it.estimate ? '<span class="badge">оценка</span>' : '')) +
+        '</div><div class="hint">' + it.grams + ' г · Б ' + n1(it.p) + ' · Ж ' + n1(it.f) + ' · У ' + n1(it.c) +
+        '</div></div><div>' + it.kcal + ' ккал</div></div>';
+    }
+  });
+  S.items = items.filter(it => it.found && it.grams !== null);
+  if (!S.items.length) {
+    setStatus('Нечего записывать.');
+    $('preview').hidden = false;
+    $('pv-list').innerHTML = h;
+    $('pv-total').textContent = '';
+    $('pv-save').hidden = true;
+  } else {
+    setStatus('');
+    $('pv-list').innerHTML = h;
+    $('pv-total').textContent = 'Итого ' + total + ' ккал';
+    $('pv-save').hidden = false;
+    $('preview').hidden = false;
+  }
+  fitBar();
+}
+
+async function run(payload) {
+  hidePreview();
+  setStatus('Разбираю…');
+  try {
+    const data = await api(payload);
+    if (payload.audio && data.transcript) { tx.value = data.transcript; fit(); }
+    renderPreview(data.items);
+  } catch (e) {
+    setStatus('Ошибка: ' + e.message);
+  }
+}
+
+$('send').onclick = () => {
+  const text = tx.value.trim();
   if (text) run({ text });
 };
 
-async function run(payload) {
-  reset();
-  $('status').textContent = 'Разбираю…';
+$('pv-save').onclick = async () => {
+  $('pv-save').disabled = true;
   try {
-    const data = await api(payload);
-    if (payload.audio && data.transcript) $('text').value = data.transcript;
-    let total = 0;
-    for (const it of data.items) {
-      const li = document.createElement('li');
-      if (!it.found) {
-        li.textContent = it.name + ' — нет в базе (не будет записано)';
-        li.className = 'skip';
-      } else if (it.grams === null) {
-        li.textContent = it.name + ' — не знаю вес (' + it.quantity + ' ' + it.unit + '), не будет записано';
-        li.className = 'skip';
-      } else {
-        total += it.kcal;
-        let how = '';
-        if (it.unit !== 'г' && it.unit !== 'мл') {
-          how = ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')';
-        }
-        const tag = it.newProduct ? ' · новый, оценка' : (it.estimate ? ' · оценка' : '');
-        li.textContent = it.name + how + ' — ' + it.grams + ' г: ' + it.kcal +
-          ' ккал (Б ' + it.p + ' / Ж ' + it.f + ' / У ' + it.c + ')' + tag;
-        if (it.estimate) li.className = 'est';
-      }
-      $('items').appendChild(li);
-    }
-    current = data.items.filter(it => it.found && it.grams !== null);
-    if (current.length) {
-      $('status').textContent = 'Итого ' + total + ' ккал. Записать?';
-      $('actions').hidden = false;
-    } else {
-      $('status').textContent = 'Нечего записывать.';
-    }
+    const data = await api({ action: 'save', items: S.items });
+    hidePreview();
+    tx.value = ''; fit();
+    setStatus('Записано строк: ' + data.saved +
+      (data.created ? '. Новых продуктов: ' + data.created + ', проверь их во вкладке «Продукты»' : ''));
+    await loadStats();
   } catch (e) {
-    $('status').textContent = 'Ошибка: ' + e.message;
-  }
-}
-
-$('save').onclick = async () => {
-  $('save').disabled = true;
-  try {
-    const data = await api({ action: 'save', items: current });
-    reset();
-    $('text').value = '';
-    $('status').textContent = 'Записано строк: ' + data.saved +
-      (data.created ? '. Новых продуктов: ' + data.created + ' — проверь их во вкладке «Новые продукты»' : '');
-  } catch (e) {
-    $('status').textContent = 'Ошибка записи: ' + e.message;
+    setStatus('Ошибка записи: ' + e.message);
   } finally {
-    $('save').disabled = false;
+    $('pv-save').disabled = false;
   }
 };
-
-$('cancel').onclick = () => {
-  reset();
-  $('status').textContent = '';
-};
+$('pv-cancel').onclick = () => { hidePreview(); setStatus(''); };
 
 /* ---------- голос ---------- */
 
-let rec = null, chunks = [], stream = null;
+let rec = null, chunks = [], stream = null, actx = null, waveTimer = null, clockTimer = null, sec = 0, hs = [];
 
 async function toWav(blob) {
   const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -195,118 +730,90 @@ function toBase64(buf) {
   return btoa(bin);
 }
 
+function paintWave() {
+  $('wave').innerHTML = hs.map(x => '<span style="height:' + x + 'px"></span>').join('');
+}
+
+function recUI(on) {
+  $('micw').classList.toggle('recording', on);
+  $('mic').classList.toggle('on', on);
+  $('mic').innerHTML = on ? ICONS.stop : ICONS.mic;
+  $('rec').hidden = !on;
+  tx.hidden = on;
+  $('send').hidden = on;
+}
+
+function startWave() {
+  hs = new Array(40).fill(3);
+  let level = () => 3 + Math.random() * 24;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = actx.createAnalyser();
+    an.fftSize = 256;
+    actx.createMediaStreamSource(stream).connect(an);
+    const buf = new Uint8Array(an.fftSize);
+    level = () => {
+      an.getByteTimeDomainData(buf);
+      let s = 0;
+      for (let i = 0; i < buf.length; i++) { const x = (buf[i] - 128) / 128; s += x * x; }
+      return 4 + Math.min(26, Math.sqrt(s / buf.length) * 140);
+    };
+  } catch (e) { /* запасной вариант: случайные волны */ }
+  paintWave();
+  waveTimer = setInterval(() => { hs.shift(); hs.push(Math.round(level())); paintWave(); }, 80);
+}
+
+function stopTimers() {
+  clearInterval(waveTimer);
+  clearInterval(clockTimer);
+  if (actx) { try { actx.close(); } catch (e) {} actx = null; }
+}
+
 $('mic').onclick = async () => {
   if (rec) { rec.stop(); return; }
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
-    $('status').textContent = 'Нет доступа к микрофону';
+    setStatus('Нет доступа к микрофону');
     return;
   }
+  hidePreview();
   chunks = [];
-  rec = new MediaRecorder(stream);
-  rec.ondataavailable = e => chunks.push(e.data);
-  rec.onstop = async () => {
+  const r = new MediaRecorder(stream);
+  rec = r;
+  r.ondataavailable = e => chunks.push(e.data);
+  r.onstop = async () => {
+    stopTimers();
     stream.getTracks().forEach(t => t.stop());
-    const blob = new Blob(chunks, { type: rec.mimeType });
+    const blob = new Blob(chunks, { type: r.mimeType });
     rec = null;
-    $('mic').textContent = '🎤 Диктовать';
+    recUI(false);
     try {
-      $('status').textContent = 'Обрабатываю запись…';
+      setStatus('Обрабатываю запись…');
       const audio = toBase64(await toWav(blob));
       await run({ audio });
     } catch (e) {
-      $('status').textContent = 'Ошибка: ' + e.message;
+      setStatus('Ошибка: ' + e.message);
     }
   };
-  rec.start();
-  $('mic').textContent = '⏹ Стоп';
-  $('status').textContent = 'Слушаю… нажми «Стоп», когда закончишь';
+  r.start();
+  recUI(true);
+  setStatus('');
+  sec = 0;
+  $('tm').textContent = '0:00';
+  startWave();
+  clockTimer = setInterval(() => {
+    sec++;
+    $('tm').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
+    if (sec >= 120 && rec) rec.stop();
+  }, 1000);
 };
 
-/* ---------- новые продукты ---------- */
+/* ---------- старт ---------- */
 
-function field(label, value, key) {
-  const wrap = document.createElement('div');
-  const lab = document.createElement('label');
-  lab.textContent = label;
-  const inp = document.createElement('input');
-  inp.type = 'text';
-  inp.inputMode = 'decimal';
-  inp.value = value || value === 0 ? value : '';
-  inp.dataset.key = key;
-  wrap.appendChild(lab);
-  wrap.appendChild(inp);
-  return wrap;
-}
-
-function renderCard(p) {
-  const card = document.createElement('div');
-  card.className = 'card';
-
-  const nameLab = document.createElement('label');
-  nameLab.textContent = 'Название';
-  nameLab.style.fontSize = '14px';
-  nameLab.style.color = '#555';
-  const name = document.createElement('input');
-  name.type = 'text';
-  name.value = p.name;
-  name.dataset.key = 'name';
-  card.appendChild(nameLab);
-  card.appendChild(name);
-
-  const grid = document.createElement('div');
-  grid.className = 'grid';
-  grid.appendChild(field('ккал / 100 г', p.kcal, 'kcal'));
-  grid.appendChild(field('белки / 100 г', p.p, 'p'));
-  grid.appendChild(field('жиры / 100 г', p.f, 'f'));
-  grid.appendChild(field('углеводы / 100 г', p.c, 'c'));
-  grid.appendChild(field('г в штуке / порции', p.unitGrams || '', 'unitGrams'));
-  card.appendChild(grid);
-
-  const meta = document.createElement('div');
-  meta.className = 'meta';
-  meta.textContent = 'Съедено раз: ' + p.count;
-  card.appendChild(meta);
-
-  const btn = document.createElement('button');
-  btn.textContent = 'Подтвердить';
-  btn.onclick = async () => {
-    const prod = { id: p.id };
-    card.querySelectorAll('input').forEach(i => { prod[i.dataset.key] = i.value; });
-    btn.disabled = true;
-    try {
-      const data = await api({ action: 'confirm', product: prod });
-      card.remove();
-      $('new-status').textContent = 'Подтверждено: ' + prod.name +
-        '. Пересчитано записей в журнале: ' + data.updated;
-      if (!$('new-list').children.length) {
-        $('new-status').textContent += '. Новых продуктов больше нет.';
-      }
-    } catch (e) {
-      $('new-status').textContent = 'Ошибка: ' + e.message;
-      btn.disabled = false;
-    }
-  };
-  card.appendChild(btn);
-  return card;
-}
-
-async function loadPending() {
-  $('new-status').textContent = 'Загружаю…';
-  $('new-list').innerHTML = '';
-  try {
-    const data = await api({ action: 'pending' });
-    if (!data.products.length) {
-      $('new-status').textContent = 'Новых продуктов нет.';
-      return;
-    }
-    $('new-status').textContent = 'Нужно проверить: ' + data.products.length;
-    data.products.forEach(p => $('new-list').appendChild(renderCard(p)));
-  } catch (e) {
-    $('new-status').textContent = 'Ошибка: ' + e.message;
-  }
-}
+show('today');
+fit();
+loadStats();
 </script>
 </body>
 </html>
