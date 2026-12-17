@@ -58,21 +58,28 @@ button{font:inherit;cursor:pointer}
 .bv{font-size:11px;color:var(--text2);height:14px}
 .bb{width:100%;max-width:24px;border-radius:4px 4px 0 0}
 .bl{font-size:11px;height:18px;line-height:18px;color:var(--text2);white-space:nowrap}
+#s-scroll{overflow-x:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch}
+#s-scroll::-webkit-scrollbar{display:none}
+#s-scroll.on{overflow-x:auto}
 
 /* журнал */
 .log{display:grid;grid-template-columns:38px minmax(0,1fr) 40px 28px 28px 30px;gap:4px;align-items:center;font-size:13px;padding:8px 0;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;cursor:pointer}
 .log.h{font-size:11px;color:var(--text2);border-top:none;padding:2px 0;cursor:default}
-.log.tot{font-weight:500;cursor:default}
+.log.tot{font-weight:500;cursor:default;background:var(--bg);border-top:none;border-radius:8px;margin:6px -6px 0;padding:8px 6px}
 .log .n{text-align:right}
 .log .t{font-size:12px;color:var(--text2)}
 
-/* продукты */
-.pr{padding:10px 0;border-top:.5px solid var(--border);cursor:pointer}
+/* продукты (таблица) */
+.pt{display:grid;grid-template-columns:minmax(0,1fr) 40px 34px 34px 34px 36px;gap:4px;align-items:center;font-size:13px;padding:9px 0;border-top:.5px solid var(--border);font-variant-numeric:tabular-nums;cursor:pointer}
+.pt.h{font-size:11px;color:var(--text2);border-top:none;padding:2px 0;cursor:default}
+.pt.h span{cursor:pointer;user-select:none;-webkit-user-select:none}
+.pt .n{text-align:right}
 .card{border:.5px solid var(--border2);border-radius:12px;padding:12px;margin:8px 0}
 
 /* нижняя панель */
-#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border-top:.5px solid var(--border);padding:8px 16px calc(10px + env(safe-area-inset-bottom)) 12px;z-index:10}
+#bar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;background:var(--surface);border-top:.5px solid var(--border);padding:6px 16px calc(8px + env(safe-area-inset-bottom)) 12px;z-index:10}
 .inrow{display:flex;align-items:flex-end;gap:8px}
+.tw{position:relative;flex:1;min-width:0}
 .rb{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:18px;padding:0;border:.5px solid var(--border2);background:transparent;color:var(--text)}
 .micw{position:relative;width:38px;height:38px;flex:none}
 #mic{border:none;background:var(--primary);color:var(--onprimary);position:relative}
@@ -81,12 +88,14 @@ button{font:inherit;cursor:pointer}
 .recording .ring{animation:pulse 1.6s ease-out infinite}
 .recording .r2{animation-delay:.8s}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.6);opacity:0}}
-#tx{min-height:38px;max-height:132px;padding:8px 12px}
-#rec{height:38px;border:.5px solid var(--border2);border-radius:8px;padding:0 12px;gap:10px}
-#wave{flex:1;display:flex;align-items:center;gap:2px;height:22px;overflow:hidden}
+#tx{min-height:34px;max-height:132px;padding:6px 34px 6px 12px;line-height:1.4}
+#tx::placeholder{font-size:12px;color:var(--text2);opacity:1}
+#clr{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:none;background:var(--fill2);color:var(--text2);padding:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+#rec{height:34px;border:.5px solid var(--border2);border-radius:8px;padding:0 12px;gap:10px}
+#wave{flex:1;display:flex;align-items:center;gap:2px;height:20px;overflow:hidden}
 #wave span{width:3px;flex:none;border-radius:2px;background:var(--bad)}
 #tm{font-size:13px;font-variant-numeric:tabular-nums;color:var(--text2)}
-.pv{margin-bottom:10px;border:.5px solid var(--border2);border-radius:12px;padding:10px 12px}
+.pv{margin-bottom:8px;border:.5px solid var(--border2);border-radius:12px;padding:10px 12px}
 .pvl{max-height:34vh;overflow-y:auto}
 .pvi{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:.5px solid var(--border);font-size:14px}
 .pvi:first-child{border-top:none}
@@ -152,7 +161,7 @@ button{font:inherit;cursor:pointer}
       <span id="s-title" class="sec">Ккал по дням</span>
       <span id="s-leg" class="hint"></span>
     </div>
-    <div id="s-scroll" style="overflow-x:auto;margin-bottom:6px">
+    <div id="s-scroll" style="margin-bottom:6px">
       <div id="s-chart" class="chart dense" style="height:132px"></div>
     </div>
     <div id="s-note" class="hint" style="margin-bottom:14px"></div>
@@ -174,6 +183,7 @@ button{font:inherit;cursor:pointer}
       <button id="p-add" class="btn" style="flex:none">Добавить</button>
     </div>
     <div id="p-chips"></div>
+    <div class="hint" style="margin-bottom:6px">Значения на 100 г; «г» — вес одной штуки или порции. Нажми на заголовок столбца, чтобы отсортировать.</div>
     <p id="p-status" class="msg"></p>
     <div id="p-list"></div>
   </section>
@@ -207,8 +217,9 @@ button{font:inherit;cursor:pointer}
       </div>
     </div>
     <div class="inrow">
-      <div style="flex:1;min-width:0">
+      <div class="tw">
         <textarea id="tx" rows="1" placeholder="Что съел? Можно сразу несколько продуктов"></textarea>
+        <button id="clr" aria-label="Очистить поле" data-ic="x" hidden></button>
         <div id="rec" class="row" hidden>
           <span style="color:var(--bad);font-size:18px;display:flex" data-ic="mic"></span>
           <div id="wave"></div>
@@ -239,7 +250,8 @@ const ICONS = {
   stop: '<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
   up: '<svg class="ic" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>',
   set: '<svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>',
-  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>'
+  back: '<svg class="ic" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  x: '<svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ICONS[e.dataset.ic]; });
 
@@ -252,8 +264,9 @@ const META = {
 
 const PERIODS = [[14, '14 дней'], [30, '30 дней'], [90, '90 дней'], ['all', 'Всё время']];
 const COL_W = 14; // ширина одного дня на графике «Всё время», px
+const PCOLS = [['name', 'Продукт'], ['kcal', 'ккал'], ['p', 'Б'], ['f', 'Ж'], ['c', 'У'], ['unitGrams', 'г']];
 
-const S = { stats: null, products: [], view: 'today', wmetric: 'kcal', metric: 'kcal', period: 30, pf: 'all', edit: null, items: [] };
+const S = { stats: null, products: [], view: 'today', wmetric: 'kcal', metric: 'kcal', period: 30, pf: 'all', edit: null, sort: null, items: [] };
 
 /* ---------- API ---------- */
 
@@ -382,7 +395,7 @@ function renderToday() {
     h += '<div class="log tot"><span></span><span>Итого</span><span class="n">' + Math.round(today.kcal) +
       '</span><span class="n">' + Math.round(today.p) + '</span><span class="n">' + Math.round(today.f) +
       '</span><span class="n">' + Math.round(today.c) + '</span></div>';
-    h += '<div class="hint" style="margin-top:4px">' + (hasEst ? '<span class="warn">≈</span> оценка нейросети: подтверди её во вкладке «Продукты». ' : '') +
+    h += '<div class="hint" style="margin-top:6px">' + (hasEst ? '<span class="warn">≈</span> оценка нейросети: подтверди её во вкладке «Продукты». ' : '') +
       'Нажми на строку, чтобы удалить запись.</div>';
   }
   $('log').innerHTML = h;
@@ -443,6 +456,7 @@ function renderStats() {
     ? (step === 1 ? d.date.slice(8) : d.date.slice(8) + '.' + d.date.slice(5, 7)) : ''));
 
   const scroll = $('s-scroll'), chart = $('s-chart');
+  scroll.classList.toggle('on', n === 'all');   // прокрутка только для «Всё время»
   chart.style.minWidth = n === 'all' ? (len * COL_W) + 'px' : '';
   bars(chart, slice.map(d => d[k]), labels, target, m.color, m.bad, 100, false);
   if (n === 'all') scroll.scrollLeft = scroll.scrollWidth;
@@ -520,12 +534,15 @@ async function loadProducts() {
   }
 }
 
-function productRow(p) {
+function tableRow(p) {
   const d = document.createElement('div');
-  d.className = 'pr';
-  d.innerHTML = '<div style="font-size:14px">' + esc(p.name) + (p.status === 'оценка' ? '<span class="badge">оценка</span>' : '') +
-    '</div><div class="lbl">' + p.kcal + ' ккал · Б ' + n1(p.p) + ' · Ж ' + n1(p.f) + ' · У ' + n1(p.c) +
-    (p.unitGrams ? ' · штука/порция ' + p.unitGrams + ' г' : '') + '</div>';
+  d.className = 'pt';
+  d.innerHTML = '<span>' + (p.status === 'оценка' ? '<span class="warn">≈</span> ' : '') + esc(p.name) + '</span>' +
+    '<span class="n">' + Math.round(p.kcal) + '</span>' +
+    '<span class="n">' + n1(p.p) + '</span>' +
+    '<span class="n">' + n1(p.f) + '</span>' +
+    '<span class="n">' + n1(p.c) + '</span>' +
+    '<span class="n">' + (p.unitGrams ? Math.round(p.unitGrams) : '—') + '</span>';
   d.onclick = () => { S.edit = p.id; renderProducts(); };
   return d;
 }
@@ -582,6 +599,12 @@ function editCard(p) {
   return d;
 }
 
+function setSort(key) {
+  if (S.sort && S.sort.key === key) S.sort = { key: key, dir: -S.sort.dir };
+  else S.sort = { key: key, dir: key === 'name' ? 1 : -1 };
+  renderProducts();
+}
+
 function renderProducts() {
   const q = $('p-search').value.trim().toLowerCase();
   const all = S.products;
@@ -589,255 +612,11 @@ function renderProducts() {
   $('p-chips').innerHTML =
     '<button class="chip' + (S.pf === 'all' ? ' on' : '') + '" data-f="all">Все ' + all.length + '</button>' +
     '<button class="chip' + (S.pf === 'est' ? ' on' : '') + '" data-f="est">На проверку ' + pend + '</button>';
-  const list = all
-    .filter(p => (S.pf !== 'est' || p.status === 'оценка') && (!q || (p.name + ' ' + p.synonyms).toLowerCase().includes(q)))
-    .sort((a, b) => ((a.status === 'оценка' ? 0 : 1) - (b.status === 'оценка' ? 0 : 1)) || a.name.localeCompare(b.name, 'ru'));
-  const box = $('p-list');
-  box.innerHTML = '';
-  if (S.edit === 'new') box.appendChild(editCard({ id: '', name: '', synonyms: '', kcal: '', p: '', f: '', c: '', unitGrams: '', status: '' }));
-  list.forEach(p => box.appendChild(S.edit === p.id ? editCard(p) : productRow(p)));
-  if (!list.length && S.edit !== 'new') box.innerHTML = '<div class="msg">Ничего не найдено.</div>';
-}
-$('p-search').oninput = renderProducts;
-$('p-chips').onclick = e => {
-  const b = e.target.closest('[data-f]');
-  if (b) { S.pf = b.dataset.f; renderProducts(); }
-};
-$('p-add').onclick = () => { S.edit = 'new'; renderProducts(); };
-
-/* ---------- настройки ---------- */
-
-function fillSettings() {
-  const s = S.stats ? S.stats.settings : { kcal: 2000, p: 110, f: 65, c: 220 };
-  $('set-kcal').value = s.kcal; $('set-p').value = s.p; $('set-f').value = s.f; $('set-c').value = s.c;
-  $('set-status').textContent = '';
-}
-$('set-save').onclick = async () => {
-  $('set-save').disabled = true;
-  try {
-    await api({ action: 'settings_save', settings: { kcal: $('set-kcal').value, p: $('set-p').value, f: $('set-f').value, c: $('set-c').value } });
-    await loadStats();
-    $('set-status').textContent = 'Сохранено.';
-  } catch (e) {
-    $('set-status').textContent = 'Ошибка: ' + e.message;
-  } finally {
-    $('set-save').disabled = false;
-  }
-};
-
-/* ---------- ввод еды ---------- */
-
-const tx = $('tx');
-function fit() {
-  tx.style.height = 'auto';
-  tx.style.height = Math.min(tx.scrollHeight, 132) + 'px';
-}
-tx.addEventListener('input', fit);
-tx.addEventListener('keydown', e => {
-  if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) $('send').click();
-});
-
-function how(it) {
-  return (it.unit !== 'г' && it.unit !== 'мл')
-    ? ' (' + it.quantity + ' ' + it.unit + (it.perUnit ? ' по ' + it.perUnit + ' г' : '') + ')' : '';
-}
-
-function hidePreview() {
-  S.items = [];
-  $('preview').hidden = true;
-  $('pv-list').innerHTML = '';
-  fitBar();
-}
-
-function renderPreview(items) {
-  let total = 0;
-  let h = '';
-  items.forEach(it => {
-    if (!it.found) {
-      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не нашёл, не будет записано</span></div>';
-    } else if (it.grams === null) {
-      h += '<div class="pvi skip"><span>' + esc(it.name) + ' — не знаю вес (' + it.quantity + ' ' + esc(it.unit) + '), не будет записано</span></div>';
-    } else {
-      total += it.kcal;
-      h += '<div class="pvi"><div><div>' + (it.estimate ? '<span class="warn">≈</span> ' : '') + esc(it.name) + esc(how(it)) +
-        (it.newProduct ? '<span class="badge">новый, оценка</span>' : (it.estimate ? '<span class="badge">оценка</span>' : '')) +
-        '</div><div class="hint">' + it.grams + ' г · Б ' + n1(it.p) + ' · Ж ' + n1(it.f) + ' · У ' + n1(it.c) +
-        '</div></div><div>' + it.kcal + ' ккал</div></div>';
-    }
-  });
-  S.items = items.filter(it => it.found && it.grams !== null);
-  if (!S.items.length) {
-    setStatus('Нечего записывать.');
-    $('preview').hidden = false;
-    $('pv-list').innerHTML = h;
-    $('pv-total').textContent = '';
-    $('pv-save').hidden = true;
+  const list = all.filter(p => (S.pf !== 'est' || p.status === 'оценка') &&
+    (!q || (p.name + ' ' + p.synonyms).toLowerCase().includes(q)));
+  const byName = (a, b) => a.name.localeCompare(b.name, 'ru');
+  if (S.sort) {
+    const key = S.sort.key, dir = S.sort.dir;
+    list.sort((a, b) => key === 'name' ? byName(a, b) * dir : ((a[key] || 0) - (b[key] || 0)) * dir || byName(a, b));
   } else {
-    setStatus('');
-    $('pv-list').innerHTML = h;
-    $('pv-total').textContent = 'Итого ' + total + ' ккал';
-    $('pv-save').hidden = false;
-    $('preview').hidden = false;
-  }
-  fitBar();
-}
-
-async function run(payload) {
-  hidePreview();
-  setStatus('Разбираю…');
-  try {
-    const data = await api(payload);
-    if (payload.audio && data.transcript) { tx.value = data.transcript; fit(); }
-    renderPreview(data.items);
-  } catch (e) {
-    setStatus('Ошибка: ' + e.message);
-  }
-}
-
-$('send').onclick = () => {
-  const text = tx.value.trim();
-  if (text) run({ text });
-};
-
-$('pv-save').onclick = async () => {
-  $('pv-save').disabled = true;
-  try {
-    const data = await api({ action: 'save', items: S.items });
-    hidePreview();
-    tx.value = ''; fit();
-    setStatus('Записано строк: ' + data.saved +
-      (data.created ? '. Новых продуктов: ' + data.created + ', проверь их во вкладке «Продукты»' : ''));
-    await loadStats();
-  } catch (e) {
-    setStatus('Ошибка записи: ' + e.message);
-  } finally {
-    $('pv-save').disabled = false;
-  }
-};
-$('pv-cancel').onclick = () => { hidePreview(); setStatus(''); };
-
-/* ---------- голос ---------- */
-
-let rec = null, chunks = [], stream = null, actx = null, waveTimer = null, clockTimer = null, sec = 0, hs = [];
-
-async function toWav(blob) {
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-  ctx.close();
-  const rate = 16000;
-  const off = new OfflineAudioContext(1, Math.ceil(buf.duration * rate), rate);
-  const src = off.createBufferSource();
-  src.buffer = buf;
-  src.connect(off.destination);
-  src.start();
-  const data = (await off.startRendering()).getChannelData(0);
-  const out = new DataView(new ArrayBuffer(44 + data.length * 2));
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, 'RIFF'); out.setUint32(4, 36 + data.length * 2, true); w(8, 'WAVEfmt ');
-  out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 1, true);
-  out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true);
-  out.setUint16(32, 2, true); out.setUint16(34, 16, true); w(36, 'data');
-  out.setUint32(40, data.length * 2, true);
-  for (let i = 0; i < data.length; i++) {
-    const s = Math.max(-1, Math.min(1, data[i]));
-    out.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-  }
-  return out.buffer;
-}
-
-function toBase64(buf) {
-  const bytes = new Uint8Array(buf);
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) {
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-  }
-  return btoa(bin);
-}
-
-function paintWave() {
-  $('wave').innerHTML = hs.map(x => '<span style="height:' + x + 'px"></span>').join('');
-}
-
-function recUI(on) {
-  $('micw').classList.toggle('recording', on);
-  $('mic').classList.toggle('on', on);
-  $('mic').innerHTML = on ? ICONS.stop : ICONS.mic;
-  $('rec').hidden = !on;
-  tx.hidden = on;
-  $('send').hidden = on;
-}
-
-function startWave() {
-  hs = new Array(40).fill(3);
-  let level = () => 3 + Math.random() * 18;
-  try {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    const an = actx.createAnalyser();
-    an.fftSize = 256;
-    actx.createMediaStreamSource(stream).connect(an);
-    const buf = new Uint8Array(an.fftSize);
-    level = () => {
-      an.getByteTimeDomainData(buf);
-      let s = 0;
-      for (let i = 0; i < buf.length; i++) { const x = (buf[i] - 128) / 128; s += x * x; }
-      return 3 + Math.min(18, Math.sqrt(s / buf.length) * 110);
-    };
-  } catch (e) { /* запасной вариант: случайные волны */ }
-  paintWave();
-  waveTimer = setInterval(() => { hs.shift(); hs.push(Math.round(level())); paintWave(); }, 80);
-}
-
-function stopTimers() {
-  clearInterval(waveTimer);
-  clearInterval(clockTimer);
-  if (actx) { try { actx.close(); } catch (e) {} actx = null; }
-}
-
-$('mic').onclick = async () => {
-  if (rec) { rec.stop(); return; }
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  } catch (e) {
-    setStatus('Нет доступа к микрофону');
-    return;
-  }
-  hidePreview();
-  chunks = [];
-  const r = new MediaRecorder(stream);
-  rec = r;
-  r.ondataavailable = e => chunks.push(e.data);
-  r.onstop = async () => {
-    stopTimers();
-    stream.getTracks().forEach(t => t.stop());
-    const blob = new Blob(chunks, { type: r.mimeType });
-    rec = null;
-    recUI(false);
-    try {
-      setStatus('Обрабатываю запись…');
-      const audio = toBase64(await toWav(blob));
-      await run({ audio });
-    } catch (e) {
-      setStatus('Ошибка: ' + e.message);
-    }
-  };
-  r.start();
-  recUI(true);
-  setStatus('');
-  sec = 0;
-  $('tm').textContent = '0:00';
-  startWave();
-  clockTimer = setInterval(() => {
-    sec++;
-    $('tm').textContent = Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
-    if (sec >= 120 && rec) rec.stop();
-  }, 1000);
-};
-
-/* ---------- старт ---------- */
-
-show('today');
-fit();
-loadStats();
-</script>
-</body>
-</html>
+    list.sort((a, b) => ((a.status ===
