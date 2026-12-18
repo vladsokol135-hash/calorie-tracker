@@ -112,6 +112,9 @@ footer button,footer button:first-child{flex:none;background:transparent;min-wid
 footer .compose{display:flex;align-items:end;flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:2px}
 textarea,input,select{font:inherit;font-size:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%;min-width:0;outline-color:var(--green)}
 #tx{resize:none;display:block;padding:10px 3px;border:none;outline:none;background:transparent;min-height:44px;line-height:1.4}
+#clearTx{width:44px;height:44px;color:var(--muted)}
+#clearTx svg{width:21px;height:21px;padding:2px;background:#dce9e1;stroke-width:2.5;border-radius:50%;pointer-events:none}
+#clearTx:active svg,#clearTx:focus-visible svg{background:var(--green);color:white}
 #mic,#send,#extraMic{background:var(--green);color:white;border-radius:100px;width:50px;height:50px}
 #send{width:34px;height:34px;margin:5px}
 #mic.record,#extraMic.record{background:var(--danger)}
@@ -346,7 +349,12 @@ td:last-child{padding-right:4px}
 </main>
 <footer id="inputBar">
  <div id="suggest" class="card" hidden></div>
- <div class="compose"><button id="plus" data-icon="plus" aria-label="Из базы"></button><textarea id="tx" rows="1" aria-label="Что съел?" placeholder="Что съел?"></textarea><button id="send" aria-label="Разобрать" data-icon="send"></button></div>
+ <div class="compose">
+  <button id="plus" data-icon="plus" aria-label="Из базы"></button>
+  <textarea id="tx" rows="1" aria-label="Что съел?" placeholder="Что съел?"></textarea>
+  <button type="button" id="clearTx" aria-label="Очистить поле ввода" aria-controls="tx" data-icon="close" hidden></button>
+  <button id="send" aria-label="Разобрать" data-icon="send"></button>
+ </div>
  <button id="mic" aria-label="Диктовать" data-icon="mic"></button>
 </footer>
 </div>
@@ -727,8 +735,8 @@ function show(v){
   $(id).classList.toggle('active',v===id);
   $({today:'feed',stats:'analytics',prod:'catalog'}[id]).hidden=v!==id;
  }
- $('inputBar').hidden=v==='prod';$('suggest').hidden=true;
- if(v==='today'){drawDay();reveal(false,false)}
+ $('inputBar').hidden=v!=='today';$('suggest').hidden=true;
+ if(v==='today'){drawDay();fitInput();reveal(false,false)}
  if(v==='stats'){day=today();chartEnd=day;drawDay();stats()}
  if(v==='prod')catalog();
 }
@@ -1137,8 +1145,10 @@ async function recognize(text='',audio='',extra=false){
   parsing=true;$('busy').hidden=false;$('suggest').hidden=true;
   try{
    const data=await api({action:'recognize2',text:v,audio,catalog:srcs().map(p=>({id:p.id,name:p.name,synonyms:p.synonyms||''}))});
+   // Не открываем предварительный просмотр уже стёртого или изменённого текста.
+   if(!extra&&!audio&&$('tx').value.trim()!==v)return;
    phrase=data.transcript||v;
-   if(audio&&$('tx')&&!extra)$('tx').value=phrase;
+   if(audio&&!extra){$('tx').value=phrase;fitInput()}
    result=fromAI(data.items);
   }finally{parsing=false;$('busy').hidden=true}
  }
@@ -1398,7 +1408,7 @@ function settings(){
  (conflict?'<button class="redLink" id="skip">Пропустить одну конфликтующую правку</button>':'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.1 · UTC+4</p>';
+ '<p>Дневник · версия 2.1.1 · UTC+4</p>';
  $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),goals:mapN(k=>readNum('goal'+k))});closeDialog()});
  $('syncInfo').textContent=localDemo?'Демо на устройстве':(conflict||syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
  if(localDemo){$('demoReset').onclick=()=>location.reload();return}
@@ -1514,8 +1524,17 @@ async function voice(extra=false){
  }catch(e){recorder=null;stream.getTracks().forEach(t=>t.stop());throw e}
 }
 function fitInput(){
- const tx=$('tx');tx.style.height='auto';tx.style.height=Math.max(42,Math.min(tx.scrollHeight,120))+'px';
+ const tx=$('tx');
+ $('clearTx').hidden=!tx.value.length;
+ tx.style.height='auto';tx.style.height=Math.max(42,Math.min(tx.scrollHeight,120))+'px';
  $('send').disabled=!tx.value.trim();
+}
+function clearInput(){
+ const tx=$('tx');
+ tx.value='';
+ $('suggest').hidden=true;
+ fitInput();
+ tx.focus({preventScroll:true});
 }
 function bind(){
  document.querySelectorAll('[data-icon]').forEach(b=>b.innerHTML=icon(b.dataset.icon));
@@ -1567,6 +1586,8 @@ function bind(){
   if(p.parts){if(view!=='today')goDate(today());dishForm(p);$('dishG')?.focus();return}
   pickMeal([{p,g:p.unit||100}]);$('g0').focus();$('g0').select();
  };
+ $('clearTx').onpointerdown=e=>e.preventDefault();
+ $('clearTx').onclick=clearInput;
  $('tx').onfocus=()=>{if($('tx').value.trim())suggest()};
  $('tx').oninput=()=>{fitInput();suggest()};
  $('tx').onkeydown=e=>{
