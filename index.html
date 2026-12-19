@@ -369,6 +369,140 @@ td:last-child{padding-right:4px}
  .foodCard .n100{font-size:12px}
  .foodCard .nutBox .fields{grid-template-columns:1fr 1fr}
 }
+
+/* Название и количество над временем. */
+#log td:first-child,#log th:first-child{width:39%}
+#log td:nth-child(2),#log th:nth-child(2){width:11%}
+#food td:first-child{padding-block:6px}
+#food button{font-weight:550}
+.pieceCount{font-weight:400;font-size:.88em;letter-spacing:-.08px;color:#74857f;white-space:nowrap}
+#food .when{display:flex;align-items:center;gap:3px 5px;flex-wrap:wrap;margin-top:3px}
+#food .when time{font-size:11.5px;line-height:16px;margin:0;color:#62786e}
+#food .ai,#dialog.productEdit .ai,#productsList .ai{background:#fff0d6;color:#93490a;padding:2px 6px;border-radius:6px;font-weight:600;font-size:11px;line-height:1.25;letter-spacing:0}
+#food .ai{font-size:10.5px;padding-inline:5px}
+/* Только справочник. Быстрый поиск в дневнике независим. */
+#catalog{padding:6px 12px 22px}
+#catalog .catalogHeading{padding:0 6px 5px;color:var(--green)}
+.catalogHeading h2{font-size:19px}
+.catalogFind{background:white;border-radius:14px;display:flex;align-items:center;gap:8px;padding:0 10px 0 13px;box-shadow:var(--sh);color:var(--muted)}
+.catalogFind svg{width:20px;height:20px;flex-shrink:0}
+.catalogFind:focus-within{outline:2px solid var(--green)}
+#find{background:transparent;border:none;padding:0;min-height:44px;outline:none}
+#find::placeholder{color:#6d8078;font-size:15px}
+#filter{margin:11px 0 0}
+#filter .tabs{gap:2px;background:#dbeae0;margin:0}
+#filter button{white-space:nowrap}
+.toReview{display:inline-block;min-width:18px;line-height:18px;padding:0 4px;border-radius:7px;margin-left:2px;font-weight:650;color:#924408;background:#ffebc7;font-size:11px}
+.toReview.zero{background:#e2eee7;color:var(--muted)}
+.sortLine{padding-left:6px;min-height:46px}
+.sortLine small{font-weight:550}
+#catalog .sortLine .line{gap:1px}
+#sort{width:auto;border:0;background:transparent;min-height:38px;font-size:13px;color:var(--green);font-weight:550;padding:0 6px}
+#direction{min-width:38px;min-height:40px;background:none}
+#direction svg{width:18px;height:18px}
+#direction.ascending svg{transform:scaleY(-1)}
+#productsList .catalogItem{min-height:68px;padding:11px 15px 11px 16px;gap:8px;line-height:1.35}
+.catalogItem>span{min-width:0;flex:1}
+#productsList .catalogItem svg{width:18px;height:18px}
+.catalogItem .pname{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:15px;font-weight:650;letter-spacing:-.15px}
+.catalogItem .facts{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;margin-top:5px;color:#30493f;font-size:13px;font-weight:450}
+.catalogItem .facts span{white-space:nowrap}
+.catalogItem .facts b{font-size:12px;font-weight:650}
+.catalogItem .mass{padding-left:11px;border-left:1px solid #cedfd5;color:#647b70;font-size:12px}
+/* Редактор записи и карточка справочника используют одну сетку КБЖУ. */
+#dialog.productEdit{width:min(100%,440px);padding:0 20px calc(16px + env(safe-area-inset-bottom));line-height:1.35}
+.productEdit .top{padding:23px 0 7px;align-items:flex-start;gap:8px}
+.productEdit .top:before{content:"";position:absolute;top:10px;left:calc(50% - 21px);width:42px;height:4px;background:#d3e2d9;border-radius:5px}
+.productEdit .top h2{min-width:0;font-size:21px;line-height:1.15;font-weight:700}
+.productEdit .top h2:has(label){display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-height:34px}
+.productEdit .top label{font-size:15px;color:var(--ink);letter-spacing:-.15px;font-weight:650;margin:0}
+.productEdit .top time{display:block;margin-top:4px;font-weight:400;font-size:13px;line-height:1.35;color:#6b7d76;letter-spacing:0}
+.productEdit .pieceCount{font-size:15px}
+.productEdit #dismiss{position:relative;flex:none;min-height:34px;min-width:34px;color:var(--muted);background:#f3f7f4;border-radius:11px}
+.productEdit #dismiss:after{content:"";position:absolute;inset:-5px}
+.productEdit .loggedMass{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:15px;font-weight:500}
+.productEdit .portionInfo{margin:1px 0 9px}
+.productEdit .portionInfo>span{min-width:0;overflow-wrap:anywhere}
+.productEdit details{margin:0}
+.productEdit summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:42px;padding:0 12px;font-size:14px;font-weight:630;flex-wrap:wrap}
+.productEdit summary::-webkit-details-marker{display:none}
+.productEdit summary svg{width:19px;height:19px;margin-left:auto;flex:none}
+.productEdit summary .ai{margin-left:auto}
+.productEdit summary .ai+svg{margin-left:1px}
+.productEdit details[open]>summary svg{transform:rotate(180deg)}
+.productEdit .itemData,.productEdit .itemPanel{border-radius:13px;background:#eaf6ef}
+.productEdit .itemPanel{padding:11px 12px 12px;margin-top:13px}
+.productEdit .itemData .itemPanel{margin:0;padding-top:0}
+.productEdit #editName{margin:0;padding:0 11px;height:42px;border:1px solid #d8e8df;border-radius:11px;font-size:16px;font-weight:500}
+.productEdit .itemData #editName{height:37px;margin-bottom:10px;border-radius:9px;font-size:15px}
+.productEdit .itemData #editName:focus{font-size:16px}
+.productEdit .nutritionRow{display:grid;grid-template-columns:minmax(0,1fr) 22%;column-gap:8px;align-items:end}
+.productEdit .nutritionRow>*{min-width:0}
+.productEdit .nutritionRow h3{margin:0 0 6px;color:var(--green);font-size:14px;font-weight:650}
+.productEdit .itemData h3{color:var(--muted);font-size:13px;font-weight:600}
+.productEdit .nutrients{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.01fr) minmax(0,1.4fr);gap:5px;align-items:end}
+.productEdit .nutritionRow label{display:grid;grid-template-columns:minmax(0,1fr);margin:0;align-self:end;gap:4px;min-width:0;text-align:center;font-size:clamp(10px,3vw,12px);line-height:1.3;letter-spacing:-.12px}
+.productEdit .nutritionRow label>span{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.productEdit .nutritionRow input{margin:0;height:37px;display:block;max-width:100%;min-width:0;padding:0 1px;font-size:15px;font-weight:500;text-align:center;border:1px solid #d8e8df;border-radius:9px}
+.productEdit .nutritionRow input:focus{font-size:16px}
+.productEdit .nutritionRow .singleUnit{padding-left:8px;border-left:1px solid #c9d9d0;color:#626d75;font-weight:550}
+.productEdit #unit{background:#e5eaed;color:#38454c;border-color:#ced6da;font-weight:600}
+.productEdit .synonyms{margin-top:8px}
+.productEdit .synonyms summary{padding:0 5px 0 2px;color:var(--muted);font-weight:550}
+.productEdit #aliases{padding:9px 10px;resize:vertical;max-height:35vh;min-height:60px;line-height:1.35}
+.productEdit input[aria-invalid=true]{box-shadow:0 0 0 1.5px var(--red)}
+.productEdit #hint{margin:9px 0 0}
+.itemActions{display:flex;align-items:center;gap:10px;margin-top:14px}
+.synonyms+#hint[hidden]+.itemActions{margin-top:9px}
+.itemActions #remove{background:#fff2f1;color:#bc3444;flex:0 0 48px;height:46px;display:grid;place-items:center;border-radius:13px}
+.itemActions .primary{margin:0;min-height:46px;flex:1;min-width:0;padding:9px 6px}
+#keepEstimate{width:100%;margin-top:5px}
+@media(max-width:416px){
+ #productsList .catalogItem{padding-inline:14px 11px}
+ .catalogItem .facts{font-size:12.5px;column-gap:9px}
+ .catalogItem .mass{padding-left:8px}
+}
+@media(max-width:380px){
+ #dialog.productEdit{padding-inline:14px}
+ .productEdit .itemPanel{padding-inline:9px}
+ .productEdit .nutritionRow{column-gap:5px}
+ .productEdit .nutritionRow .singleUnit{padding-left:5px}
+ .productEdit .nutrients{gap:4px}
+ .productEdit .top label{font-size:14px}
+ .itemActions .primary{font-size:15px}
+ #filter .tabs button{font-size:12px;padding-inline:2px}
+ #catalog .facts{font-size:12px;column-gap:8px}
+ .catalogItem .mass{font-size:11.5px;padding-left:7px}
+ #food .when{gap:3px}
+ #food .when time{font-size:10.5px}
+ #food .ai{font-size:10px;padding-inline:4px}
+}
+@media(max-width:350px){
+ #dialog.productEdit{padding-inline:12px}
+ .productEdit .itemPanel{padding-inline:7px}
+ .productEdit .nutritionRow{column-gap:4px}
+ .productEdit .nutritionRow label{font-size:10px}
+ .productEdit .nutritionRow .singleUnit{padding-left:4px}
+ .productEdit .nutrients{gap:3px}
+ .productEdit .nutritionRow input{font-size:14px}
+ .productEdit .loggedMass{font-size:14px;gap:4px}
+ .productEdit .portionStep{flex-basis:136px}
+ .productEdit .top label,.productEdit summary{font-size:13px}
+ .productEdit summary{padding-inline:8px;gap:4px}
+ .itemActions .primary{font-size:14px}
+ #catalog{padding-inline:8px}
+ #filter .tabs button{padding-inline:1px}
+ .toReview{margin-left:0}
+ .sortLine small,#sort{font-size:12px}
+ .catalogItem .mass{flex-basis:100%;border:0;padding:0}
+ #food .ai{font-size:9.5px}
+}
+@media(max-width:299px){
+ .productEdit .nutritionRow{grid-template-columns:minmax(0,1fr);gap:8px}
+ .productEdit .nutrients{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .productEdit .nutritionRow .singleUnit{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;border:0;padding:0}
+ .productEdit .nutritionRow label{font-size:12px}
+}
 </style>
 </head><body>
 <div id="splash">Открываю дневник…</div>
@@ -410,9 +544,10 @@ td:last-child{padding-right:4px}
 <div class="line"><b id="weightNow"></b><small id="weightDiff"></small></div><div id="weightGraph"></div></section>
 </main>
 <main id="catalog" hidden>
-<div class="line"><input id="find" type="search" placeholder="Найти продукт" aria-label="Найти продукт"><button id="newProd" class="link"></button></div>
+<div class="apart catalogHeading"><h2>Продукты</h2><button id="newProd" class="link"></button></div>
+<div class="catalogFind"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.75"/><path d="m16 16 5 5"/></svg><input id="find" type="search" placeholder="Найти продукт" aria-label="Найти продукт"></div>
 <div id="filter"></div>
-<div class="apart"><small>КБЖУ на 100 г</small><div class="line"><select id="sort" aria-label="Сортировка"><option value="count">По частоте</option><option value="name">Название</option><option value="kcal">Калории</option><option value="p">Белки</option><option value="f">Жиры</option><option value="c">Углеводы</option><option value="unit">Порция</option></select><button id="direction" class="square" aria-label="Порядок">⇅</button></div></div>
+<div class="apart sortLine"><small>КБЖУ на 100 г</small><div class="line"><select id="sort" aria-label="Сортировка"><option value="count">По частоте</option><option value="name">Название</option><option value="kcal">Калории</option><option value="p">Белки</option><option value="f">Жиры</option><option value="c">Углеводы</option><option value="unit">Порция</option></select><button id="direction" class="square" aria-label="Изменить порядок сортировки"><svg viewBox="0 0 24 24"><path d="M4 6h8m-8 5h6m-6 5h3M17 4v16m-4-4 4 4 4-4"/></svg></button></div></div>
 <div class="card" id="productsList"></div><button class="link" id="more">Показать ещё</button>
 </main>
 <footer id="inputBar">
@@ -550,6 +685,7 @@ const ruDay=(date,opts={day:'numeric',month:'long'})=>new Date(date+'T12:00Z').t
 const parseN=s=>{s=String(s).trim().replace(',','.');return /^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)?Number(s):NaN};
 const infoN=x=>fmt(x.kcal)+' ккал · Б '+fmt(x.p)+' · Ж '+fmt(x.f)+' · У '+fmt(x.c);
 const GLYPHS={
+ down:'<path d="M6 9l6 6 6-6"/>',
  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6.5V12l3.5 2"/>',
  bin:'<path d="M4 6.5h16M6 6.5l.9 13a1.6 1.6 0 0 0 1.6 1.5h7a1.6 1.6 0 0 0 1.6-1.5l.9-13M9 6V4.3A1.3 1.3 0 0 1 10.3 3h3.4A1.3 1.3 0 0 1 15 4.3V6M10 10.5v6M14 10.5v6"/>',
  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/>',plus:'<path d="M5 12h14M12 5v14"/>',send:'<path d="M12 19V5m-7 7 7-7 7 7"/>',close:'<path d="m6 6 12 12M18 6 6 18"/>',edit:'<path d="m4 16 13-13 4 4-13 13-6 2zM14 6l4 4"/>',stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',gear:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'};
@@ -697,7 +833,41 @@ function demoData(){
  const parts=d.products.slice(13).map((p,i)=>({...p,pid:p.id,g:[300,400,300,400,100,150,50,20][i]}));
  apply(d,{id:idNew(),dish:{id:'dish-'+idNew(),name:'Борщ домашний',total:3000,parts,at:shift(t,-1)+'T10:00:00'}});
  d.products.push({id:'demo-yogurt',name:'Йогурт греческий',synonyms:'йогурта, греческого йогурта',kcal:76,p:8,f:2,c:6,unit:0,est:true});
+ if(DEMO){
+  const egg=d.products[11];egg.est=true;egg.name='Яйцо куриное варёное';egg.synonyms+=', яйцо куриное';
+  const rows=d.log.filter(r=>r.pid==='2').slice(-4).reverse();
+  for(const [i,row] of rows.entries()){
+   const g=i===0?110:i===1?55:165;
+   Object.assign(row,{pid:egg.id,name:egg.name,est:true,g,...per(egg,g)});
+  }
+ }
  return d;
+}
+
+const aiMark='<span class="ai">Оценка ИИ</span>';
+function pieces(g,unit){
+ if(!numberOk(g)||!numberOk(unit))return '';
+ const n=round(g/unit);
+ if(!Number.isFinite(n))return '';
+ return '('+(n===0?'<0,1':fmt(n))+' шт.)';
+}
+function diaryRows(items){
+ const byId=new Map(),byName=new Map();
+ for(const p of db.products){byId.set(p.id,p);if(!byName.has(p.name))byName.set(p.name,p)}
+ return items.map(r=>{
+  const p=r.pid?byId.get(r.pid):byName.get(r.name);
+  const count=pieces(r.g,p?.unit),est=p?p.est:r.est,at=r.at.slice(11,16);
+  return '<tr data-entry="'+esc(r.id)+'"><td><button aria-label="Изменить '+esc(r.name)+(count?' '+esc(count):'')+', '+esc(at)+(est?', оценка ИИ':'')+'">'+esc(r.name)+
+   (count?' <span class="pieceCount">'+esc(count)+'</span>':'')+
+   '<span class="when"><time datetime="'+esc(r.at)+'">'+esc(at)+'</time>'+(est?aiMark:'')+'</span></button></td>'+
+   [r.g,...K.map(k=>r[k])].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>';
+ }).join('');
+}
+function catalogProductRow(p){
+ return '<button class="prodRow catalogItem" data-product="'+esc(p.id)+'"><span>'+
+  '<span class="pname">'+esc(p.name)+(p.est?aiMark:'')+'</span><span class="facts"><span>'+fmt(p.kcal)+' ккал</span>'+
+  K.slice(1).map((k,i)=>'<span><b style="color:var(--'+k+')">'+'БЖУ'[i]+'</b> '+fmt(p[k])+'</span>').join('')+
+  (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+'</span></span>'+icon('edit')+'</button>';
 }
 
 const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#00826e','#ddf6ee']];
@@ -761,12 +931,12 @@ function drawDay(){
   const key=K[i+1],ate=bucket[key],target=db.goals[key],d=round(ate-target);
   return '<button data-k="'+(i+1)+'" aria-controls="above" style="--color:'+c+';--fill:'+['#4389cb','#e29a31','#2bb490'][i]+'"><small>'+label+'</small><strong>'+(d>0?'+':'')+fmt(Math.abs(d))+' г</strong><div class="used">'+fmt(ate)+' / '+fmt(target)+' г</div><span class="track"><i style="width:'+Math.min(100,100*ate/target)+'%"></i></span></button>';
  }).join('');
- $('food').innerHTML=items.map(r=>'<tr data-entry="'+esc(r.id)+'"><td><button aria-label="Изменить '+esc(r.name)+', '+esc(r.at.slice(11,16))+'">'+esc(r.name)+(r.est?' <span class="ai">Оценка ИИ</span>':'')+'<time datetime="'+esc(r.at)+'">'+esc(r.at.slice(11,16))+'</time></button></td>'+[r.g,...K.map(k=>r[k])].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>').join('');
+ $('food').innerHTML=diaryRows(items);
  $('empty').hidden=!!items.length;
  plot(index);
 }
 function segments(labels,current,id){
- return '<div class="tabs">'+labels.map(([key,label])=>'<button class="'+(key===current?'sel':'')+'" aria-pressed="'+(key===current)+'" data-'+id+'="'+key+'">'+esc(label)+'</button>').join('')+'</div>';
+ return '<div class="tabs">'+labels.map(([key,label,count])=>'<button class="'+(key===current?'sel':'')+'" aria-pressed="'+(key===current)+'" data-'+id+'="'+key+'">'+esc(label)+(count==null?'':' <span class="toReview'+(count?'':' zero')+'">'+count+'</span>')+'</button>').join('')+'</div>';
 }
 function weightStats(first){
  const recent=new Map();
@@ -781,21 +951,24 @@ function weightStats(first){
 
 }
 function productRow(p,quick=false){
+ if(!quick&&!p.parts)return catalogProductRow(p);
  return '<button class="prodRow" data-'+(quick?'pick':'product')+'="'+esc(p.id)+'"><span><b>'+esc(p.name)+'</b> '+(p.est?'<span class="ai">Оценка ИИ</span>':'')+'<small>'+infoN(p)+'</small>'+
  (p.parts?'<small>'+ruDay(p.at.slice(0,10))+' · '+(p.closed?'Архив · ':'')+'Осталось '+fmt(p.left)+' из '+fmt(p.total)+' г</small>':p.unit?'<small>Одна штука · '+fmt(p.unit)+' г</small>':'')+'</span>'+icon(quick?'plus':'edit')+'</button>';
 }
 const activeDishes=()=>db.dishes.filter(d=>!d.closed&&d.left>0).sort((a,b)=>b.at.localeCompare(a.at));
 const matches=(p,txt)=>norm(p.name+' '+(p.synonyms||'')).includes(norm(txt));
 function catalog(){
- const opts=[['all','Все'],['est','Проверить · '+db.products.filter(p=>p.est).length],['dish','Блюда'],['archive','Архив']];
+ const remaining=db.products.filter(p=>p.est).length;
+ const opts=[['all','Все'],['est','Проверить',remaining],['dish','Блюда'],['archive','Архив']];
  $('filter').innerHTML=segments(opts,filter,'filter');
+ $('direction').classList.toggle('ascending',sortDir===1);
  const dish=['dish','archive'].includes(filter);
  $('sort').hidden=dish;$('direction').hidden=dish;
  $('newProd').textContent=dish?'Блюдо':'Продукт';
  let a=(dish?filter==='archive'?db.dishes.filter(d=>d.closed||!d.left):activeDishes():db.products.filter(p=>filter==='all'||p.est)).filter(p=>matches(p,q));
  const score=p=>sortBy==='count'?counts.get(p.id)||0:p[sortBy];
  if(!dish)a.sort((x,y)=>sortDir*(sortBy==='name'?x.name.localeCompare(y.name,'ru'):score(x)-score(y)));
- $('productsList').innerHTML=a.slice(0,prodLimit).map(p=>productRow(p)).join('')||'<p class="empty">Здесь пока нет продуктов</p>';
+ $('productsList').innerHTML=a.slice(0,prodLimit).map(p=>productRow(p)).join('')||'<p class="empty">'+(filter==='est'&&!remaining?'Все продукты проверены.':q?'Ничего не найдено.':'Здесь пока нет продуктов')+'</p>';
  $('more').hidden=prodLimit>=a.length;
 }
 function render(){
@@ -817,6 +990,7 @@ function goDate(date){
  day=date;chartEnd=day;show('today');
 }
 function showDialog(h,mealTime=''){
+ $('dialog').classList.remove('productEdit');
  $('dialog').classList.toggle('mealPreview',!!mealTime);
  document.body.appendChild($('feedback'));
  $('dialog').innerHTML='<div class="apart top"><h2>'+esc(h)+'</h2>'+mealTime+'<button '+(mealTime?'autofocus ':'')+'class="square" id="dismiss" aria-label="Закрыть">'+icon('close')+'</button></div><div id="content"></div>';
@@ -1445,50 +1619,110 @@ function picker(){
  };
 }
 
+// Команда одна для локальной очереди и для синхронизации с Apps Script.
+function productEdit(p,existed,r,v,grams,approve){
+ const op={id:idNew()},macros=differ(p,v);
+ const confirmed=!!(!r&&approve);
+ const changed=macros||p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit;
+ if(changed||!r){
+  const value={...v,est:!!p.est&&!macros&&!confirmed};
+  op.products=[{value,before:existed?version(p):null}];
+ }
+ if(r)op.entry={id:r.id,g:grams,before:version(r),link:!existed&&op.products?v.id:null};
+ return op;
+}
+function productNumbers(p){
+ const captions=['Ккал','Белки, г','Жиры, г','Углеводы, г'];
+ const input=(id,label,value,unit=false)=>'<label'+(unit?' class="singleUnit"':'')+'><span>'+label+'</span>'+
+ '<input type="text" id="'+id+'" inputmode="decimal" autocomplete="off" value="'+esc(plain(value))+'"'+
+ (unit?' placeholder="—" aria-label="Вес одной штуки или порции в граммах"':'')+'></label>';
+ return '<div class="nutritionRow"><div><h3>КБЖУ на 100 г</h3><div class="nutrients">'+
+ K.map((k,i)=>input('n'+k,captions[i],p[k])).join('')+'</div></div>'+input('unit','Порция, г',p.unit||'',true)+'</div>';
+}
 function productForm(p=null,r=null){
- const existed=!!p;
  if(p?.parts)return dishForm(p,r);
+ const existed=!!p;
  if(!p)p={id:idNew(),name:r?.name||'',synonyms:'',unit:0,est:!!r?.est,...mapN(k=>r?round(r[k]*100/r.g):'')};
- const h=r?'Запись за '+ruDay(r.at.slice(0,10)):existed?'Продукт':'Новый продукт';
- showDialog(h);
- $('content').innerHTML=(r?'<p>'+esc(p.name)+' · '+r.at.slice(11,16)+'</p>'+'<div class="apart"><b>Вес порции</b>'+gramsControl('editG','Вес съеденной порции, г',plain(r.g))+'</div><div class="calc" id="editResult"></div><p id="dayEffect"></p>':'')+
-  '<div class="apart"><strong>Данные продукта</strong>'+(p.est?'<span class="ai">Оценка ИИ</span>':'')+'</div>'+
-  field('Название','editName',p.name,'text')+
-  '<div class="nutBox"><b>КБЖУ на 100 г</b>'+editorN(p)+'</div>'+
-  '<details '+(r?'':'open')+'><summary>Синонимы и порция</summary>'+field('Синонимы через запятую','aliases',p.synonyms,'text')+field('Вес одной штуки или порции, г','unit',p.unit?plain(p.unit):'')+'</details>'+
-  '<p id="hint"></p>'+primary(p.est?'Сохранить и подтвердить':'Сохранить')+
-  (r||existed?'<button id="remove" class="redLink">'+(r?'Удалить эту запись':'Удалить из базы')+'</button>':'');
- function vals(){
-  return {...p,...readN(),name:$('editName').value.trim(),synonyms:$('aliases').value.trim(),unit:$('unit').value.trim()?readNum('unit'):0};
+ const uses=existed?db.log.filter(x=>x.pid===p.id||(!x.pid&&x.name===p.name)).length:0;
+ const badge=p.est?aiMark:'';
+ const name='<input id="editName" aria-label="Название продукта" type="text" autocomplete="off" maxlength="180" placeholder="Введи название" value="'+esc(p.name)+'">';
+ const remove=r||existed?'<button id="remove" aria-label="'+(r?'Удалить эту запись':'Удалить продукт из базы')+'">'+icon('bin')+'</button>':'';
+ const catalogAI=!!(!r&&p.est);
+ showDialog(r?'Правка записи':existed?'Карточка продукта':'Новый продукт');
+ const dlg=$('dialog');
+ dlg.classList.add('productEdit');
+ const title=dlg.querySelector('.top h2');
+ if(r){
+  title.innerHTML='<span id="itemTitle"></span> <span class="pieceCount" id="editCount"></span><time datetime="'+esc(r.at)+'">'+ruDay(r.at.slice(0,10))+', '+esc(r.at.slice(11,16))+'</time>';
+ }else{
+  title.innerHTML='<label for="editName">'+(existed?'Название продукта':'Новый продукт')+'</label>'+badge;
  }
- const changed=v=>differ(v,p)||p.name!==v.name||v.synonyms!==p.synonyms||v.unit!==p.unit;
- const count=db.log.filter(x=>x.pid===p.id||(!x.pid&&x.name===p.name)).length;
+ $('content').innerHTML=(r?
+  '<div class="loggedMass"><span>Записанный вес</span>'+portionControl('editG','Записанный вес',plain(r.g),10)+'</div>'+
+  '<div class="portionInfo" id="editResult" aria-live="polite"></div>'+
+  '<details class="itemData"><summary>Данные продукта'+badge+icon('down')+'</summary><div class="itemPanel">'+name+productNumbers(p)+'</div></details>':
+  name+'<div class="itemPanel">'+productNumbers(p)+'</div>'+
+  '<details class="synonyms"><summary>Синонимы'+icon('down')+'</summary><textarea id="aliases" aria-label="Синонимы через запятую" placeholder="Через запятую" rows="2" maxlength="1500">'+esc(p.synonyms)+'</textarea></details>'
+ )+'<p id="hint" role="status" hidden></p><div class="itemActions">'+remove+
+ primary(catalogAI?'Сохранить и подтвердить':'Сохранить')+'</div>'+
+ (catalogAI?'<button id="keepEstimate" class="link" hidden>Сохранить без подтверждения</button>':'');
+ const sizeAliases=()=>{
+  const el=$('aliases');
+  if(!el||!el.clientWidth)return;
+  el.style.height='auto';el.style.height=el.scrollHeight+2+'px';
+ };
+ if(!r)$('aliases').parentElement.ontoggle=sizeAliases;
  function refresh(){
-  try{
-   const v=vals();need(Number.isFinite(v.unit)&&v.unit>=0,'Проверь вес порции.');
-   const g=r?readNum('editG'):0;
-   if(r){
-    need(numberOk(g),'Укажи вес.');$('editResult').textContent=infoN(per(v,g));
-    const records=dates.get(r.at.slice(0,10)).items,k=K[index];
-    const was=sum(records)[k];
-    const now=sum(records.map(row=>row.id===r.id?per(v,g):changed(v)&&existed&&(row.pid===p.id||(!row.pid&&row.name===p.name))?per(v,row.g):row))[k];
-    $('dayEffect').textContent=meta[index][0]+' за день · '+fmt(was)+(was!==now?' → '+fmt(now):'')+' '+meta[index][1];
-   }
-   const edit=changed(v)||(!r&&p.est);
-   $('saveBtn').textContent=edit&&p.est?'Сохранить и подтвердить':r?'Сохранить за '+ruDay(r.at.slice(0,10)):'Сохранить';
-   $('hint').textContent=edit&&existed?'Обновится продукт в базе. Связанных записей в дневнике — '+count+'.':r?'Изменение веса относится только к этой записи.':'';
-   $('saveBtn').disabled=false;
-  }catch(err){$('hint').textContent=err.message;$('saveBtn').disabled=true}
+  const v={...p,name:$('editName').value.trim(),unit:$('unit').value.trim()?readNum('unit'):0,
+   synonyms:r?p.synonyms:$('aliases').value.trim(),...mapN(k=>readNum('n'+k))};
+  const g=r?readNum('editG'):null;
+  let error='';
+  function check(id,ok,msg){
+   $(id).setAttribute('aria-invalid',String(!ok));
+   if(!ok&&!error)error=msg;
+  }
+  if(r){
+   check('editG',numberOk(g),'Укажи записанный вес.');
+   $('editG').style.setProperty('--digits',Math.max(1,$('editG').value.length));
+   $('itemTitle').textContent=v.name||p.name;
+   $('editCount').textContent=pieces(g,v.unit);
+  }
+  check('editName',!!v.name,'Укажи название продукта.');
+  for(const k of K)check('n'+k,Number.isFinite(v[k])&&v[k]>=0&&v[k]<=(k==='kcal'?1000:100),'Проверь КБЖУ на 100 г.');
+  check('unit',v.unit===0||numberOk(v.unit),'Проверь вес порции или оставь поле пустым.');
+  if(r)$('editResult').innerHTML=error?'':portionInfo(per(v,g));
+  const macros=differ(p,v);
+  const metadata=p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit;
+  let msg='';
+  if(macros&&existed){
+   if(uses)msg='КБЖУ обновятся во всех связанных записях ('+uses+').';
+   if(p.est)msg+=(msg?' ':'')+'После сохранения пометка «Оценка ИИ» исчезнет.';
+  }else if(r&&metadata){
+   msg='Изменения сохранятся в базе.'+(p.est?' Пометка «Оценка ИИ» останется.':'');
+  }
+  if(!existed&&r&&(metadata||macros))msg='Продукт добавится в базу.';
+  if(catalogAI)$('keepEstimate').hidden=!!error||macros||!metadata;
+  $('hint').hidden=!(error||msg);$('hint').textContent=error||msg;
+  $('hint').classList.toggle('danger',!!error);$('saveBtn').disabled=!!error;
+  return error?null:{v,g,macros,metadata};
  }
- $('content').oninput=refresh;refresh();
- $('saveBtn').onclick=act(async()=>{
-  const v=vals();const op={id:idNew()};
-  if(!r||changed(v))op.products=[{value:{...v,est:false},before:existed?version(p):null}];
-  if(r)op.entry={id:r.id,g:readNum('editG'),before:version(r),link:!existed&&op.products?v.id:null};
-  await commit(op);closeDialog();toast('Изменения сохранены');
+ $('content').oninput=e=>{if(e.target.id==='aliases')sizeAliases();refresh()};
+ for(const id of [...K.map(k=>'n'+k),'unit',...(r?['editG']:[])])$(id).onfocus=()=>$(id).select();
+ refresh();
+ const save=approve=>act(async()=>{
+  const state=refresh();if(!state)return;
+  const {v,g,macros,metadata}=state;
+  if(catalogAI&&!approve&&(macros||!metadata))return;
+  const op=productEdit(p,existed,r,v,g,approve);
+  if(!r&&existed&&!metadata&&!macros&&!p.est){closeDialog();return}
+  if(r&&!op.products&&g===r.g){closeDialog();return}
+  await commit(op);closeDialog();
+  toast(p.est&&op.products&&!op.products[0].value.est?'КБЖУ подтверждены. Пометка снята.':'Изменения сохранены');
  });
+ $('saveBtn').onclick=save(catalogAI);
+ if(catalogAI)$('keepEstimate').onclick=save(false);
  if(r||existed)$('remove').onclick=act(async()=>{
-  if(!confirm(r?'Удалить эту порцию из дневника?':'Убрать продукт из справочника? Прошлые записи останутся.'))return;
+  if(!confirm(r?'Удалить эту запись из дневника?':'Убрать продукт из справочника? Прошлые записи останутся.'))return;
   await commit({id:idNew(),...(r?{entry:{id:r.id,before:version(r),remove:true}}:{remove:{id:p.id,before:version(p)}})});
   closeDialog();
  });
@@ -1534,10 +1768,20 @@ function settings(){
  (conflict?'<button class="redLink" id="skip">Пропустить одну конфликтующую правку</button>':'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.2.0 · UTC+4</p>';
+ '<p>Дневник · версия 2.3.0 · UTC+4</p>';
  $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),goals:mapN(k=>readNum('goal'+k))});closeDialog()});
  $('syncInfo').textContent=localDemo?'Демо на устройстве':(conflict||syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
- if(localDemo){$('demoReset').onclick=()=>location.reload();return}
+ if(localDemo){
+  $('demoReset').onclick=()=>{
+   if(sending)return;
+   cache={...emptyCache(),connected:true,base:demoData()};db=copy(cache.base);
+   draft=null;filter='all';q='';sortBy='count';sortDir=-1;prodLimit=60;
+   period=7;index=0;focusDate='';day=chartEnd=today();
+   $('find').value='';$('sort').value='count';$('tx').value='';
+   closeDialog();aggregate();show('today');toast('Примеры восстановлены');
+  };
+  return;
+ }
  $('force').onclick=act(async()=>{need(navigator.onLine,'Нет сети.');need(!syncing,'Уже идёт обмен.');closeDialog();await sync(true);if(!syncError)toast(conflict||'Данные обновлены')});
  $('auth').onclick=()=>connect(false);
  $('backup').onclick=()=>{
