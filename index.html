@@ -436,17 +436,17 @@ td:last-child{padding-right:4px}
 .productEdit #editName{margin:0;padding:0 11px;height:42px;border:1px solid #d8e8df;border-radius:11px;font-size:16px;font-weight:500}
 .productEdit .itemData #editName{height:37px;margin-bottom:10px;border-radius:9px;font-size:15px}
 .productEdit .itemData #editName:focus{font-size:16px}
-.productEdit .nutritionRow{display:grid;grid-template-columns:minmax(0,1fr) 22%;column-gap:8px;align-items:end}
-.productEdit .nutritionRow>*{min-width:0}
-.productEdit .nutritionRow h3{margin:0 0 6px;color:var(--green);font-size:14px;font-weight:650}
+:is(.productEdit,.nutBox) .nutritionRow{display:grid;grid-template-columns:minmax(0,1fr) 22%;column-gap:8px;align-items:end}
+:is(.productEdit,.nutBox) .nutritionRow>*{min-width:0}
+:is(.productEdit,.nutBox) .nutritionRow h3{margin:0 0 6px;color:var(--green);font-size:14px;font-weight:650}
 .productEdit .itemData h3{color:var(--muted);font-size:13px;font-weight:600}
-.productEdit .nutrients{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.01fr) minmax(0,1.4fr);gap:5px;align-items:end}
-.productEdit .nutritionRow label{display:grid;grid-template-columns:minmax(0,1fr);margin:0;align-self:end;gap:4px;min-width:0;text-align:center;font-size:clamp(10px,3vw,12px);line-height:1.3;letter-spacing:-.12px}
-.productEdit .nutritionRow label>span{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
-.productEdit .nutritionRow input{margin:0;height:37px;display:block;max-width:100%;min-width:0;padding:0 1px;font-size:15px;font-weight:500;text-align:center;border:1px solid #d8e8df;border-radius:9px}
-.productEdit .nutritionRow input:focus{font-size:16px}
-.productEdit .nutritionRow .singleUnit{padding-left:8px;border-left:1px solid #c9d9d0;color:#626d75;font-weight:550}
-.productEdit #unit{background:#e5eaed;color:#38454c;border-color:#ced6da;font-weight:600}
+:is(.productEdit,.nutBox) .nutrients{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr) minmax(0,1.01fr) minmax(0,1.4fr);gap:5px;align-items:end}
+:is(.productEdit,.nutBox) .nutritionRow label{display:grid;grid-template-columns:minmax(0,1fr);margin:0;align-self:end;gap:4px;min-width:0;text-align:center;font-size:clamp(10px,3vw,12px);line-height:1.3;letter-spacing:-.12px}
+:is(.productEdit,.nutBox) .nutritionRow label>span{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+:is(.productEdit,.nutBox) .nutritionRow input{margin:0;height:37px;display:block;max-width:100%;min-width:0;padding:0 1px;font-size:15px;font-weight:500;text-align:center;border:1px solid #d8e8df;border-radius:9px}
+:is(.productEdit,.nutBox) .nutritionRow input:focus{font-size:16px}
+:is(.productEdit,.nutBox) .nutritionRow .singleUnit{padding-left:8px;border-left:1px solid #c9d9d0;color:#626d75;font-weight:550}
+.productEdit #unit,.nutBox #tmpUnit{background:#e5eaed;color:#38454c;border-color:#ced6da;font-weight:600}
 .productEdit .synonyms{margin-top:8px}
 .productEdit .synonyms summary{padding:0 5px 0 2px;color:var(--muted);font-weight:550}
 .productEdit #aliases{padding:9px 10px;resize:vertical;max-height:35vh;min-height:60px;line-height:1.35}
@@ -465,9 +465,9 @@ td:last-child{padding-right:4px}
 @media(max-width:380px){
  #dialog.productEdit{padding-inline:14px}
  .productEdit .itemPanel{padding-inline:9px}
- .productEdit .nutritionRow{column-gap:5px}
- .productEdit .nutritionRow .singleUnit{padding-left:5px}
- .productEdit .nutrients{gap:4px}
+ :is(.productEdit,.nutBox) .nutritionRow{column-gap:5px}
+ :is(.productEdit,.nutBox) .nutritionRow .singleUnit{padding-left:5px}
+ :is(.productEdit,.nutBox) .nutrients{gap:4px}
  .productEdit .top label{font-size:14px}
  .itemActions .primary{font-size:15px}
  #filter .tabs button{font-size:12px;padding-inline:2px}
@@ -480,11 +480,11 @@ td:last-child{padding-right:4px}
 @media(max-width:350px){
  #dialog.productEdit{padding-inline:12px}
  .productEdit .itemPanel{padding-inline:7px}
- .productEdit .nutritionRow{column-gap:4px}
- .productEdit .nutritionRow label{font-size:10px}
- .productEdit .nutritionRow .singleUnit{padding-left:4px}
- .productEdit .nutrients{gap:3px}
- .productEdit .nutritionRow input{font-size:14px}
+ :is(.productEdit,.nutBox) .nutritionRow{column-gap:4px}
+ :is(.productEdit,.nutBox) .nutritionRow label{font-size:10px}
+ :is(.productEdit,.nutBox) .nutritionRow .singleUnit{padding-left:4px}
+ :is(.productEdit,.nutBox) .nutrients{gap:3px}
+ :is(.productEdit,.nutBox) .nutritionRow input{font-size:14px}
  .productEdit .loggedMass{font-size:14px;gap:4px}
  .productEdit .portionStep{flex-basis:136px}
  .productEdit .top label,.productEdit summary{font-size:13px}
@@ -498,11 +498,37 @@ td:last-child{padding-right:4px}
  #food .ai{font-size:9.5px}
 }
 @media(max-width:299px){
- .productEdit .nutritionRow{grid-template-columns:minmax(0,1fr);gap:8px}
- .productEdit .nutrients{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
- .productEdit .nutritionRow .singleUnit{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;border:0;padding:0}
- .productEdit .nutritionRow label{font-size:12px}
+ :is(.productEdit,.nutBox) .nutritionRow{grid-template-columns:minmax(0,1fr);gap:8px}
+ :is(.productEdit,.nutBox) .nutrients{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ :is(.productEdit,.nutBox) .nutritionRow .singleUnit{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;border:0;padding:0}
+ :is(.productEdit,.nutBox) .nutritionRow label{font-size:12px}
 }
+#today{align-content:center;line-height:1.2}
+#today small{font-size:11px;color:inherit}
+#mac button.excess{background:#fff1f1;--fill:var(--danger)!important;--color:var(--red)!important;color:var(--red)}
+#bars .chosen small{background:var(--light);border-radius:8px;text-decoration:none;font-weight:750;color:var(--pick)}
+#filter button{font-size:clamp(10px,3.2vw,13px)}
+.whenEdit{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:10px 0}
+.whenEdit label,.whenEdit input{min-width:0;width:100%;box-sizing:border-box}
+.whenEdit input{padding:8px 4px;min-height:42px}
+#statSummary span{white-space:nowrap}
+#statSummary small{line-height:1.25}
+.periodLine{flex-wrap:wrap}
+#weightHistory{width:100%;margin-top:8px}
+#changeTime{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;min-height:30px;letter-spacing:0}
+#changeTime svg{width:14px;height:14px}
+#changeTime[aria-expanded=true]{color:var(--green)}
+#overlayControls{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:10px 14px 0;color:var(--pick);font-weight:600}
+#toggleWeight{border-radius:16px;padding:8px 12px;background:#f2ecfc;color:#7144af}
+#toggleWeight[aria-pressed=false]{color:var(--muted);background:var(--line);text-decoration:line-through}
+#toggleWeight:before,#metricLegend:before{content:'';display:inline-block;width:15px;height:3px;background:currentColor;border-radius:3px;margin-right:6px;vertical-align:middle}
+#openPoint strong{color:#7144af;white-space:nowrap}
+#openPoint .arrow{display:block;font-size:18px}
+#openPoint{flex-wrap:wrap;justify-content:space-between;padding-block:5px}
+.dayTotals{padding:12px 8px;background:var(--soft);border-radius:11px;color:var(--green);font-weight:650;font-size:14px}
+.mealDetail{display:flex;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.mealDetail time,.mealDetail small{color:var(--muted);font-size:13px}
+.mealDetail small{display:block;margin-top:4px}
 </style>
 </head><body>
 <div id="splash">Открываю дневник…</div>
@@ -527,9 +553,10 @@ td:last-child{padding-right:4px}
 <main id="analytics" hidden>
 <div id="statControls"></div>
 <section class="card panel" id="trends">
- <div class="apart periodLine"><button id="calendar" aria-label="Выбрать дату в дневнике"></button><span id="grouping"></span></div>
+ <div class="apart periodLine"><button id="calendar" aria-label="Выбрать период статистики"></button><span id="grouping"></span></div>
  <div id="statSummary" class="apart"></div>
- <div id="trendPlot" role="slider" aria-label="Выбор даты на графике" aria-orientation="horizontal" tabindex="0"></div>
+ <div id="overlayControls" hidden><span id="metricLegend"></span><button id="toggleWeight" aria-pressed="true">Вес, кг</button></div>
+ <div id="trendPlot"  role="slider" aria-label="Выбор даты на графике" aria-orientation="horizontal" tabindex="0"></div>
  <div id="inspect">
   <button id="stepBack" aria-label="Назад по графику">‹</button>
   <button id="openPoint"></button>
@@ -541,7 +568,7 @@ td:last-child{padding-right:4px}
  <button id="rules" class="calculation">Как считаем</button>
 </section>
 <section class="card panel"><div class="apart"><h2>Вес</h2><button id="addW" class="link">+ Записать</button></div>
-<div class="line"><b id="weightNow"></b><small id="weightDiff"></small></div><div id="weightGraph"></div></section>
+<div class="line"><b id="weightNow"></b><small id="weightDiff"></small></div><div id="weightGraph"></div><button class="link" id="weightHistory">История веса</button></section>
 </main>
 <main id="catalog" hidden>
 <div class="apart catalogHeading"><h2>Продукты</h2><button id="newProd" class="link"></button></div>
@@ -648,6 +675,7 @@ function apply(db,op){
    const p=ingredient(db,r.pid);
    if(d)changeStock(d,r.g-a.g);
    const v=p?per(p,a.g):per(mapN(k=>r[k]*100/r.g),a.g);
+   if(a.at){baseStamp(a.at);r.at=a.at}
    Object.assign(r,{g:a.g},v);
   }
  }
@@ -657,6 +685,11 @@ function apply(db,op){
   if(a.before)expect(p,a.before);
   if(p.parts){need(!p.closed,'Блюдо уже убрано из активных.');changeStock(p,-a.g)}
   db.log.push({id:a.id,at:a.at,pid:p.id,name:p.name,g:a.g,est:!!p.est,...per(p,a.g)});
+ }
+ if(op.weightEdit){
+  const w=op.weightEdit,old=by(db.weights,w.id);expect(old,w.before);
+  if(w.remove)db.weights=db.weights.filter(x=>x!==old);
+  else{baseStamp(w.at);need(numberOk(w.kg,500),'Проверь вес.');Object.assign(old,{kg:w.kg,at:w.at})}
  }
  if(op.weight){
   const w=op.weight;baseStamp(w.at);
@@ -698,6 +731,7 @@ const strKey='green.food.v2.'+location.pathname.replace(/index\.html$/,'');
 let db=initData(),disk=null,cache=null,conflict='',syncing=false,syncError='',authFail=false,sending=false,lastSync=0;
 let view='today',day=today(),period=7,index=0,drag=null,quietUntil=0,timer=0,touching=false,startPos=null,filter='all',sortBy='count',q='',sortDir=-1;
 const DEMO=false;
+let gramStep=25;
 const localDemo=DEMO||new URLSearchParams(location.search).get('demo')==='1';
 const emptyCache=()=>({seq:0,rev:-1,base:initData(),ops:[],connected:false,source:''});
 let creds={url:'',pw:''};
@@ -771,7 +805,7 @@ function netStatus(){
 async function api(data){
  need(!localDemo,'Распознавание ИИ доступно после подключения Apps Script.');
  need(navigator.onLine,'Нет сети. Добавь из локальной базы.');
- const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),data.action==='sync2'?60000:120000);
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),data.action==='sync24'?60000:120000);
  try{
   const res=await fetch(creds.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...data,password:creds.pw}),signal:ctl.signal,credentials:'omit',cache:'no-store'});
   const dataOut=await res.json().catch(()=>{throw Error('Скрипт вернул не JSON. Проверь ссылку /exec и доступ.')});
@@ -789,7 +823,7 @@ async function sync(force=false){
  syncing=true;netStatus();
  const ops=cache.ops.slice(0,30),rev=cache.rev;
  try{
-  const result=await api({action:'sync2',rev,force,ops,source:cache.source});
+  const result=await api({action:'sync24',rev,force,ops,source:cache.source});
   const ids=new Set(result.ack);
   await serial(async()=>{
    if(result.db||ids.size){
@@ -871,7 +905,7 @@ function catalogProductRow(p){
 }
 
 const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#00826e','#ddf6ee']];
-let dates=new Map(),counts=new Map(),firstDay='',prodLimit=60,chartEnd=today();
+let dates=new Map(),counts=new Map(),firstDay='',prodLimit=60;
 const topDay=()=>$('day').offsetTop;
 const opened=()=>feed.scrollTop<topDay()/2;
 function highlight(){
@@ -902,7 +936,7 @@ function graph(el,series){
   const over=index===0&&v>goal;
   const lab=ruDay(date,{weekday:'short',day:'numeric'}).replace(/^[а-яё]/,x=>x.toUpperCase());
   const caption=series.length>7?date.slice(8)+'.'+date.slice(5,7):lab;
-  return '<button class="col '+(over?'over ':'')+(date===today()?'cur ':'')+(date===day&&day!==today()?'chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+' '+fmt(v)+' '+unit+'">'+(v?fmt(v):'–')+'<span class="shaft"><i style="height:'+v/max*100+'%"></i></span><small>'+caption+'</small></button>';
+  return '<button aria-pressed="'+(date===day)+'" class="col '+(over?'over ':'')+(date===today()?'cur ':'')+(date===day?'chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+' '+fmt(v)+' '+unit+'">'+(v?fmt(v):'–')+'<span class="shaft"><i style="height:'+v/max*100+'%"></i></span><small>'+caption+'</small></button>';
  }).join('');
 }
 function plot(k){
@@ -911,13 +945,14 @@ function plot(k){
  st.setProperty('--pick',col);st.setProperty('--light',bg);
  $('title').textContent=title+' · 7 дней';
  $('goal').textContent='Цель '+spaced(db.goals[K[k]])+' '+unit;
- graph($('bars'),chartData(chartEnd,7));
+ graph($('bars'),chartData(today(),7));
  $('log').querySelectorAll('tr').forEach(row=>[...row.children].forEach((cell,i)=>cell.classList.toggle('mark',i===k+2)));
  highlight();
 }
 function drawDay(){
  const bucket=dates.get(day)||{items:[],...mapN(()=>0)},items=bucket.items.slice().reverse().sort((a,b)=>b.at.localeCompare(a.at));
  const goal=db.goals.kcal,used=bucket.kcal,diff=round(used-goal),past=day!==today();
+ $('today').innerHTML=(past?'Дневник':'Сегодня')+'<small>'+ruDay(day)+'</small>';
  $('dateNav').hidden=!past;
  $('dayLabel').textContent=ruDay(day,{day:'numeric',month:'long',year:'numeric'});
  $('tx').placeholder=past?'Добавить за '+ruDay(day):'Что съел?';$('tx').setAttribute('aria-label',$('tx').placeholder);
@@ -929,7 +964,7 @@ function drawDay(){
  $('sum').innerHTML='<td>Итого</td>'+[round(items.reduce((s,r)=>s+r.g,0)),...K.map(k=>bucket[k])].map(n=>'<td>'+fmt(n)+'</td>').join('');
  $('mac').innerHTML=meta.slice(1).map(([label,u,c],i)=>{
   const key=K[i+1],ate=bucket[key],target=db.goals[key],d=round(ate-target);
-  return '<button data-k="'+(i+1)+'" aria-controls="above" style="--color:'+c+';--fill:'+['#4389cb','#e29a31','#2bb490'][i]+'"><small>'+label+'</small><strong>'+(d>0?'+':'')+fmt(Math.abs(d))+' г</strong><div class="used">'+fmt(ate)+' / '+fmt(target)+' г</div><span class="track"><i style="width:'+Math.min(100,100*ate/target)+'%"></i></span></button>';
+  return '<button class="'+(i>0&&d>0?'excess':'')+'" data-k="'+(i+1)+'" aria-controls="above" style="--color:'+c+';--fill:'+['#4389cb','#e29a31','#2bb490'][i]+'"><small>'+label+'</small><strong>'+(d>0?'+':'')+fmt(Math.abs(d))+' г</strong><div class="used">'+fmt(ate)+' / '+fmt(target)+' г</div><span class="track"><i style="width:'+Math.min(100,100*ate/target)+'%"></i></span></button>';
  }).join('');
  $('food').innerHTML=diaryRows(items);
  $('empty').hidden=!!items.length;
@@ -938,10 +973,13 @@ function drawDay(){
 function segments(labels,current,id){
  return '<div class="tabs">'+labels.map(([key,label,count])=>'<button class="'+(key===current?'sel':'')+'" aria-pressed="'+(key===current)+'" data-'+id+'="'+key+'">'+esc(label)+(count==null?'':' <span class="toReview'+(count?'':' zero')+'">'+count+'</span>')+'</button>').join('')+'</div>';
 }
-function weightStats(first){
+function dailyWeights(){
  const recent=new Map();
  [...db.weights].sort((a,b)=>a.at.localeCompare(b.at)).forEach(w=>recent.set(w.at.slice(0,10),w.kg));
- const w=Array.from(recent).filter(([d])=>!period||d>=first);
+ return recent;
+}
+function weightStats(first,end,recent){
+ const w=Array.from(recent).filter(([d])=>d<=end&&(!period&&!customRange||d>=first));
  $('weightNow').textContent=w.length?fmt(w.at(-1)[1])+' кг':'Нет записей за период';
  const low=w.reduce((s,x)=>Math.min(s,x[1]),Infinity),high=w.reduce((s,x)=>Math.max(s,x[1]),0);
  const pts=w.map(([date,kg])=>[w.length===1?160:10+300*(Date.parse(date)-Date.parse(w[0][0]))/(Date.parse(w.at(-1)[0])-Date.parse(w[0][0])),low===high?45:10+65*(high-kg)/(high-low)]);
@@ -959,10 +997,11 @@ const activeDishes=()=>db.dishes.filter(d=>!d.closed&&d.left>0).sort((a,b)=>b.at
 const matches=(p,txt)=>norm(p.name+' '+(p.synonyms||'')).includes(norm(txt));
 function catalog(){
  const remaining=db.products.filter(p=>p.est).length;
- const opts=[['all','Все'],['est','Проверить',remaining],['dish','Блюда'],['archive','Архив']];
+ const opts=[['all','Продукты'],['est','Проверить',remaining],['dish','Блюда'],['archive','Архив']];
  $('filter').innerHTML=segments(opts,filter,'filter');
  $('direction').classList.toggle('ascending',sortDir===1);
  const dish=['dish','archive'].includes(filter);
+ $('find').placeholder=dish?'Найти блюдо':'Найти продукт';$('find').setAttribute('aria-label',$('find').placeholder);
  $('sort').hidden=dish;$('direction').hidden=dish;
  $('newProd').textContent=dish?'Блюдо':'Продукт';
  let a=(dish?filter==='archive'?db.dishes.filter(d=>d.closed||!d.left):activeDishes():db.products.filter(p=>filter==='all'||p.est)).filter(p=>matches(p,q));
@@ -982,12 +1021,12 @@ function show(v){
  }
  $('inputBar').hidden=v!=='today';$('suggest').hidden=true;
  if(v==='today'){drawDay();fitInput();reveal(false,false)}
- if(v==='stats'){day=today();chartEnd=day;drawDay();stats()}
+ if(v==='stats'){day=today();drawDay();stats()}
  if(v==='prod')catalog();
 }
 function goDate(date){
  need(date&&date<=today(),'Выбери сегодняшний или предыдущий день.');
- day=date;chartEnd=day;show('today');
+ day=date;show('today');
 }
 function showDialog(h,mealTime=''){
  $('dialog').classList.remove('productEdit');
@@ -1009,12 +1048,70 @@ function datePick(){
  $('content').innerHTML='<label>Дата<input type="date" id="date" value="'+day+'" max="'+today()+'"></label>'+primary('Открыть дневник');
  $('saveBtn').onclick=act(()=>{goDate($('date').value);closeDialog()});
 }
-function weightEdit(){
- showDialog('Записать вес');
- $('content').innerHTML=field('Вес сегодня, кг','kg')+primary('Записать');
- $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),weight:{id:idNew(),kg:readNum('kg'),at:stamp()}});closeDialog()});
+function dateInput(id,label,date){
+ return '<label>'+label+'<input type="date" id="'+id+'" value="'+esc(date)+'" max="'+today()+'"></label>';
 }
-
+function whenFields(at){
+ return '<div class="whenEdit">'+dateInput('editDate','Дата',at.slice(0,10))+'<label>Время<input id="editTime" type="time" value="'+esc(at.slice(11,16))+'"></label></div>';
+}
+function checkedDate(id){
+ const date=$(id).value;
+ need(/^\d{4}-\d{2}-\d{2}$/.test(date)&&date<=today(),'Выбери сегодняшний или предыдущий день.');
+ return date;
+}
+function entryTime(at){
+ return '<div id="entryFields" hidden>'+whenFields(at)+'</div>';
+}
+function bindEntryTime(){
+ const b=document.createElement('button');
+ b.id='changeTime';b.type='button';b.setAttribute('aria-controls','entryFields');
+ const fields=$('entryFields');
+ function refresh(){
+  b.setAttribute('aria-expanded',String(!fields.hidden));
+  const d=$('editDate').value,t=$('editTime').value;
+  b.innerHTML=(d&&t?ruDay(d,{day:'numeric',month:'long',...(d.slice(0,4)!==today().slice(0,4)?{year:'numeric'}:{})})+', '+esc(t):'Дата и время')+icon('edit');
+ }
+ b.onclick=()=>{fields.hidden=!fields.hidden;refresh()};
+ fields.addEventListener('input',refresh);
+ $('dialog').querySelector('.top h2').appendChild(b);refresh();
+}
+function editedStamp(at){return mealStamp(checkedDate('editDate'),$('editTime').value,at)}
+function weightHistory(){
+ showDialog('История веса');
+ const list=[...db.weights].sort((a,b)=>b.at.localeCompare(a.at));
+ $('content').innerHTML='<button class="link" id="anotherWeight">+ Записать вес</button>'+
+ (list.map(w=>'<button class="weekDay" data-weight="'+esc(w.id)+'"><span>'+dateLabel(w.at.slice(0,10),w.at.slice(0,10),true)+' · '+esc(w.at.slice(11,16))+'</span><b>'+fmt(w.kg)+' кг</b><span>›</span></button>').join('')||'<p>Измерений пока нет.</p>');
+ $('anotherWeight').onclick=()=>weightEdit();
+ $('content').onclick=e=>{
+  const b=e.target.closest('[data-weight]');if(b)weightEdit(by(db.weights,b.dataset.weight));
+ };
+}
+function weightEdit(w=null){
+ const initial=w?w.at:stamp();
+ showDialog(w?'Изменить вес':'Записать вес');
+ $('content').innerHTML=field('Вес, кг','kg',w?plain(w.kg):'')+whenFields(initial)+primary(w?'Сохранить':'Записать')+
+ (w?'<button id="deleteWeight" class="redLink">Удалить измерение</button>':'')+'<button class="link" id="historyBack">История веса</button>';
+ $('historyBack').onclick=weightHistory;
+ $('saveBtn').onclick=act(async()=>{
+  const kg=readNum('kg'),at=editedStamp(initial);
+  await commit(w?{id:idNew(),weightEdit:{id:w.id,before:version(w),kg,at}}:{id:idNew(),weight:{id:idNew(),kg,at}});
+  closeDialog();toast('Вес сохранён');
+ });
+ if(w)$('deleteWeight').onclick=act(async()=>{
+  if(!confirm('Удалить измерение '+fmt(w.kg)+' кг?'))return;
+  await commit({id:idNew(),weightEdit:{id:w.id,before:version(w),remove:true}});weightHistory();
+ });
+}
+let customRange=null;
+function chooseRange(){
+ showDialog('Период статистики');
+ $('content').innerHTML=dateInput('rangeStart','С',trend.start)+dateInput('rangeEnd','По',trend.end)+primary('Показать статистику');
+ $('saveBtn').onclick=act(()=>{
+  const start=checkedDate('rangeStart'),end=checkedDate('rangeEnd');
+  need(start<=end,'Начало периода должно быть не позже окончания.');
+  customRange={start,end};focusDate='';closeDialog();stats();
+ });
+}
 // Информация на графике берётся из дневника на устройстве.
 // У недельных точек единицы те же, что у дневной цели.
 const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
@@ -1032,11 +1129,11 @@ const dow=date=>new Date(date+'T12:00:00Z').getUTCDay();
 function buildStats(records,first,end,span,k,goal){
  const length=span||Math.max(1,Math.round((Date.parse(end)-Date.parse(first))/86400000)+1);
  const start=shift(end,1-length),weekly=length>=90;
- const days=[],points=[];
+ const days=[],points=[],currentDay=today();
  let sum=0,count=0,success=0,run=0,best=0,bestFrom='',bestTo='';
  for(let i=0;i<length;i++){
   const date=shift(start,i),amount=records.get(date)?.[K[k]]??null;
-  const complete=date<end&&amount!==null;
+  const complete=date<currentDay&&amount!==null;
   const item={date,amount,complete};
   days.push(item);
   if(complete){
@@ -1056,21 +1153,52 @@ function buildStats(records,first,end,span,k,goal){
  }
  if(weekly){
   for(const w of points)if(w.count)w.amount=round(w.sum/w.count);
-  if(points.length>1&&points[points.length-1].from===end)points.pop();
+  if(points.length>1&&points[points.length-1].from===currentDay&&!db.weights.some(w=>w.at.startsWith(currentDay)))points.pop();
  }
  return {start,end,length,k,goal,weekly,bars:span===7||span===14,points,
   count,success,best,bestFrom,bestTo,average:count?round(sum/count):null,
   percent:count?Math.round(100*success/count):null};
 }
 
-const plotLeft=43,plotWidth=347,baseY=175;
+let showWeight=true;
+const violet='#7951ba';
+function addWeights(m,recent){
+ const eligible=!m.bars&&m.length>=30;
+ $('overlayControls').hidden=!eligible;
+ $('metricLegend').textContent=meta[m.k][0]+', '+meta[m.k][1];
+ $('toggleWeight').setAttribute('aria-pressed',String(showWeight));
+ if(!eligible||!showWeight)return;
+ const values=[];
+ for(const p of m.points){
+  const kg=p.days.map(d=>recent.get(d.date)).filter(Number.isFinite);
+  p.kg=kg.length?round(kg.reduce((s,v)=>s+v,0)/kg.length):null;
+  if(p.kg!==null)values.push(p.kg);
+ }
+ if(!values.length)return;
+ const lo=values.reduce((a,b)=>Math.min(a,b)),hi=values.reduce((a,b)=>Math.max(a,b));
+ const mid=round((hi+lo)/2),pad=Math.max(.5,Math.ceil((hi-lo)*6)/10);
+ m.scale={mid,pad,y:v=>coord(111-(v-mid)*61/pad)};
+}
+function weightCurve(m,x){
+ const {mid,pad,y}=m.scale;
+ let svg='',path='',dots='',prev=-2;
+ for(const v of [mid+pad,mid,mid-pad])svg+=svText(fmt(v),404,y(v)+4,12,violet,600,'end');
+ m.points.forEach(({kg},i)=>{
+  if(kg==null)return;
+  const a=x(i),b=y(kg);
+  path+=(prev===i-1?'L':'M')+a+' '+b;prev=i;
+  if(m.points.length<=45||m.points[i-1]?.kg==null||m.points[i+1]?.kg==null)dots+=svDot(a,b,2.8,violet,1);
+ });
+ return svg+svPath(path,violet,2.3,'stroke-linejoin="round"')+dots;
+}
+const plotLeft=43,baseY=175,plotRight=m=>m.scale?354:390;
 const coord=x=>Math.round(x*100)/100;
 const svText=(str,x,y,size,fill,weight=500,anchor='start')=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-weight="'+weight+'" text-anchor="'+anchor+'">'+esc(str)+'</text>';
 const svPath=(d,c,w,other='')=>'<path d="'+d+'" stroke="'+c+'" stroke-width="'+w+'" fill="none" '+other+'/>';
 const svDot=(x,y,r,c,sw=1.7)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'" stroke="#fff" stroke-width="'+sw+'"/>';
 function plotGeo(model){
  const {points,goal,bars}=model,n=points.length,highest=points.reduce((m,w)=>Math.max(m,w.amount||0),goal);
- const step=plotWidth/n;
+ const step=(plotRight(model)-plotLeft)/n;
  return {
   x:j=>coord(plotLeft+step*(j+.5)),y:v=>coord(baseY-129*v/(highest*1.08)),
   barWidth:coord(step*(n===7?.57:.65)),n
@@ -1092,14 +1220,14 @@ function trendSVG(model){
  for(const v of [0,round(goal/2),goal]){
   const yy=y(v);
   s+=svText(fmt(v),36,yy+4,11.8,v===goal?accent:muted,v===goal?650:450,'end');
-  if(v!==goal)s+=svPath('M43 '+yy+'H390','#dfebe4',1);
+  if(v!==goal)s+=svPath('M43 '+yy+'H'+plotRight(model),'#dfebe4',1);
  }
  if(bars){
   points.forEach(({amount:v},j)=>{
    if(v===null){s+=svText('–',x(j),168,14,muted,500,'middle');return}
    const yy=y(v),color=high(v)?danger:paint;
    s+='<rect x="'+coord(x(j)-barWidth/2)+'" y="'+yy+'" width="'+barWidth+'" height="'+(baseY-yy)+'" rx="4" fill="'+color+'" opacity=".94"/>';
-   if(labelled)labels+=svText(fmt(v),x(j),yy-9,12.4,high(v)?'#c32e37':accent,660,'middle');
+   if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,high(v)?'#c32e37':accent,660,'middle');
   });
  }else{
   s+='<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
@@ -1122,15 +1250,16 @@ function trendSVG(model){
   }
  }
  const dashed='stroke-dasharray="4 4" opacity=".75"';
- s+=svPath('M43 '+gy+'H390','white',2,dashed)+svPath('M43 '+gy+'H390',accent,1.25,dashed);
+ s+=svPath('M43 '+gy+'H'+plotRight(model),'white',2,dashed)+svPath('M43 '+gy+'H'+plotRight(model),accent,1.25,dashed);
  if(labelled)s+='<g class="barLabels">'+labels+'</g>';
  for(const j of graphTicks(model)){
   const p=points[j],date=p.from;
   const lab=labelled?statDow[dow(date)]+' '+Number(date.slice(8)):length>365?statMonth[+date.slice(5,7)-1]+' '+date.slice(2,4):shortDay(date);
   const anchor=labelled||n===1?'middle':j===0?'start':j===n-1?'end':'middle';
-  s+=svText(lab,anchor==='start'?plotLeft:anchor==='end'?390:x(j),197,labelled?11.6:12.3,muted,500,anchor);
+  s+=svText(lab,anchor==='start'?plotLeft:anchor==='end'?plotRight(model):x(j),197,labelled?11.6:12.3,muted,500,anchor);
  }
- if(points.every(p=>p.amount===null)){
+ if(model.scale)s+=weightCurve(model,x);
+ if(!model.scale&&points.every(p=>p.amount===null)){
   s+='<rect x="79" y="83" width="278" height="36" rx="10" fill="#f2f8f4"/>'+svText(model.weekly?'Нет завершённых дней с записями':'Нет записей за период',218,106,14.5,muted,560,'middle');
  }
  return '<svg viewBox="'+(labelled?'0 18 408 190':'0 0 408 208')+'" aria-hidden="true">'+s+'<g id="pointCursor"></g></svg>';
@@ -1150,6 +1279,7 @@ function marker(model,i){
   if(bars)s+='<rect x="'+coord(xx-barWidth/2)+'" y="'+y(v)+'" width="'+barWidth+'" height="'+(baseY-y(v))+'" rx="4" fill="'+c+'"/>';
   else s+=svDot(xx,y(v),5.3,c,2.1);
  }
+ if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,violet,2);
  return s;
 }
 let trend=null,pointIndex=0,focusDate='';
@@ -1159,25 +1289,35 @@ function selectPoint(j){
  const p=m.points[pointIndex],unit=meta[m.k][1];
  const date=m.weekly?dateLabel(p.from,p.to,m.length>365):dateLabel(p.from,p.to,p.from.slice(0,4)!==m.end.slice(0,4));
  const amount=p.amount===null?'Нет данных':spaced(p.amount)+' '+unit;
+ const mass=m.scale?(p.kg==null?'— кг':fmt(p.kg)+' кг'):'';
  focusDate=p.to;
  $('pointCursor').innerHTML=marker(m,pointIndex);
  $('trendPlot').setAttribute('aria-valuenow',pointIndex+1);
- $('trendPlot').setAttribute('aria-valuetext',date+', '+amount);
+ $('trendPlot').setAttribute('aria-valuetext',date+', '+amount+(mass?', '+mass:''));
  $('stepBack').disabled=pointIndex===0;
  $('stepAhead').disabled=pointIndex===n-1;
- $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(!m.k&&p.amount>m.goal?'excessValue':'')+'">'+amount+'</b><span class="arrow">›</span>';
- $('openPoint').setAttribute('aria-label',(m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount);
+ $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(!m.k&&p.amount>m.goal?'excessValue':'')+'">'+amount+'</b>'+(mass?'<strong>'+mass+'</strong>':'')+'<span class="arrow">›</span>';
+ $('openPoint').setAttribute('aria-label',(m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount+(mass?', '+mass:''));
+}
+function dayLog(date){
+ showDialog(ruDay(date,{day:'numeric',month:'long',year:'numeric'}));
+ const data=dates.get(date);
+ const rows=data?[...data.items].reverse().sort((a,b)=>b.at.localeCompare(a.at)):[];
+ $('content').innerHTML=(data?'<div class="dayTotals">'+infoN(data)+'</div>'+rows.map(row=>
+  '<div class="mealDetail"><time>'+esc(row.at.slice(11,16))+'</time><div><b>'+esc(row.name)+'</b> · '+fmt(row.g)+' г<small>'+infoN(row)+'</small></div></div>').join(''):'<p>За этот день нет записей.</p>')+
+  (trend.weekly?'<button class="link" id="backToWeek">‹ К дням недели</button>':'');
+ if($('backToWeek'))$('backToWeek').onclick=inspectPoint;
 }
 function inspectPoint(){
  const m=trend,p=m.points[pointIndex],unit=meta[m.k][1];
- if(!m.weekly){goDate(p.from);return}
+ if(!m.weekly){dayLog(p.from);return}
  showDialog(dateLabel(p.from,p.to,true));
  const caption=p.count?'В среднем '+spaced(p.amount)+' '+unit+' в день. В расчёте '+p.count+' '+daysWord(p.count)+' с записями.':'За завершённые дни записей пока нет.';
  $('content').innerHTML='<p>'+caption+'</p><div id="weekDays">'+p.days.map(d=>{
   const c=d.amount!==null&&!m.k&&d.amount>m.goal?'excessValue':'';
-  return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===m.end?' · сегодня':'')+'</span><b class="'+c+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
+  return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===today()?' · сегодня':'')+'</span><b class="'+c+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
  }).join('')+'</div>';
- $('weekDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){closeDialog();goDate(b.dataset.open)}});
+ $('weekDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){dayLog(b.dataset.open)}});
 }
 function showRules(){
  const m=trend,unit=meta[m.k][1];
@@ -1185,16 +1325,18 @@ function showRules(){
  $('content').innerHTML='<b>'+meta[m.k][0]+' · '+(m.k===1?'не меньше ':'не больше ')+spaced(m.goal)+' '+unit+' в день</b>'+
  '<p>Ко всему периоду применяется текущая цель. В среднее и процент входят только завершённые дни с записями. За сегодня результат ещё может измениться.</p>'+
  '<p>Лучшая серия — максимальное число календарных дней подряд, когда цель выполнена. День без записей прерывает серию.</p>'+
- (m.weekly?'<p>Точка на графике — среднее за день с понедельника по воскресенье. По краям периода учитывается только его часть. Дни без записей и сегодняшний день в среднее не входят. Нажми на точку, чтобы открыть список дней.</p>':'<p>На графике виден и сегодняшний день. Нажми на график, чтобы открыть день, или проведи пальцем по нему, чтобы посмотреть значения.</p>');
+ (m.weekly?'<p>Точка на графике — среднее за день с понедельника по воскресенье. По краям периода учитывается только его часть. Дни без записей и сегодняшний день в среднее не входят. Коснись точки и нажми на строку под графиком, чтобы открыть список дней.</p>':'<p>Коснись графика для выбора дня. Нажми на строку под графиком, чтобы посмотреть записи.</p>');
+ if(m.length>=30)$('content').insertAdjacentHTML('beforeend','<p>Фиолетовая линия показывает вес по правой шкале. За день берём последнее измерение, за неделю — среднее этих измерений, включая сегодня. Пропуски не заполняем.</p>');
 }
 function bindTrends(){
+ $('toggleWeight').onclick=()=>{showWeight=!showWeight;stats()};
  $('stepBack').onclick=()=>selectPoint(pointIndex-1);
  $('stepAhead').onclick=()=>selectPoint(pointIndex+1);
  $('openPoint').onclick=act(inspectPoint);
  $('rules').onclick=showRules;
  const el=$('trendPlot');
  const pick=x=>{
-  const r=el.getBoundingClientRect(),j=Math.floor(((x-r.left)*408/r.width-plotLeft)*trend.points.length/plotWidth);
+  const r=el.getBoundingClientRect(),j=Math.floor(((x-r.left)*408/r.width-plotLeft)*trend.points.length/(plotRight(trend)-plotLeft));
   if(pointIndex!==Math.max(0,Math.min(j,trend.points.length-1)))selectPoint(j);
  };
  let down=null;
@@ -1209,9 +1351,7 @@ function bindTrends(){
  };
  el.onpointerup=act(e=>{
   if(down?.id!==e.pointerId)return;
-  const tapped=!down.drag&&Math.abs(e.clientX-down.x)<=6&&Math.abs(e.clientY-down.y)<=7;down=null;
-  pick(e.clientX);
-  if(tapped)inspectPoint();
+  down=null;pick(e.clientX);
  });
  el.onlostpointercapture=el.onpointercancel=()=>{down=null};
  el.onkeydown=act(e=>{
@@ -1221,27 +1361,30 @@ function bindTrends(){
  });
 }
 function stats(){
- const m=trend=buildStats(dates,firstDay,today(),period,index,db.goals[K[index]]);
+ const span=customRange?(Date.parse(customRange.end)-Date.parse(customRange.start))/86400000+1:period;
+ const m=trend=buildStats(dates,customRange?.start||firstDay,customRange?.end||today(),span,index,db.goals[K[index]]);
  const [title,unit]=meta[index];
- $('statControls').innerHTML=segments(meta.map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],period,'period');
- $('calendar').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>'+dateLabel(m.start,m.end);
+ $('statControls').innerHTML=segments(meta.map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
+ $('calendar').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>'+dateLabel(m.start,m.end,m.start.slice(0,4)!==today().slice(0,4))+' ▾';
  $('grouping').textContent=m.weekly?'По неделям':'По дням';
- $('statSummary').innerHTML='<div><strong>'+(m.average===null?'—':spaced(index?m.average:Math.round(m.average))+' '+unit)+'</strong><small>в среднем за день</small></div><span>Цель '+spaced(m.goal)+' '+unit+'</span>';
+ $('statSummary').innerHTML='<div><strong>'+(m.average===null?'—':spaced(index?m.average:Math.round(m.average))+' '+unit)+'</strong><small>'+(m.count?'В среднем за '+m.count+' '+(m.count%10===1&&m.count%100!==11?'завершённый день':'завершённых дней'):'Нет завершённых дней с записями')+'</small></div><span>Цель '+spaced(m.goal)+' '+unit+'</span>';
+ const recent=dailyWeights();
+ addWeights(m,recent);
  $('trendPlot').innerHTML=trendSVG(m);
  $('trendPlot').setAttribute('aria-valuemin','1');$('trendPlot').setAttribute('aria-valuemax',m.points.length);
  $('trendPlot').setAttribute('aria-label',title+(m.weekly?' по неделям':' по дням'));
  let pos=m.points.findIndex(p=>focusDate>=p.from&&focusDate<=p.to);
  if(pos===-1){
   pos=m.points.length-1;
-  while(pos>0&&m.points[pos].amount===null)pos--;
-  if(m.points[pos].amount===null)pos=m.points.length-1;
+  while(pos>0&&m.points[pos].amount===null&&m.points[pos].kg==null)pos--;
+  if(m.points[pos].amount===null&&m.points[pos].kg==null)pos=m.points.length-1;
  }
  selectPoint(pos);
  $('frequency').innerHTML='<span>Цель достигнута</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
  $('runMeter').firstElementChild.style.width=(m.percent??0)+'%';
  $('bestRun').innerHTML='<span>Лучшая серия'+(m.best?'<small>'+dateLabel(m.bestFrom,m.bestTo,m.length>365)+'</small>':'')+'</span><b>'+(m.count?m.best+' '+daysWord(m.best)+(m.best>1?' подряд':''):'—')+'</b>';
  $('rules').textContent=m.count?'За завершённые дни с записями':'Пока нет завершённых дней с записями';
- weightStats(m.start);
+ weightStats(m.start,m.end,recent);
 }
 
 function reveal(show,animate=true){
@@ -1301,8 +1444,9 @@ function exact(txt){
 function portionGrams(qty,each){
  return numberOk(qty)&&numberOk(each)?round(qty*each):0;
 }
-function countedItem(p,qty,each=p.unit||0){
- return {p,qty,each,g:portionGrams(qty,each)};
+function countedItem(p,qty,each){
+ const fixedEach=!!each;each=each||p.unit||0;
+ return {p,qty,each,fixedEach,g:portionGrams(qty,each)};
 }
 function pickedItem(p){
  return p.unit?countedItem(p,1):{p,g:100};
@@ -1327,7 +1471,7 @@ function parseLocal(text){
   const p=exact(tail?tail[1]:head[3]);
   if(!p)return null;
   const n=parseN(tail?tail[2]:head[1]),unit=(tail?tail[3]:head[2])||'';
-  const counted=/^(ш|п)/.test(unit)||(!unit&&(perUnit||(!tail&&n<=10)));
+  const counted=/^(ш|п)/.test(unit)||(!unit&&(perUnit||(n<=10&&(!tail||p.unit))));
   if(perUnit&&!counted)return null;
   if(counted){
    const each=perUnit?parseN(perUnit[1])*(perUnit[2]==='кг'?1000:1):undefined;
@@ -1354,7 +1498,7 @@ function suggest(all=false){
   s.innerHTML=!query||picks.length?quick+options:options+quick;
   s.scrollTop=0;
   $('newDishQuick').onclick=()=>{s.hidden=true;startDraft([],true)};
-  if($('localChoice'))$('localChoice').onclick=()=>{pickMeal(match);if(!match[0].g)$('g0').focus()};
+  if($('localChoice'))$('localChoice').onclick=()=>{pickMeal(match);if(!match[0].g)$('g0')?.focus()};
  }
 }
 function pickMeal(arr){
@@ -1367,11 +1511,11 @@ function rowGrams(x){
  return portionGrams(parseN(x.qty),parseN(x.each));
 }
 function addItems(arr){
- for(const {p,g,qty,each} of arr){
+ for(const {p,g,qty,each,fixedEach} of arr){
   const same=draft.rows.find(x=>x.p.id===p.id||(x.isNew&&norm(x.p.name)===norm(p.name)));
   const row={base:copy(p),p:copy(p),isNew:!ingredient(db,p.id),edited:false};
   if(!draft.recipeMode&&qty!=null){
-   row.qty=plain(qty);row.each=each?plain(each):'';
+   row.fixedEach=fixedEach;row.qty=plain(qty);row.each=each?plain(each):'';
   }else row.g=g?plain(g):'';
   if(same)Object.assign(row,{p:copy(same.p),base:copy(same.base),edited:same.edited,isNew:same.isNew});
   draft.rows.push(row);
@@ -1399,7 +1543,7 @@ function fromAI(items){
   }
   need(p,'Не удалось сопоставить «'+x.name+'». Уточни название.');
   if(x.unit==='шт'||x.unit==='порция'){
-   out.push(countedItem(p,x.quantity,x.grams_per_unit||p.unit||0));
+   out.push(countedItem(p,x.quantity,x.grams_per_unit));
   }else out.push({p,g:round(x.quantity)});
  }
  need(out.length,'Не удалось распознать продукты.');return out;
@@ -1440,7 +1584,7 @@ function readN(prefix='n'){
  const v=mapN(k=>readNum(prefix+k));nutrition(v);return v;
 }
 function gramsControl(id,label,val){
- return '<div class="step"><button data-step="-10" data-for="'+id+'" aria-label="Уменьшить на 10 г">−</button><input type="text" inputmode="decimal" aria-label="'+esc(label)+'" id="'+id+'" placeholder="Вес" value="'+esc(val)+'"><span>г</span><button data-step="10" data-for="'+id+'" aria-label="Увеличить на 10 г">+</button></div>';
+ return '<div class="step"><button data-step="-'+gramStep+'" data-for="'+id+'" aria-label="Уменьшить на '+gramStep+' г">−</button><input type="text" inputmode="decimal" aria-label="'+esc(label)+'" id="'+id+'" placeholder="Вес" value="'+esc(val)+'"><span>г</span><button data-step="'+gramStep+'" data-for="'+id+'" aria-label="Увеличить на '+gramStep+' г">+</button></div>';
 }
 function portionControl(id,label,value,step,isCount=false){
  const change=step+(isCount?'':' г');
@@ -1460,9 +1604,9 @@ function rowPreview(x,i){
  return '<article class="foodCard" id="food'+i+'"><div class="foodHead"><div><b>'+esc(p.name)+'</b>'+badge+'</div>'+
   '<button data-remove="'+i+'" aria-label="Убрать из списка · '+esc(p.name)+'">'+icon('bin')+'</button></div>'+
   '<div class="portion">'+(counted?portionControl('q'+i,'Количество · '+p.name,x.qty,1,true)+'<span aria-hidden="true">×</span>':'')+
-  portionControl('g'+i,(counted?'Вес одной порции, г':'Вес, г')+' · '+p.name,grams,counted?1:10)+'</div>'+
+  portionControl('g'+i,(counted?'Вес одной порции, г':'Вес, г')+' · '+p.name,grams,gramStep)+'</div>'+
   '<div class="portionInfo" id="portion'+i+'"></div>'+
-  '<button class="n100" data-nut="'+i+'" '+(p.parts?'disabled':'aria-label="Изменить КБЖУ на 100 г · '+esc(p.name)+' · '+infoN(p)+'"')+'><b>На 100 г</b>'+
+  '<button class="n100" data-nut="'+i+'" '+(p.parts?'disabled':'aria-label="Изменить порцию и КБЖУ на 100 г · '+esc(p.name)+' · '+infoN(p)+'"')+'><b>На 100 г</b>'+
   '<span class="basis"><span>'+fmt(p.kcal)+' ккал</span> · <span>Б '+fmt(p.p)+'</span> <span>Ж '+fmt(p.f)+'</span> <span>У '+fmt(p.c)+'</span></span>'+(p.parts?'':icon('edit'))+'</button>'+
   '<section id="edit'+i+'" class="nutBox" hidden></section></article>';
 }
@@ -1471,7 +1615,7 @@ function bindPortion(x,i){
   const el=$(id);
   const fit=()=>el.style.setProperty('--digits',Math.max(1,el.value.length||4));
   el.onfocus=()=>el.select();
-  el.oninput=()=>{x[field]=el.value;fit();previewSum()};
+  el.oninput=()=>{if(field==='each')x.fixedEach=!!el.value;x[field]=el.value;fit();previewSum()};
   fit();
  }
  if(x.qty!=null)connect('q'+i,'qty');
@@ -1562,20 +1706,27 @@ function openNutrition(i){
  }
  $('content').querySelectorAll('[data-nut],[data-remove],[data-part],#addMore').forEach(b=>b.disabled=true);
  const n=db.log.filter(r=>r.pid===x.p.id||(!r.pid&&r.name===x.base.name)).length;
- const note=x.isNew?'После правки продукт сохранится как подтверждённый.':'Изменения сохранятся в базе.'+(n?' Записей для пересчёта — '+n+'.':'');
- box.innerHTML='<strong>КБЖУ на 100 г</strong>'+editorN(x.p,'tmp')+'<small>'+note+'</small><small id="nutError" class="danger"></small><div class="apart"><button id="resetN">Исходные</button><button id="cancelN">Отмена</button><button class="link" id="applyN">Готово</button></div>';
+ const note=x.isNew?'Правка КБЖУ подтвердит продукт. Размер порции сохранится в базе.':'Изменения сохранятся в базе.'+(n?' Записей для пересчёта — '+n+'.':'');
+ box.innerHTML=productNumbers(x.p,'tmp','tmpUnit')+'<small>'+note+'</small><small id="nutError" class="danger"></small><div class="apart"><button id="resetN">Исходные</button><button id="cancelN">Отмена</button><button class="link" id="applyN">Готово</button></div>';
  box.oninput=()=>previewSum();
  const end=()=>{delete d.editing;preview();$(d.recipeMode?'g'+i:'food'+i)?.scrollIntoView({block:'nearest'})};
  $('cancelN').onclick=end;
  function set(v){
+  const unit=v.unit||0;
   for(const row of d.rows)if(row.p.id===x.p.id){
-   row.edited=differ(row.base,v);
-   row.p={...row.base,...mapN(k=>v[k]),est:row.edited?false:row.base.est};
+   const macros=differ(row.base,v);
+   if(row.qty!=null&&!row.fixedEach&&unit&&(!row.each||parseN(row.each)===row.p.unit))row.each=plain(unit);
+   row.edited=macros||row.base.unit!==unit;
+   row.p={...row.base,...mapN(k=>v[k]),unit,est:macros?false:row.base.est};
   }
   end();
  }
  $('resetN').onclick=()=>set(x.base);
- $('applyN').onclick=act(()=>set(readN('tmp')));
+ $('applyN').onclick=act(()=>{
+  const unit=$('tmpUnit').value.trim()?readNum('tmpUnit'):0;
+  need(unit===0||numberOk(unit),'Проверь стандартную порцию.');
+  set({...readN('tmp'),unit});
+ });
  previewSum();box.scrollIntoView({block:'nearest'});$('tmpkcal').select();
 }
 async function saveMeal(){
@@ -1631,13 +1782,13 @@ function productEdit(p,existed,r,v,grams,approve){
  if(r)op.entry={id:r.id,g:grams,before:version(r),link:!existed&&op.products?v.id:null};
  return op;
 }
-function productNumbers(p){
+function productNumbers(p,prefix='n',unitId='unit'){
  const captions=['Ккал','Белки, г','Жиры, г','Углеводы, г'];
  const input=(id,label,value,unit=false)=>'<label'+(unit?' class="singleUnit"':'')+'><span>'+label+'</span>'+
  '<input type="text" id="'+id+'" inputmode="decimal" autocomplete="off" value="'+esc(plain(value))+'"'+
  (unit?' placeholder="—" aria-label="Вес одной штуки или порции в граммах"':'')+'></label>';
  return '<div class="nutritionRow"><div><h3>КБЖУ на 100 г</h3><div class="nutrients">'+
- K.map((k,i)=>input('n'+k,captions[i],p[k])).join('')+'</div></div>'+input('unit','Порция, г',p.unit||'',true)+'</div>';
+ K.map((k,i)=>input(prefix+k,captions[i],p[k])).join('')+'</div></div>'+input(unitId,'Порция, г',p.unit||'',true)+'</div>';
 }
 function productForm(p=null,r=null){
  if(p?.parts)return dishForm(p,r);
@@ -1653,12 +1804,12 @@ function productForm(p=null,r=null){
  dlg.classList.add('productEdit');
  const title=dlg.querySelector('.top h2');
  if(r){
-  title.innerHTML='<span id="itemTitle"></span> <span class="pieceCount" id="editCount"></span><time datetime="'+esc(r.at)+'">'+ruDay(r.at.slice(0,10))+', '+esc(r.at.slice(11,16))+'</time>';
+  title.innerHTML='<span id="itemTitle"></span> <span class="pieceCount" id="editCount"></span>';
  }else{
   title.innerHTML='<label for="editName">'+(existed?'Название продукта':'Новый продукт')+'</label>'+badge;
  }
  $('content').innerHTML=(r?
-  '<div class="loggedMass"><span>Записанный вес</span>'+portionControl('editG','Записанный вес',plain(r.g),10)+'</div>'+
+  entryTime(r.at)+'<div class="loggedMass"><span>Записанный вес</span>'+portionControl('editG','Записанный вес',plain(r.g),gramStep)+'</div>'+
   '<div class="portionInfo" id="editResult" aria-live="polite"></div>'+
   '<details class="itemData"><summary>Данные продукта'+badge+icon('down')+'</summary><div class="itemPanel">'+name+productNumbers(p)+'</div></details>':
   name+'<div class="itemPanel">'+productNumbers(p)+'</div>'+
@@ -1666,6 +1817,7 @@ function productForm(p=null,r=null){
  )+'<p id="hint" role="status" hidden></p><div class="itemActions">'+remove+
  primary(catalogAI?'Сохранить и подтвердить':'Сохранить')+'</div>'+
  (catalogAI?'<button id="keepEstimate" class="link" hidden>Сохранить без подтверждения</button>':'');
+ if(r)bindEntryTime();
  const sizeAliases=()=>{
   const el=$('aliases');
   if(!el||!el.clientWidth)return;
@@ -1715,8 +1867,10 @@ function productForm(p=null,r=null){
   if(catalogAI&&!approve&&(macros||!metadata))return;
   const op=productEdit(p,existed,r,v,g,approve);
   if(!r&&existed&&!metadata&&!macros&&!p.est){closeDialog();return}
-  if(r&&!op.products&&g===r.g){closeDialog();return}
+  if(r)op.entry.at=editedStamp(r.at);
+  if(r&&!op.products&&g===r.g&&op.entry.at===r.at){closeDialog();return}
   await commit(op);closeDialog();
+  if(r&&op.entry.at.slice(0,10)!==day)goDate(op.entry.at.slice(0,10));
   toast(p.est&&op.products&&!op.products[0].value.est?'КБЖУ подтверждены. Пометка снята.':'Изменения сохранены');
  });
  $('saveBtn').onclick=save(catalogAI);
@@ -1730,13 +1884,14 @@ function productForm(p=null,r=null){
 function dishForm(p,r=null){
  showDialog(p.name);
  const available=round(p.left+(r?.g||0)),initial=stamp(),mealDay=day;
- $('content').innerHTML='<p>Приготовлено '+ruDay(p.at.slice(0,10))+(p.closed?' · Архив':'')+'</p><div class="calc"><small>Осталось в кастрюле</small><div class="stock">'+spaced(p.left)+' г <small>из '+spaced(p.total)+' г</small></div><span class="track"><i style="--fill:var(--green);width:'+100*p.left/p.total+'%"></i></span></div>'+
+ $('content').innerHTML=(r?entryTime(r.at):'')+'<p>Приготовлено '+ruDay(p.at.slice(0,10))+(p.closed?' · Архив':'')+'</p><div class="calc"><small>Осталось в кастрюле</small><div class="stock">'+spaced(p.left)+' г <small>из '+spaced(p.total)+' г</small></div><span class="track"><i style="--fill:var(--green);width:'+100*p.left/p.total+'%"></i></span></div>'+
  '<div class="nutBox"><b>На 100 г</b><small>'+infoN(p)+'</small></div>'+
  ((r||(!p.closed&&p.left))?'<div class="apart"><b>Моя порция</b>'+gramsControl('dishG','Моя порция, г',r?plain(r.g):'')+'</div>'+
- (r?'':timeField(initial.slice(11,16)))+'<p id="dishResult"></p>'+primary(r?'Сохранить за '+ruDay(r.at.slice(0,10)):'Добавить за '+ruDay(day)):'')+
+ (r?'':timeField(initial.slice(11,16)))+'<p id="dishResult"></p>'+primary(r?'Сохранить':'Добавить за '+ruDay(day)):'')+
  '<details><summary>Состав · '+p.parts.length+'</summary>'+p.parts.map(x=>'<div class="apart mini">'+esc(x.name)+'<b>'+fmt(x.g)+' г</b></div>').join('')+'</details>'+
  (r?'<button class="redLink" id="returnDish">Удалить порцию и вернуть остаток</button>':
  field('Фактический остаток, г','left',plain(p.left))+'<div class="apart"><button class="link" id="adjust">Изменить остаток</button><button id="archive" class="link">'+(p.closed?'Вернуть':'В архив')+'</button></div><p>При нулевом остатке блюдо скрывается. Уже съеденные порции остаются в дневнике.</p>');
+ if(r)bindEntryTime();
  if($('dishG')){
   $('dishG').oninput=()=>{
    const g=readNum('dishG');$('saveBtn').disabled=!numberOk(g,available);
@@ -1744,9 +1899,10 @@ function dishForm(p,r=null){
   };$('dishG').oninput();
   $('saveBtn').onclick=act(async()=>{
    const g=readNum('dishG'),id=idNew();
-   await commit(r?{id,entry:{id:r.id,g,before:version(r)}}:{id,add:[{id:id+'.0',g,pid:p.id,at:mealStamp(mealDay,$('mealTime').value,initial)}]});
+   const at=r?editedStamp(r.at):mealStamp(mealDay,$('mealTime').value,initial);
+   await commit(r?{id,entry:{id:r.id,g,at,before:version(r)}}:{id,add:[{id:id+'.0',g,pid:p.id,at}]});
    if(!r){$('tx').value='';fitInput()}
-   closeDialog();show('today');
+   closeDialog();goDate(at.slice(0,10));
   });
  }
  if(r)$('returnDish').onclick=act(async()=>{if(confirm('Вернуть порцию в кастрюлю?')){await commit({id:idNew(),entry:{id:r.id,remove:true,before:version(r)}});closeDialog()}});
@@ -1760,7 +1916,7 @@ function dishForm(p,r=null){
 }
 function settings(){
  showDialog('Настройки');
- $('content').innerHTML='<b>Дневные цели</b>'+editorN(db.goals,'goal')+primary('Сохранить цели')+
+ $('content').innerHTML='<b>Дневные цели</b>'+editorN(db.goals,'goal')+field('Шаг − / + на этом устройстве, г','gramStep',gramStep)+primary('Сохранить настройки')+
  '<h3>Данные и связь</h3><p id="syncInfo"></p>'+
  (localDemo?'<p>Тестовые записи хранятся до перезагрузки. Голос и ИИ отключены.</p><button class="link" id="demoReset">Сбросить демо</button>':
  '<div class="apart"><button class="link" id="force">Синхронизировать</button><button class="link" id="auth">Подключение</button></div>'+
@@ -1768,15 +1924,19 @@ function settings(){
  (conflict?'<button class="redLink" id="skip">Пропустить одну конфликтующую правку</button>':'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.3.0 · UTC+4</p>';
- $('saveBtn').onclick=act(async()=>{await commit({id:idNew(),goals:mapN(k=>readNum('goal'+k))});closeDialog()});
+ '<p>Дневник · версия 2.4.2 · UTC+4</p>';
+ $('saveBtn').onclick=act(async()=>{const step=readNum('gramStep'),goals=mapN(k=>readNum('goal'+k));
+  need(Number.isInteger(step)&&numberOk(step),'Укажи целый шаг в граммах больше нуля.');
+  if(differ(goals,db.goals))await commit({id:idNew(),goals});
+  if(!localDemo)localStorage.setItem(strKey+'.step',String(step));
+  gramStep=step;closeDialog()});
  $('syncInfo').textContent=localDemo?'Демо на устройстве':(conflict||syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
  if(localDemo){
   $('demoReset').onclick=()=>{
    if(sending)return;
    cache={...emptyCache(),connected:true,base:demoData()};db=copy(cache.base);
-   draft=null;filter='all';q='';sortBy='count';sortDir=-1;prodLimit=60;
-   period=7;index=0;focusDate='';day=chartEnd=today();
+   draft=null;gramStep=25;filter='all';q='';sortBy='count';sortDir=-1;prodLimit=60;
+   customRange=null;period=7;index=0;focusDate='';day=today();
    $('find').value='';$('sort').value='count';$('tx').value='';
    closeDialog();aggregate();show('today');toast('Примеры восстановлены');
   };
@@ -1823,7 +1983,7 @@ function connect(first){
    need(/^https:\/\/script\.google\.com\/macros\/(?:s|a\/[^/]+\/s)\/[\w-]+\/exec$/.test(url),'Нужен адрес Apps Script, который заканчивается на /exec.');
    need(pw,'Введи APP_PASSWORD.');need(!syncing,'Уже идёт обмен. Попробуй ещё раз.');
    $('saveBtn').disabled=true;creds={url,pw};syncing=true;
-   const out=await api({action:'sync2',rev:-1,force:true,ops:cache.ops.slice(0,30),source:cache.source});
+   const out=await api({action:'sync24',rev:-1,force:true,ops:cache.ops.slice(0,30),source:cache.source});
    need(out.db,'Не получены данные.');
    await serial(()=>install({...cache,connected:true,source:out.source,base:out.db,rev:out.rev,ops:cache.ops.filter(o=>!out.ack.includes(o.id))}));
    localStorage.setItem(strKey,JSON.stringify(creds));authFail=false;syncError='';lastSync=Date.now();
@@ -1908,8 +2068,8 @@ function clearInput(){
 }
 function bind(){
  document.querySelectorAll('[data-icon]').forEach(b=>b.innerHTML=icon(b.dataset.icon));
- $('today').onclick=()=>goDate(today());$('stats').onclick=()=>show('stats');$('prod').onclick=()=>show('prod');
- $('settings').onclick=settings;$('net').onclick=settings;$('calendar').onclick=datePick;
+ $('today').onclick=()=>view==='today'&&day===today()?datePick():goDate(today());$('stats').onclick=()=>show('stats');$('prod').onclick=()=>show('prod');
+ $('settings').onclick=settings;$('net').onclick=settings;$('calendar').onclick=chooseRange;
  $('dayLabel').onclick=datePick;
  $('dialog').addEventListener('click',e=>{
   const b=e.target.closest('[data-step]');if(!b)return;
@@ -1925,11 +2085,11 @@ function bind(){
   const b=e.target.closest('[data-k]');if(b){plot(+b.dataset.k);reveal(true)}
  };
  bindTrends();
- $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b)goDate(b.dataset.date)});
+ $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b){day=b.dataset.date;drawDay();reveal(true,false)}});
  $('statControls').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.metric!=null)plot(+b.dataset.metric);
-  if(b.dataset.period!=null&&period!==+b.dataset.period){period=+b.dataset.period;focusDate=''}
+  if(b.dataset.period!=null&&(customRange||period!==+b.dataset.period)){customRange=null;period=+b.dataset.period;focusDate=''}
   stats();
  };
  $('food').onclick=e=>{
@@ -1937,13 +2097,13 @@ function bind(){
   const r=by(db.log,b.dataset.entry);
   if(r)productForm(ingredient(db,r.pid)||(!r.pid?db.products.find(p=>p.name===r.name):null),r);
  };
- $('addW').onclick=weightEdit;
+ $('addW').onclick=()=>weightEdit();$('weightHistory').onclick=weightHistory;
  $('productsList').onclick=e=>{
   const b=e.target.closest('[data-product]');if(b)productForm(ingredient(db,b.dataset.product));
  };
  $('filter').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
-  filter=b.dataset.filter;prodLimit=60;catalog();
+  if(filter!==b.dataset.filter)q=$('find').value='';filter=b.dataset.filter;prodLimit=60;catalog();
  };
  $('find').oninput=e=>{q=e.target.value;prodLimit=60;catalog()};
  $('sort').onchange=e=>{sortBy=e.target.value;sortDir=sortBy==='name'?1:-1;catalog()};
@@ -1979,7 +2139,7 @@ function bind(){
  let previous=today();
  function wake(){
   if(document.hidden)return;
-  if(previous!==today()){if(previous===day)day=today();chartEnd=day;previous=today();focusDate='';render()}
+  if(previous!==today()){if(previous===day)day=today();previous=today();focusDate='';render()}
   if(Date.now()-lastSync>120000)syncSoon(250);
  }
  setInterval(wake,120000);document.addEventListener('visibilitychange',wake);
@@ -1992,6 +2152,7 @@ async function boot(){
  else{
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Нет кеша для запуска без сети.'));
   const data=await openStore();if(data)cache=data;
+  gramStep=Number(localStorage.getItem(strKey+'.step'))||25;
   creds=JSON.parse(localStorage.getItem(strKey)||'null')||creds;
   const state=replay(cache);db=state.data;conflict=state.bad;
  }
