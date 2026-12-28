@@ -653,6 +653,16 @@ function apply(db,op){
   const parts=d.parts.map(x=>({name:x.name,g:x.g,pid:x.pid||'',...mapN(k=>x[k])}));
   db.dishes.push({id:d.id,name:d.name.trim(),at:d.at,total:d.total,left:d.total,closed:false,parts,...recipe(parts,d.total)});
  }
+ if(op.dishEdit){
+  const e=op.dishEdit,d=by(db.dishes,e.id);expect(d,e.before);nameOK(e);
+  need(e.parts.length<=150,'Не более 150 ингредиентов.');
+  need(!e.parts.some(x=>x.pid===d.id),'Блюдо не может входить в собственный состав.');
+  const parts=e.parts.map(x=>({name:x.name,g:x.g,pid:x.pid||'',...mapN(k=>x[k])})),values=recipe(parts,e.total);
+  const used=round(d.total-d.left);
+  need(e.total>=used,'Уже израсходовано '+used+' г. Вес готового блюда не может быть меньше.');
+  Object.assign(d,{name:e.name.trim(),total:e.total,left:round(e.total-used),parts},values);
+  for(const r of db.log)if(r.pid===d.id)Object.assign(r,{name:d.name},per(d,r.g));
+ }
  if(op.stock){
   const a=op.stock,d=by(db.dishes,a.id);expect(d,a.before);
   need(a.left===0||numberOk(a.left,d.total),'Остаток должен быть в пределах веса готового блюда.');
@@ -675,7 +685,6 @@ function apply(db,op){
  for(const a of op.add||[]){
   baseStamp(a.at);need(validId(a.id)&&numberOk(a.g)&&!by(db.log,a.id),'Проверь вес или номер записи.');
   const p=ingredient(db,a.pid);need(p,'Продукт не найден в базе.');
-  if(a.before)expect(p,a.before);
   if(p.parts){need(!p.closed,'Блюдо уже убрано из активных.');changeStock(p,-a.g)}
   db.log.push({id:a.id,at:a.at,pid:p.id,name:p.name,g:a.g,est:!!p.est,...per(p,a.g)});
  }
@@ -704,7 +713,11 @@ const plain=n=>String(n??'').replace('.',',');
 const spaced=n=>fmt(n).replace(/(\d)(?=\d{3}(?:,|$))/g,'$1 ');
 const pad=n=>String(n).padStart(2,'0');
 const idNew=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
-const stamp=()=>new Date(Date.now()+4*3600000).toISOString().slice(0,19);
+// Часовой пояс дневника в минутах от UTC. 'auto' берёт пояс устройства.
+let zone=240;
+const zoneMinutes=()=>zone==='auto'?-new Date().getTimezoneOffset():zone;
+const zoneName=m=>'UTC'+(m<0?'−':'+')+Math.floor(Math.abs(m)/60)+(m%60?':'+pad(Math.abs(m)%60):'');
+const stamp=()=>new Date(Date.now()+zoneMinutes()*60000).toISOString().slice(0,19);
 const today=()=>stamp().slice(0,10);
 const shift=(date,n)=>new Date(Date.parse(date+'T12:00Z')+86400000*n).toISOString().slice(0,10);
 const ruDay=(date,opts={day:'numeric',month:'long'})=>new Date(date+'T12:00Z').toLocaleDateString('ru-RU',{...opts,timeZone:'UTC'});
@@ -721,7 +734,7 @@ function toast(s,long=false){$('toast').textContent=s;$('toast').hidden=false;cl
 function report(e){toast(e.message||String(e),true)}
 function act(fn){return async e=>{try{await fn(e)}catch(err){report(err)}}}
 const strKey='green.food.v2.'+location.pathname.replace(/index\.html$/,'');
-let db=initData(),disk=null,cache=null,conflict='',syncing=false,syncError='',authFail=false,sending=false,lastSync=0;
+let db=initData(),disk=null,cache=null,failed=new Map(),needFull=true,syncing=false,syncError='',authFail=false,sending=false,lastSync=0;
 let view='today',day=today(),period=7,index=0,drag=null,quietUntil=0,timer=0,touching=false,startPos=null,filter='all',sortBy='count',q='',sortDir=-1;
 const DEMO=false;
 let gramStep=25;
@@ -736,43 +749,72 @@ function openStore(){
   req.onsuccess=()=>{disk=req.result;const r=disk.transaction('state').objectStore('state').get('record');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)};
  });
 }
+function readDisk(){
+ return new Promise((resolve,reject)=>{
+  const r=disk.transaction('state').objectStore('state').get('record');
+  r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+ });
+}
+const tabs=!localDemo&&'BroadcastChannel' in window?new BroadcastChannel(strKey):null;
 async function persist(next){
  if(localDemo){cache=next;return}
  const seq=cache.seq;
  await new Promise((resolve,reject)=>{
   const tr=disk.transaction('state','readwrite'),st=tr.objectStore('state'),check=st.get('record');
+  let stale=false;
   check.onsuccess=()=>{
-   if((check.result?.seq||0)!==seq){tr.abort();return}
+   if((check.result?.seq||0)!==seq){stale=true;tr.abort();return}
    st.put({...next,seq:seq+1},'record');
   };
-  tr.onabort=()=>reject(Error('Данные в другой вкладке изменились или нет места. Обнови страницу. Запись не сохранена.'));
+  tr.onabort=()=>reject(Object.assign(Error(stale?'Данные изменились в другой вкладке. Попробуй ещё раз.':'Не хватает места на устройстве. Запись не сохранена.'),{stale}));
   tr.oncomplete=resolve;
  });
  cache={...next,seq:seq+1};
+ tabs?.postMessage(1);
+}
+// Подхватываем то, что успела записать другая вкладка.
+async function pull(){
+ if(localDemo)return;
+ const saved=await readDisk();
+ if((saved?.seq||0)===cache.seq)return;
+ const was=cache.connected;
+ cache=saved||emptyCache();
+ if(was!==cache.connected){location.reload();await new Promise(()=>{})}
+ const state=replay(cache);db=state.data;failed=state.failed;
+ render();
 }
 let writing=Promise.resolve();
-function serial(fn){const p=writing.then(fn,fn);writing=p.catch(()=>{});return p}
+function serial(fn){
+ const run=async()=>{
+  for(let i=0;;i++){
+   await pull();
+   try{return await fn()}catch(e){if(!e.stale||i===2)throw e}
+  }
+ };
+ const p=writing.then(run,run);writing=p.catch(()=>{});return p;
+}
+// Операция, которая больше не подходит к данным, откладывается. Остальные продолжают работать.
 function replay(c){
- let data=copy(c.base),bad='';
+ let data=copy(c.base);const failed=new Map(),done=[];
  for(const op of c.ops){
-  try{apply(data,op)}catch(e){
-   data=copy(c.base);
-   for(const earlier of c.ops){if(earlier===op)break;apply(data,earlier)}
-   bad=e.message;return {data,bad,failed:op.id};
+  try{apply(data,op);done.push(op)}catch(e){
+   failed.set(op.id,e.message);
+   data=copy(c.base);for(const earlier of done)apply(data,earlier);
   }
  }
- return {data,bad};
+ return {data,failed};
 }
+const sendable=()=>cache.ops.filter(o=>!failed.has(o.id));
 async function install(next){
- const {data,bad}=replay(next);
+ const state=replay(next),fresh=[...state.failed.keys()].some(id=>!failed.has(id));
  await persist(next);
- db=data;conflict=bad;
+ db=state.data;failed=state.failed;
+ if(fresh)toast('Одна из правок отложена. Подробности в настройках.',true);
 }
 async function commit(op){
  need(!sending,'Сохранение уже идёт.');sending=true;
  try{
   await serial(async()=>{
-   need(!conflict,'Сначала разреши конфликт в настройках.');
    const updated=apply(copy(db),op);
    const next=localDemo?{...cache,base:updated}:{...cache,ops:[...cache.ops,op]};
    await persist(next);db=updated;
@@ -782,18 +824,18 @@ async function commit(op){
 }
 function connLabel(){
  if(localDemo)return 'Демо';
- if(conflict)return 'Конфликт';
  if(authFail)return 'Пароль';
  if(syncError)return 'Проверить';
+ if(failed.size)return 'Отложено';
  if(!navigator.onLine)return 'Без сети';
  if(cache.ops.length)return 'В очереди';
  if(syncing&&!cache.connected)return 'Подключаюсь…';
  return '';
 }
 function netStatus(){
- const text=connLabel(),pending=cache.ops.length;
- $('net').textContent=text+(pending?' · '+pending:'');$('net').hidden=!text;
- $('net').classList.toggle('warning',!!(conflict||authFail||syncError));
+ const text=connLabel(),pending=text==='Отложено'?failed.size:cache.ops.length;
+ $('net').textContent=text?text+(pending?' · '+pending:''):updateReady?'Доступна новая версия · Обновить':'';$('net').hidden=!text&&!updateReady;
+ $('net').classList.toggle('warning',!!(failed.size||authFail||syncError));
 }
 async function api(data){
  need(!localDemo,'Распознавание ИИ доступно после подключения Apps Script.');
@@ -803,28 +845,38 @@ async function api(data){
   const res=await fetch(creds.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...data,password:creds.pw}),signal:ctl.signal,credentials:'omit',cache:'no-store'});
   const dataOut=await res.json().catch(()=>{throw Error('Скрипт вернул не JSON. Проверь ссылку /exec и доступ.')});
   if(dataOut.auth)authFail=true;
+  if(dataOut.otherSource)throw Object.assign(Error(dataOut.error),{otherSource:true});
   need(dataOut.ok,dataOut.error||'Не удалось выполнить операцию.');
   need(dataOut.v===2,'Проверь версию Apps Script.');
   return dataOut;
- }catch(e){if(e.name==='AbortError')throw Error('Сервис долго не отвечает. Попробуй ещё раз.');throw e}
+ }catch(e){
+  if(e.name==='AbortError')throw Error('Сервис долго не отвечает. Попробуй ещё раз.');
+  if(e instanceof TypeError)throw Error('Нет связи со скриптом. Проверь интернет и адрес.');
+  throw e;
+ }
  finally{clearTimeout(tm)}
 }
 let pendingTimer,failCount=0;
 function syncSoon(delay){if(!localDemo){clearTimeout(pendingTimer);pendingTimer=setTimeout(()=>sync(false),delay)}}
 async function sync(force=false){
- if(localDemo||syncing||!creds.url||(!force&&(authFail||conflict))||!navigator.onLine){netStatus();return}
+ if(localDemo||syncing||!creds.url||(!force&&authFail)||!navigator.onLine){netStatus();return}
  syncing=true;netStatus();
- const ops=cache.ops.slice(0,30),rev=cache.rev;
+ // При запуске берём таблицу целиком, чтобы увидеть ручные правки в ней.
+ const full=force||needFull,ops=sendable().slice(0,30),rev=cache.rev;
  try{
-  const result=await api({action:'sync24',rev,force,ops,source:cache.source});
+  const result=await api({action:'sync24',rev,force:full,ops,pending:cache.ops.map(o=>o.id),source:cache.source});
   const ids=new Set(result.ack);
   await serial(async()=>{
+   // Пока шёл запрос, другая вкладка могла получить более новые данные.
+   if(cache.rev!==rev&&(!result.db||result.rev<cache.rev))return;
    if(result.db||ids.size){
     const base=result.db||copy(cache.base);
     if(!result.db)for(const op of ops)if(ids.has(op.id))apply(base,op);
-    await install({...cache,base,ops:cache.ops.filter(o=>!ids.has(o.id)),rev:result.rev,connected:true,source:result.source||cache.source});
+    await install({...cache,base,ops:cache.ops.filter(o=>!ids.has(o.id)),rev:result.rev,connected:true,source:result.source||cache.source,features:result.features||[]});
    }
   });
+  if(full)needFull=false;
+  if(result.rejected&&ops.length&&ops.every(o=>!failed.has(o.id)))throw Error(result.rejected);
   authFail=false;syncError='';lastSync=Date.now();failCount=0;
   if(result.db)render();
   if(ids.size&&!cache.ops.length&&!$('dialog').open)toast('Сохранено в таблице');
@@ -833,7 +885,7 @@ async function sync(force=false){
   if(failCount===1||force)toast('Синхронизация · '+syncError,true);
  }finally{
   syncing=false;netStatus();
-  if(cache.ops.length&&!authFail&&!conflict)syncSoon(syncError?Math.min(180000,4000*2**Math.min(6,failCount)):150);
+  if(sendable().length&&!authFail)syncSoon(syncError?Math.min(180000,4000*2**Math.min(6,failCount)):150);
  }
 }
 function demoData(){
@@ -1020,6 +1072,7 @@ function goDate(date){
  day=date;show('today');
 }
 function showDialog(h,mealTime=''){
+ if(recorder?.extra&&recorder.state==='recording'){recorder.cancelled=true;recorder.stop()}
  $('dialog').classList.remove('productEdit');
  $('dialog').classList.toggle('mealPreview',!!mealTime);
  document.body.appendChild($('feedback'));
@@ -1500,13 +1553,13 @@ function rowGrams(x){
  return portionGrams(parseN(x.qty),parseN(x.each));
 }
 function addItems(arr){
- for(const {p,g,qty,each,fixedEach} of arr){
+ for(const {p,g,qty,each,fixedEach,needs=false} of arr){
   const same=draft.rows.find(x=>x.p.id===p.id||(x.isNew&&norm(x.p.name)===norm(p.name)));
-  const row={base:copy(p),p:copy(p),isNew:!ingredient(db,p.id),edited:false};
+  const row={base:copy(p),p:copy(p),isNew:!ingredient(db,p.id),edited:false,needs};
   if(!draft.recipeMode&&qty!=null){
    row.fixedEach=fixedEach;row.qty=plain(qty);row.each=each?plain(each):'';
   }else row.g=g?plain(g):'';
-  if(same)Object.assign(row,{p:copy(same.p),base:copy(same.base),edited:same.edited,isNew:same.isNew});
+  if(same)Object.assign(row,{p:copy(same.p),base:copy(same.base),edited:same.edited,isNew:same.isNew,needs:same.needs,detached:same.detached,pid:same.pid});
   draft.rows.push(row);
  }
 }
@@ -1517,23 +1570,40 @@ function mealStamp(date,hhmm,initial){
  need(/^([01]\d|2[0-3]):[0-5]\d$/.test(hhmm),'Укажи время приёма пищи.');
  return date+'T'+hhmm+':'+(hhmm===initial.slice(11,16)?initial.slice(17,19):'00');
 }
+// Снимок состава, чтобы спросить о закрытии только при изменениях.
+const recipeState=d=>JSON.stringify([d.name,d.total,d.rows.map(x=>[x.p.id,x.g,...K.map(k=>x.p[k])])]);
+function editDish(dish){
+ startDraft([],true);
+ const d=draft;
+ Object.assign(d,{dish:{id:dish.id,before:version(dish),used:round(dish.total-dish.left)},name:dish.name,total:plain(dish.total)});
+ d.rows=dish.parts.map((part,i)=>{
+  // КБЖУ берём из базы. Удалённый из неё продукт остаётся только в составе блюда.
+  const known=ingredient(db,part.pid);
+  const p=known?copy(known):{id:part.pid||'part-'+i,name:part.name,synonyms:'',unit:0,est:false,...mapN(k=>part[k])};
+  return {base:copy(p),p,isNew:false,edited:false,detached:!known,pid:part.pid,g:plain(part.g)};
+ });
+ d.refreshed=d.rows.some((x,i)=>differ(x.p,dish.parts[i]));
+ d.saved=recipeState(d);preview();
+}
 function startDraft(arr,recipeMode,transcript=''){
  const initial=stamp();
  draft={rows:[],mealDate:day,initial,hhmm:initial.slice(11,16),recipeMode,name:'',total:'',transcript};
- addItems(arr);preview();
+ draft.saved=recipeState(draft);addItems(arr);preview();
 }
 function fromAI(items){
  const out=[];
  for(const x of items){
   let p=srcs().find(p=>p.id===String(x.product_id))||exact(x.name)||exact(x.estimate?.name);
-  if(!p&&x.estimate){
-   const v=x.estimate;
-   p=shapeItem({id:idNew(),name:v.name||x.name,synonyms:x.name,unit:v.unit_grams||0,est:true,...mapN(k=>v[k])});
+  let needs=false;
+  if(!p){
+   const v=x.estimate||{},item={id:idNew(),name:String(v.name||x.name).trim().slice(0,180),synonyms:String(x.name).trim().slice(0,1500),
+    unit:numberOk(v.unit_grams)?v.unit_grams:0,est:true,...mapN(k=>Number.isFinite(v[k])&&v[k]>=0?v[k]:0)};
+   try{need(x.estimate&&K.every(k=>Number.isFinite(v[k])),'');p=shapeItem(item)}
+   catch(e){p=item;needs=true}
   }
-  need(p,'Не удалось сопоставить «'+x.name+'». Уточни название.');
   if(x.unit==='шт'||x.unit==='порция'){
-   out.push(countedItem(p,x.quantity,x.grams_per_unit));
-  }else out.push({p,g:round(x.quantity)});
+   out.push({...countedItem(p,x.quantity??'',x.grams_per_unit),needs});
+  }else out.push({p,g:x.quantity?round(x.quantity):0,needs});
  }
  need(out.length,'Не удалось распознать продукты.');return out;
 }
@@ -1542,7 +1612,7 @@ async function recognize(text='',audio='',extra=false){
  const v=text.trim();if(!v&&!audio)return;
  const targetDay=view==='today'?day:today(),targetDraft=draft;
  const local=audio?null:parseLocal(v);
- let result=local,phrase=v;
+ let result=local,phrase=v,notice='';
  if(!result){
   need(navigator.onLine,'Нет сети. Выбери продукт из базы.');
   need(!localDemo,'В демо выбери из базы или введи, например, «Банан 150 г».');
@@ -1554,6 +1624,7 @@ async function recognize(text='',audio='',extra=false){
    phrase=data.transcript||v;
    if(audio&&!extra){$('tx').value=phrase;fitInput()}
    result=fromAI(data.items);
+   notice=data.notice||'';
   }finally{parsing=false;$('busy').hidden=true}
  }
  if(extra){
@@ -1564,6 +1635,7 @@ async function recognize(text='',audio='',extra=false){
   if(view!=='today'||day!==targetDay)goDate(targetDay);
   $('suggest').hidden=true;startDraft(result,false,phrase);
  }
+ if(notice)toast(notice,true);
 }
 function editorN(p,prefix='n'){
  const labels=['Ккал','Белки, г','Жиры, г','Углеводы, г'];
@@ -1588,7 +1660,7 @@ function portionInfo(v){
 }
 function rowPreview(x,i){
  const p=x.p,counted=x.qty!=null;
- const badge=p.est?'<span class="ai">Оценка ИИ</span>':x.edited?'<span class="ai ok">Исправлено</span>':p.parts?'<span class="ai ok">Осталось '+fmt(p.left)+' г</span>':'';
+ const badge=x.needs?'<span class="ai">Нужно КБЖУ</span>':p.est?'<span class="ai">Оценка ИИ</span>':x.edited?'<span class="ai ok">Исправлено</span>':p.parts?'<span class="ai ok">Осталось '+fmt(p.left)+' г</span>':'';
  const grams=counted?x.each:x.g;
  return '<article class="foodCard" id="food'+i+'"><div class="foodHead"><div><b>'+esc(p.name)+'</b>'+badge+'</div>'+
   '<button data-remove="'+i+'" aria-label="Убрать из списка · '+esc(p.name)+'">'+icon('bin')+'</button></div>'+
@@ -1615,18 +1687,18 @@ function recipeTable(d){
  const rows=d.rows.map((r,i)=>{
   const p=r.p;
   const more=d.expanded===i?'<tr><td colspan="6"><div class="apart"><button class="n100" data-nut="'+i+'" '+(p.parts?'disabled':'')+'><span>На 100 г · '+infoN(p)+'</span>'+(p.parts?'':icon('edit'))+'</button><button data-remove="'+i+'" class="redLink">Убрать</button></div><section id="edit'+i+'" class="nutBox" hidden></section></td></tr>':'';
-  return '<tr><td><button class="partName" data-part="'+i+'">'+esc(p.name)+(p.est?' <span class="ai">Оценка ИИ</span>':'')+'</button></td><td><input inputmode="decimal" id="g'+i+'" aria-label="Вес, г · '+esc(p.name)+'" value="'+esc(r.g)+'"></td>'+K.map(k=>'<td id="part'+i+k+'"></td>').join('')+'</tr>'+more;
+  return '<tr><td><button class="partName" data-part="'+i+'">'+esc(p.name)+(r.needs?' <span class="ai">Нужно КБЖУ</span>':p.est?' <span class="ai">Оценка ИИ</span>':'')+'</button></td><td><input inputmode="decimal" id="g'+i+'" aria-label="Вес, г · '+esc(p.name)+'" value="'+esc(r.g)+'"></td>'+K.map(k=>'<td id="part'+i+k+'"></td>').join('')+'</tr>'+more;
  }).join('');
  return '<table class="ingredients"><thead><tr><th>Продукт</th><th>г</th><th>ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead><tbody>'+rows+'</tbody></table><small>Нажми на название для правки КБЖУ или удаления.</small>';
 }
 function preview(){
  const d=draft,rec=d.recipeMode;
  const time=rec?'':'<label class="previewTime">'+icon('clock')+'<input id="mealTime" type="time" step="60" aria-label="Время приёма пищи" value="'+esc(d.hhmm)+'" required></label>';
- showDialog(rec?'Новое блюдо':d.mealDate===today()?'Новая запись':ruDay(d.mealDate),time);
+ showDialog(rec?d.dish?'Изменить блюдо':'Новое блюдо':d.mealDate===today()?'Новая запись':ruDay(d.mealDate),time);
  $('content').innerHTML=(rec?field('Название блюда','recipeName',d.name,'text'):'')+
  (d.transcript?'<p class="quote">'+(rec?'':icon('mic'))+'<span>'+esc(d.transcript)+'</span></p>':'')+
  '<div class="apart mealList"><strong>'+(rec?'Ингредиенты':'Продукты')+'</strong><button id="addMore" class="link">+ Добавить</button></div>'+
- (rec?recipeTable(d):d.rows.map(rowPreview).join(''))+(rec?field('Вес готового блюда без посуды, г','yield',d.total):'')+
+ (d.refreshed?'<small>КБЖУ ингредиентов взяты из базы, они изменились после приготовления.</small>':'')+(rec?recipeTable(d):d.rows.map(rowPreview).join(''))+(rec?field('Вес готового блюда без посуды, г','yield',d.total):'')+
  '<div class="sticky"><div id="running" aria-live="polite"></div>'+(!navigator.onLine&&!localDemo?'<small>Без сети. Отправлю в таблицу при подключении.</small>':'')+primary(rec?'Сохранить блюдо':d.mealDate===today()?(!navigator.onLine&&!localDemo?'Записать на устройстве':'Записать'):'Записать за '+ruDay(d.mealDate))+'</div>';
  if(!rec)$('mealTime').oninput=()=>{d.hhmm=$('mealTime').value};
  if(rec){
@@ -1647,7 +1719,7 @@ function preview(){
  if(!d.rows.length&&rec)$('recipeName').focus();
 }
 function partsOf(rows){
- return rows.map(r=>({name:r.p.name,pid:r.p.id,g:parseN(r.g),...mapN(k=>r.p[k])}));
+ return rows.map(r=>({name:r.p.name,pid:r.detached?r.pid:r.p.id,g:parseN(r.g),...mapN(k=>r.p[k])}));
 }
 function previewSum(){
  const d=draft;
@@ -1655,16 +1727,16 @@ function previewSum(){
  if(d.editing!=null){
   try{
    const v=readN('tmp'),id=rows[d.editing].p.id;
-   rows=rows.map(x=>x.p.id===id?{...x,p:{...x.p,...v},edited:true}:x);
+   rows=rows.map(x=>x.p.id===id?{...x,p:{...x.p,...v},edited:true,needs:false}:x);
    $('nutError').textContent='';
   }catch(e){$('nutError').textContent=e.message;invalid=true}
  }
  rows.forEach((x,i)=>{
-  const g=rowGrams(x),ok=numberOk(g),v=ok?per(x.p,g):null;
+  const g=rowGrams(x),ok=numberOk(g)&&!x.needs,v=ok?per(x.p,g):null;
   if(d.recipeMode){
    for(const k of K)$('part'+i+k).textContent=ok?fmt(v[k]):'–';
   }else{
-   const msg=x.qty==null?'Укажи вес в граммах':!numberOk(parseN(x.qty))?'Укажи количество':'Укажи вес одной порции в граммах';
+   const msg=x.needs?'ИИ не дал верную оценку. Нажми «На 100 г» и заполни КБЖУ.':x.qty==null?'Укажи вес в граммах':!numberOk(parseN(x.qty))?'Укажи количество':'Укажи вес одной порции в граммах';
    $('portion'+i).innerHTML=ok?portionInfo(v):'<small class="danger">'+msg+'</small>';
    if(ok)energy+=v.kcal;
   }
@@ -1679,6 +1751,11 @@ function previewSum(){
   try{
    const v=recipe(partsOf(rows),parseN(d.total));
    h+='<small>На 100 г · '+infoN(v)+'</small>';
+   if(d.dish){
+    const left=round(parseN(d.total)-d.dish.used),n=db.log.filter(r=>r.pid===d.dish.id).length;
+    need(left>=0,'Уже израсходовано '+fmt(d.dish.used)+' г. Вес готового блюда не может быть меньше.');
+    h+='<small>Останется '+fmt(left)+' г.'+(n?' Порций в дневнике для пересчёта — '+n+'.':'')+'</small>';
+   }
    if(!d.name.trim())$('saveBtn').disabled=true;
   }catch(e){h+='<small>'+esc(e.message)+'</small>';$('saveBtn').disabled=true}
  }
@@ -1700,17 +1777,18 @@ function openNutrition(i){
  box.oninput=()=>previewSum();
  const end=()=>{delete d.editing;preview();$(d.recipeMode?'g'+i:'food'+i)?.scrollIntoView({block:'nearest'})};
  $('cancelN').onclick=end;
- function set(v){
+ function set(v,reset=false){
   const unit=v.unit||0;
   for(const row of d.rows)if(row.p.id===x.p.id){
    const macros=differ(row.base,v);
    if(row.qty!=null&&!row.fixedEach&&unit&&(!row.each||parseN(row.each)===row.p.unit))row.each=plain(unit);
+   if(!reset)row.needs=false;
    row.edited=macros||row.base.unit!==unit;
    row.p={...row.base,...mapN(k=>v[k]),unit,est:macros?false:row.base.est};
   }
   end();
  }
- $('resetN').onclick=()=>set(x.base);
+ $('resetN').onclick=()=>set(x.base,true);
  $('applyN').onclick=act(()=>{
   const unit=$('tmpUnit').value.trim()?readNum('tmpUnit'):0;
   need(unit===0||numberOk(unit),'Проверь стандартную порцию.');
@@ -1724,30 +1802,33 @@ async function saveMeal(){
  const op={id:idNew(),products:[]};
  const used=new Set();
  d.rows.forEach(x=>{
-  if(!used.has(x.p.id)&&(x.isNew||x.edited)){
+  if(!x.detached&&!used.has(x.p.id)&&(x.isNew||x.edited)){
    op.products.push({value:x.p,before:x.isNew?null:version(x.base)});used.add(x.p.id);
   }
  });
  if(d.recipeMode){
-  op.dish={id:'dish-'+idNew(),name:d.name,total:parseN(d.total),at:stamp(),parts:partsOf(d.rows)};
+  const value={name:d.name,total:parseN(d.total),parts:partsOf(d.rows)};
+  if(d.dish)op.dishEdit={id:d.dish.id,before:d.dish.before,...value};
+  else op.dish={id:'dish-'+idNew(),at:stamp(),...value};
  }else{
   const at=mealStamp(d.mealDate,$('mealTime').value,d.initial);
   op.add=d.rows.map((x,i)=>{
    const g=rowGrams(x);need(numberOk(g),'Проверь количество и вес.');
-   return {id:op.id+'.'+i,pid:x.p.id,g,at,before:x.p.parts?null:version(x.p)};
+   return {id:op.id+'.'+i,pid:x.p.id,g,at};
   });
  }
  await commit(op);
- closeDialog();$('tx').value='';fitInput();
+ draft=null;closeDialog();
+ if(d.dish){const now=by(db.dishes,d.dish.id);filter=now.closed||!now.left?'archive':'dish';show('prod');toast('Блюдо обновлено');return}
+ $('tx').value='';fitInput();
  if(d.recipeMode){filter='dish';q='';$('find').value='';show('prod');toast('Блюдо готово. Выбери его, чтобы записать порцию.')}
  else{show('today');toast(localDemo?'Записано в демо':'Сохранено на устройстве')}
- draft=null;
 }
 function picker(){
  showDialog(draft.recipeMode?'Добавить ингредиенты':'Добавить продукты');
  $('content').innerHTML='<div class="line"><input id="extra" placeholder="Продукт или список с весом"><button id="extraMic" class="square" aria-label="Диктовать">'+icon('mic')+'</button></div><div class="apart"><button id="back" class="link">Назад</button><button id="parseExtra" class="link">Разобрать</button></div><div id="choices"></div>';
  $('back').onclick=preview;
- $('extra').oninput=()=>$('choices').innerHTML=suggestions($('extra').value);
+ $('extra').oninput=()=>$('choices').innerHTML=suggestions($('extra').value,srcs().filter(p=>p.id!==draft?.dish?.id));
  $('extra').oninput();
  $('extra').onkeydown=e=>{if(e.key==='Enter')$('parseExtra').click()};
  $('parseExtra').onclick=act(()=>recognize($('extra').value,'',true));
@@ -1879,7 +1960,8 @@ function dishForm(p,r=null){
  (r?'':timeField(initial.slice(11,16)))+'<p id="dishResult"></p>'+primary(r?'Сохранить':'Добавить за '+ruDay(day)):'')+
  '<details><summary>Состав · '+p.parts.length+'</summary>'+p.parts.map(x=>'<div class="apart mini">'+esc(x.name)+'<b>'+fmt(x.g)+' г</b></div>').join('')+'</details>'+
  (r?'<button class="redLink" id="returnDish">Удалить порцию и вернуть остаток</button>':
- field('Фактический остаток, г','left',plain(p.left))+'<div class="apart"><button class="link" id="adjust">Изменить остаток</button><button id="archive" class="link">'+(p.closed?'Вернуть':'В архив')+'</button></div><p>При нулевом остатке блюдо скрывается. Уже съеденные порции остаются в дневнике.</p>');
+ field('Фактический остаток, г','left',plain(p.left))+'<div class="apart"><button class="link" id="adjust">Изменить остаток</button><button id="archive" class="link">'+(p.closed?'Вернуть':'В архив')+'</button></div><p>При нулевом остатке блюдо уходит в архив. Уже съеденные порции остаются в дневнике.</p>'+
+ (localDemo||cache.features?.includes('dishEdit')?'<button class="link" id="editDish">Изменить название и состав</button>':''));
  if(r)bindEntryTime();
  if($('dishG')){
   $('dishG').oninput=()=>{
@@ -1899,27 +1981,54 @@ function dishForm(p,r=null){
   async function change(closed,left){
    await commit({id:idNew(),stock:{id:p.id,closed,left,before:version(p)}});closeDialog();toast(closed||!left?'Блюдо в архиве':'Остаток обновлён');
   }
-  $('adjust').onclick=act(()=>change(false,readNum('left')));
-  $('archive').onclick=act(()=>change(!p.closed,p.closed?readNum('left'):p.left));
+  // Обнулённый вручную остаток выброшен. Архив не даст ему вернуться при правке старой порции.
+  $('adjust').onclick=act(()=>{const left=readNum('left');return change(left===0,left)});
+  $('archive').onclick=act(()=>{
+   const left=p.closed?readNum('left'):p.left;
+   need(!p.closed||left!==0,'Чтобы вернуть блюдо, укажи остаток больше нуля.');
+   return change(!p.closed,left);
+  });
+  if($('editDish'))$('editDish').onclick=()=>editDish(p);
  }
+}
+const ZONES=[...Array.from({length:27},(_,i)=>(i-12)*60),-570,-210,210,270,330,345,390,525,570,630,765].sort((a,b)=>a-b);
+function opTitle(o){
+ const v=o.products?.[0]?.value,names=(o.add||[]).map(a=>(ingredient(db,a.pid)||o.products?.find(p=>p.value.id===a.pid)?.value)?.name||'продукт');
+ if(o.add)return 'Запись · '+names.join(', ');
+ if(o.dish||o.dishEdit)return 'Блюдо · '+(o.dish||o.dishEdit).name;
+ if(o.entry)return (o.entry.remove?'Удаление записи':'Правка записи')+' · '+(by(db.log,o.entry.id)?.name||'запись удалена');
+ if(o.stock)return 'Остаток · '+(by(db.dishes,o.stock.id)?.name||'блюдо');
+ if(v)return 'Продукт · '+v.name;
+ if(o.remove)return 'Удаление продукта · '+(by(db.products,o.remove.id)?.name||'');
+ return o.weight||o.weightEdit?'Вес':'Дневные цели';
 }
 function settings(){
  showDialog('Настройки');
- $('content').innerHTML='<b>Дневные цели</b>'+editorN(db.goals,'goal')+field('Шаг − / + на этом устройстве, г','gramStep',gramStep)+primary('Сохранить настройки')+
+ $('content').innerHTML='<b>Дневные цели</b>'+editorN(db.goals,'goal')+field('Шаг − / + на этом устройстве, г','gramStep',gramStep)+
+ '<label>Часовой пояс на этом устройстве<select id="zone">'+['auto',...ZONES].map(m=>'<option value="'+m+'"'+(m===zone?' selected':'')+'>'+(m==='auto'?'Как на устройстве':zoneName(m))+'</option>').join('')+'</select></label>'+primary('Сохранить настройки')+
  '<h3>Данные и связь</h3><p id="syncInfo"></p>'+
  (localDemo?'<p>Тестовые записи хранятся до перезагрузки. Голос и ИИ отключены.</p><button class="link" id="demoReset">Сбросить демо</button>':
  '<div class="apart"><button class="link" id="force">Синхронизировать</button><button class="link" id="auth">Подключение</button></div>'+
  '<button class="link" id="backup">Скачать данные и очередь</button>'+
- (conflict?'<button class="redLink" id="skip">Пропустить одну конфликтующую правку</button>':'')+
+ (failed.size?'<h3>Отложенные правки</h3><p>Они не подошли к данным в таблице. Проверь их и при необходимости введи заново.</p>'+cache.ops.filter(o=>failed.has(o.id)).map(o=>'<div class="apart"><span>'+esc(opTitle(o))+'<small style="display:block">'+esc(failed.get(o.id))+'</small></span><button class="redLink" data-skip="'+esc(o.id)+'">Убрать</button></div>').join(''):'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.4.3 · UTC+4</p>';
+ '<p>Дневник · версия 2.5.0 · '+zoneName(zoneMinutes())+'</p>'+(updateReady?'<button class="link" id="applyUpdate">Обновить приложение</button>':'');
  $('saveBtn').onclick=act(async()=>{const step=readNum('gramStep'),goals=mapN(k=>readNum('goal'+k));
   need(Number.isInteger(step)&&numberOk(step),'Укажи целый шаг в граммах больше нуля.');
   if(differ(goals,db.goals))await commit({id:idNew(),goals});
   if(!localDemo)localStorage.setItem(strKey+'.step',String(step));
-  gramStep=step;closeDialog()});
- $('syncInfo').textContent=localDemo?'Демо на устройстве':(conflict||syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
+  gramStep=step;
+  const next=$('zone').value==='auto'?'auto':Number($('zone').value);
+  if(next!==zone){
+   const was=day===today();zone=next;
+   if(!localDemo)localStorage.setItem(strKey+'.zone',String(zone));
+   if(was||day>today())day=today();
+   focusDate='';render();
+  }
+  closeDialog()});
+ if($('applyUpdate'))$('applyUpdate').onclick=applyUpdate;
+ $('syncInfo').textContent=localDemo?'Демо на устройстве':(syncError||(navigator.onLine?'Есть сеть':'Без сети'))+' · В очереди '+cache.ops.length+(lastSync?' · Последний обмен '+new Date(lastSync).toLocaleTimeString('ru-RU'):'');
  if(localDemo){
   $('demoReset').onclick=()=>{
    if(sending)return;
@@ -1931,18 +2040,17 @@ function settings(){
   };
   return;
  }
- $('force').onclick=act(async()=>{need(navigator.onLine,'Нет сети.');need(!syncing,'Уже идёт обмен.');closeDialog();await sync(true);if(!syncError)toast(conflict||'Данные обновлены')});
+ $('force').onclick=act(async()=>{need(navigator.onLine,'Нет сети.');need(!syncing,'Уже идёт обмен.');closeDialog();await sync(true);if(!syncError)toast('Данные обновлены')});
  $('auth').onclick=()=>connect(false);
  $('backup').onclick=()=>{
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cache)],{type:'application/json'}));
   a.download='Diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
  };
- if($('skip'))$('skip').onclick=act(async()=>{
+ $('content').querySelectorAll('[data-skip]').forEach(b=>b.onclick=act(async()=>{
   need(!syncing,'Подожди завершения обмена.');
-  const failed=replay(cache).failed;need(failed,'Обнови страницу.');
-  if(!confirm('Убрать из очереди одну конфликтующую правку? Данные таблицы останутся. Если нужна копия, сначала скачай очередь.'))return;
-  await serial(()=>install({...cache,ops:cache.ops.filter(o=>o.id!==failed)}));closeDialog();syncError='';render();sync(true);
- });
+  if(!confirm('Убрать отложенную правку? Данные таблицы останутся.'))return;
+  await serial(()=>install({...cache,ops:cache.ops.filter(o=>o.id!==b.dataset.skip)}));render();settings();syncSoon(50);
+ }));
  if($('discard'))$('discard').onclick=act(async()=>{
   need(!syncing,'Подожди завершения обмена.');
   if(!confirm('На устройстве будут удалены все изменения, которые ещё не отправлены в таблицу. Продолжить?'))return;
@@ -1963,21 +2071,25 @@ function connect(first){
  '<label>Пароль приложения<input type="password" id="password" autocomplete="current-password"></label>'+
  '<p>Данные и подключение сохраняются в этом браузере. Используй личное устройство. Ключи Gemini и DeepSeek остаются в Apps Script.</p>'+
  '<p class="danger" id="loginError"></p>'+primary('Подключить')+(first?'<button class="link" id="try">Посмотреть демо без подключения</button>':'');
- if(cache.connected&&creds.url)$('endpoint').disabled=true;
  if(first)$('try').onclick=()=>{location.search='?demo=1'};
  $('saveBtn').onclick=async()=>{
   const url=$('endpoint').value.trim(),pw=$('password').value;
-  const old=creds;
+  const old=creds,wasAuthFail=authFail;
   try{
    need(/^https:\/\/script\.google\.com\/macros\/(?:s|a\/[^/]+\/s)\/[\w-]+\/exec$/.test(url),'Нужен адрес Apps Script, который заканчивается на /exec.');
    need(pw,'Введи APP_PASSWORD.');need(!syncing,'Уже идёт обмен. Попробуй ещё раз.');
    $('saveBtn').disabled=true;creds={url,pw};syncing=true;
-   const out=await api({action:'sync24',rev:-1,force:true,ops:cache.ops.slice(0,30),source:cache.source});
+   const load=source=>api({action:'sync24',rev:-1,force:true,ops:sendable().slice(0,30),pending:cache.ops.map(o=>o.id),source});
+   let out;
+   try{out=await load(cache.source)}catch(e){
+    if(!e.otherSource||!confirm('Этот скрипт настроен отдельно от прежнего. Продолжай, только если он подключён к твоей таблице или её копии. Перейти на него'+(cache.ops.length?' и отправить туда очередь ('+cache.ops.length+')':'')+'?'))throw e;
+    out=await load('');
+   }
    need(out.db,'Не получены данные.');
-   await serial(()=>install({...cache,connected:true,source:out.source,base:out.db,rev:out.rev,ops:cache.ops.filter(o=>!out.ack.includes(o.id))}));
+   await serial(()=>install({...cache,connected:true,source:out.source,base:out.db,rev:out.rev,features:out.features||[],ops:cache.ops.filter(o=>!out.ack.includes(o.id))}));
    localStorage.setItem(strKey,JSON.stringify(creds));authFail=false;syncError='';lastSync=Date.now();
    closeDialog();render();goDate(today());syncSoon(500);
-  }catch(e){creds=old;$('loginError').textContent=e.message}
+  }catch(e){creds=old;if(old.url)authFail=wasAuthFail;$('loginError').textContent=e.message}
   finally{syncing=false;if($('saveBtn'))$('saveBtn').disabled=false;netStatus()}
  };
 }
@@ -2017,15 +2129,20 @@ function toBase64(buf) {
 }
 
 
-let recorder=null,recTimer=null,recSeconds=0;
+let recorder=null,micPending=false,recTimer=null,recSeconds=0;
 async function voice(extra=false){
+ if(micPending)return;
  if(recorder){if(recorder.state==='recording')recorder.stop();return}
  need(!localDemo,'Микрофон доступен в подключённом приложении. В демо используй текст.');
  need(navigator.onLine,'Для распознавания нужен интернет. Можно выбрать из базы.');
  need(navigator.mediaDevices?.getUserMedia&&window.MediaRecorder,'Микрофон недоступен. Открой приложение через HTTPS.');
- const btn=$(extra?'extraMic':'mic'),stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ const btn=$(extra?'extraMic':'mic');let stream;
+ micPending=true;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}finally{micPending=false}
+ // Пока браузер спрашивал разрешение, окно могли закрыть или открыть другое.
+ if(!btn.isConnected||$('dialog').open!==extra){stream.getTracks().forEach(t=>t.stop());return}
  try{
-  const r=new MediaRecorder(stream),bits=[];recorder=r;
+  const r=new MediaRecorder(stream),bits=[];recorder=r;r.extra=extra;
   const ended=()=>{stream.getTracks().forEach(t=>t.stop());clearInterval(recTimer);recorder=null;btn.innerHTML=icon('mic');btn.classList.remove('record');$('recTime').hidden=true};
   r.ondataavailable=e=>{if(e.data.size)bits.push(e.data)};
   r.onerror=()=>{ended();toast('Ошибка записи')};
@@ -2058,7 +2175,7 @@ function clearInput(){
 function bind(){
  document.querySelectorAll('[data-icon]').forEach(b=>b.innerHTML=icon(b.dataset.icon));
  $('today').onclick=()=>goDate(today());$('stats').onclick=()=>show('stats');$('prod').onclick=()=>show('prod');
- $('settings').onclick=settings;$('net').onclick=settings;$('calendar').onclick=chooseRange;
+ $('settings').onclick=settings;$('net').onclick=()=>updateReady&&!connLabel()?applyUpdate():settings();$('calendar').onclick=chooseRange;
  $('dialog').addEventListener('click',e=>{
   const b=e.target.closest('[data-step]');if(!b)return;
   const el=$(b.dataset.for),value=parseN(el.value)||0,delta=Number(b.dataset.step);
@@ -2120,28 +2237,56 @@ function bind(){
  $('dialog').oncancel=e=>{if(!cache.connected||sending)e.preventDefault()};
  $('dialog').onclose=()=>{if($('dialog').open)return;document.body.appendChild($('feedback'));for(const e of $('feedback').children)e.classList.remove('inside');
   if(recorder&&recorder.state==='recording'){recorder.cancelled=true;recorder.stop()}
+  const d=draft;
+  if(d?.recipeMode&&recipeState(d)!==d.saved&&!confirm('Закрыть без сохранения? Введённый состав блюда пропадёт.')){
+   delete d.editing;preview();return;
+  }
+  draft=null;
  };
  window.addEventListener('online',()=>{netStatus();syncSoon(20)});
  window.addEventListener('offline',netStatus);
+ if(tabs)tabs.onmessage=()=>serial(async()=>{}).catch(report);
+ window.addEventListener('storage',e=>{if(e.key===strKey)creds=JSON.parse(e.newValue||'null')||creds});
  let previous=today();
  function wake(){
   if(document.hidden)return;
+  if(Date.now()-lastSync>1800000)needFull=true;
+  if(registration&&Date.now()-lastCheck>3600000){lastCheck=Date.now();registration.update().catch(()=>{})}
   if(previous!==today()){if(previous===day)day=today();previous=today();focusDate='';render()}
   if(Date.now()-lastSync>120000)syncSoon(250);
  }
  setInterval(wake,120000);document.addEventListener('visibilitychange',wake);
  window.addEventListener('pageshow',e=>{if(e.persisted){wake();reveal(false,false)}});
 }
+let updateReady=null,updating=false,lastCheck=Date.now(),registration=null;
+function watchUpdates(reg){
+ registration=reg;
+ const found=worker=>{if(worker&&navigator.serviceWorker.controller){updateReady=worker;netStatus()}};
+ found(reg.waiting);
+ reg.addEventListener('updatefound',()=>{
+  const worker=reg.installing;
+  worker?.addEventListener('statechange',()=>{if(worker.state==='installed')found(worker)});
+ });
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(updating)location.reload()});
+}
+function applyUpdate(){
+ updating=true;
+ if(updateReady.state==='activated')location.reload();
+ else updateReady.postMessage('activate');
+}
 async function boot(){
  if('scrollRestoration' in history)history.scrollRestoration='manual';
  cache=emptyCache();
  if(localDemo){cache.base=demoData();cache.connected=true;db=copy(cache.base)}
  else{
-  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').catch(()=>toast('Нет кеша для запуска без сети.'));
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('./sw.js').then(watchUpdates).catch(()=>toast('Нет кеша для запуска без сети.'));
   const data=await openStore();if(data)cache=data;
   gramStep=Number(localStorage.getItem(strKey+'.step'))||25;
   creds=JSON.parse(localStorage.getItem(strKey)||'null')||creds;
-  const state=replay(cache);db=state.data;conflict=state.bad;
+  const savedZone=localStorage.getItem(strKey+'.zone');
+  if(savedZone)zone=savedZone==='auto'?'auto':Number(savedZone);
+  day=today();
+  const state=replay(cache);db=state.data;failed=state.failed;
  }
  bind();fitInput();render();reveal(false,false);
  $('app').style.visibility='visible';$('splash').hidden=true;

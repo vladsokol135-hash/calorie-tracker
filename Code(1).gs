@@ -68,6 +68,16 @@ function apply(db,op){
   const parts=d.parts.map(x=>({name:x.name,g:x.g,pid:x.pid||'',...mapN(k=>x[k])}));
   db.dishes.push({id:d.id,name:d.name.trim(),at:d.at,total:d.total,left:d.total,closed:false,parts,...recipe(parts,d.total)});
  }
+ if(op.dishEdit){
+  const e=op.dishEdit,d=by(db.dishes,e.id);expect(d,e.before);nameOK(e);
+  need(e.parts.length<=150,'Не более 150 ингредиентов.');
+  need(!e.parts.some(x=>x.pid===d.id),'Блюдо не может входить в собственный состав.');
+  const parts=e.parts.map(x=>({name:x.name,g:x.g,pid:x.pid||'',...mapN(k=>x[k])})),values=recipe(parts,e.total);
+  const used=round(d.total-d.left);
+  need(e.total>=used,'Уже израсходовано '+used+' г. Вес готового блюда не может быть меньше.');
+  Object.assign(d,{name:e.name.trim(),total:e.total,left:round(e.total-used),parts},values);
+  for(const r of db.log)if(r.pid===d.id)Object.assign(r,{name:d.name},per(d,r.g));
+ }
  if(op.stock){
   const a=op.stock,d=by(db.dishes,a.id);expect(d,a.before);
   need(a.left===0||numberOk(a.left,d.total),'Остаток должен быть в пределах веса готового блюда.');
@@ -90,7 +100,6 @@ function apply(db,op){
  for(const a of op.add||[]){
   baseStamp(a.at);need(validId(a.id)&&numberOk(a.g)&&!by(db.log,a.id),'Проверь вес или номер записи.');
   const p=ingredient(db,a.pid);need(p,'Продукт не найден в базе.');
-  if(a.before)expect(p,a.before);
   if(p.parts){need(!p.closed,'Блюдо уже убрано из активных.');changeStock(p,-a.g)}
   db.log.push({id:a.id,at:a.at,pid:p.id,name:p.name,g:a.g,est:!!p.est,...per(p,a.g)});
  }
@@ -188,16 +197,24 @@ function requestAI_(service, url, options) {
 function parseMeal_(raw, fallbackText, service) {
   let data;
   try { data = JSON.parse(raw); } catch (_) {}
-  const positive = n => Number.isFinite(n) && n > 0;
-  if (!data || !Array.isArray(data.items) || !data.items.every(it =>
-      it && typeof it.name === 'string' && it.name.trim() &&
-      positive(it.quantity) && ['шт','г','мл','порция'].includes(it.unit) &&
-      (it.grams_per_unit == null || positive(it.grams_per_unit)) &&
-      (it.estimate == null || ['kcal','p','f','c'].every(k =>
-        Number.isFinite(it.estimate[k]) && it.estimate[k] >= 0)))) {
-    throw new Error(service + ': получен некорректный список продуктов.');
-  }
-  return { items: data.items, transcript: fallbackText ||
+  const number = n => typeof n === 'string' && n.trim() ? Number(n.replace(',', '.')) : n;
+  const positive = n => { n = number(n); return Number.isFinite(n) && n > 0 ? n : null; };
+  // Одна неверная оценка не должна отменять всю фразу. Её поправят в приложении.
+  const items = (data && Array.isArray(data.items) ? data.items : [])
+    .filter(it => it && typeof it.name === 'string' && it.name.trim())
+    .map(it => {
+      const e = it.estimate && typeof it.estimate === 'object' ? it.estimate : null;
+      return {
+        product_id: it.product_id, name: it.name,
+        quantity: positive(it.quantity),
+        unit: ['шт','г','мл','порция'].includes(it.unit) ? it.unit : 'г',
+        grams_per_unit: positive(it.grams_per_unit),
+        estimate: e && {name: typeof e.name === 'string' ? e.name : '', unit_grams: positive(e.unit_grams),
+          kcal: number(e.kcal), p: number(e.p), f: number(e.f), c: number(e.c)}
+      };
+    });
+  if (!items.length) throw new Error(service + ': не удалось выделить продукты.');
+  return { items: items, transcript: fallbackText ||
     (typeof data.transcript === 'string' ? data.transcript : '') };
 }
 
@@ -250,8 +267,11 @@ function recognizeMeal_(text, products, audio) {
   try { return callGemini_(text, products, audio); }
   catch (first) {
     if (!setting_('DEEPSEEK_API_KEY')) throw first;
-    try { return callDeepSeek_(text, products, audio); }
-    catch (second) { throw new Error(first.message + ' ' + second.message); }
+    console.warn('Gemini: ' + first.message);
+    try {
+      return Object.assign(callDeepSeek_(text, products, audio),
+        {notice: 'Распознано через DeepSeek. Причина: ' + first.message});
+    } catch (second) { throw new Error(first.message + ' ' + second.message); }
   }
 }
 
@@ -312,7 +332,7 @@ function setupTracker(){
     const rows=sh.getLastRow()-1;
     if(rows>0){
      const rg=sh.getRange(2,n,rows,1), ids=rg.getValues(), seen=new Set();
-     for(const a of ids){if(!a[0])a[0]=Utilities.getUuid();need(!seen.has(String(a[0])),'Повтор ID в '+name);seen.add(String(a[0]))}
+     for(const a of ids){if(!a[0]||seen.has(String(a[0])))a[0]=Utilities.getUuid();seen.add(String(a[0]))}
      rg.setValues(ids);
     }
    }
@@ -337,23 +357,33 @@ function num_(v){return Number(str_(v).replace(',','.'))||0}
 function n4_(a,j){return mapN(k=>num_(a[j+K.indexOf(k)]))}
 function fromDate_(v){
  if(typeof v==='number')return new Date(Math.round((v-25569)*86400)*1000).toISOString().slice(0,19);
- const s=str_(v).replace(' ','T');need(/^\d{4}-\d\d-\d\d/.test(s),'В дневнике или весе есть дата в текстовом формате. Проверь строки.');
+ const s=str_(v).trim().replace(/^(\d\d)\.(\d\d)\.(\d{4})/,'$3-$2-$1').replace(' ','T');need(/^\d{4}-\d\d-\d\d/.test(s),'Дата записана текстом, исправь её формат.');
  return (s.length===10?s+'T12:00:00':s).slice(0,19);
 }
+// Читает листы. Строкам, добавленным вручную без ID или с повтором ID, сразу присваивает новый.
 function readData_(cfg,fast){
+ const heal=[];
  const db=initData(), pos={},g=readGrid_(cfg.id,fast==='weight'?['Weight']:fast?['Products']:['Products','Log','Settings','Weight','Dishes','DishIngredients']);
  function take(name,idx,nonempty,convert){
   const map=pos[name]=new Map(),items=[];
   (g[name]||[]).forEach((r,i)=>{
    if(r[nonempty]==null||r[nonempty]==='')return;
-   const id=str_(r[idx]);need(validId(id)&&!map.has(id),'Проверь ID на листе '+name+', строка '+(i+2)+'. Запусти setupTracker после ручного добавления строк.');
-   const obj=convert(r,id);items.push(obj);map.set(id,{row:i+1,old:JSON.stringify(obj)});
+   const place='Лист '+name+', строка '+(i+2)+'. ';
+   let id=str_(r[idx]).trim(),obj;
+   if(name!=='Dishes'&&(!id||map.has(id))){
+    id=Utilities.getUuid();
+    heal.push({updateCells:{start:{sheetId:cfg.sheets[name],rowIndex:i+1,columnIndex:idx},rows:[row_([id])],fields:'userEnteredValue'}});
+   }
+   need(validId(id)&&!map.has(id),place+'Неверный или повторяющийся ID.');
+   try{obj=convert(r,id)}catch(e){throw Error(place+e.message)}
+   items.push(obj);map.set(id,{row:i+1,old:JSON.stringify(obj)});
   });
   return items;
  }
  db.weights=take('Weight',2,0,(r,id)=>({id,at:fromDate_(r[0]),kg:num_(r[1])}));
  db.products=take('Products',0,1,(r,id)=>({id,name:str_(r[1]),synonyms:str_(r[2]),...n4_(r,3),unit:num_(r[7]),est:r[8]==='оценка'}));
- if(fast)return {db,pos};
+ const saveIds=()=>{if(heal.length)Sheets.Spreadsheets.batchUpdate({requests:heal},cfg.id)};
+ if(fast){saveIds();return {db,pos}}
  db.log=take('Log',9,0,(r,id)=>({id,at:fromDate_(r[0]),name:str_(r[1]),g:num_(r[2]),...n4_(r,3),est:r[7]==='оценка',pid:str_(r[8])}));
  
  db.dishes=take('Dishes',0,1,(r,id)=>({id,name:str_(r[1]),at:fromDate_(r[2]),total:num_(r[3]),left:num_(r[4]),closed:r[5]===true,...n4_(r,6),parts:[]}));
@@ -361,8 +391,12 @@ function readData_(cfg,fast){
  for(const r of g.DishIngredients){
   const d=groups.get(r[1]);if(d)d.parts.push({pid:str_(r[2]),name:str_(r[3]),g:num_(r[4]),...n4_(r,5)});
  }
+ // Номера строк состава нужны, чтобы заменить их при правке блюда.
+ pos.parts=new Map(db.dishes.map(d=>[d.id,[]]));
+ g.DishIngredients.forEach((r,i)=>pos.parts.get(r[1])?.push(i+1));
  for(const d of db.dishes)pos.Dishes.get(d.id).old=JSON.stringify(d);
  K.forEach((k,i)=>{db.goals[k]=num_((g.Settings[i]||[])[0])||db.goals[k]});
+ saveIds();
  return {db,pos};
 }
 // Строковые значения всегда пишем как текст. Дата хранится в локальном времени дневника.
@@ -402,7 +436,11 @@ function changes_(cfg,state,ops){
  update('Log',db.log,r=>[{at:r.at},r.name,r.g,...vals(r),r.est?'оценка':'база',r.pid,r.id]);
  update('Weight',db.weights,r=>[{at:r.at},r.kg,r.id]);
  update('Dishes',db.dishes,d=>[d.id,d.name,{at:d.at},d.total,d.left,d.closed,...vals(d)]);
- for(const d of db.dishes)if(!pos.Dishes.has(d.id))append('DishIngredients',d.parts.map((p,i)=>[d.id+'.'+i,d.id,p.pid,p.name,p.g,...vals(p)]));
+ const recipes=new Set(ops.filter(o=>o.dishEdit).map(o=>o.dishEdit.id));
+ for(const id of recipes)for(const row of pos.parts.get(id)||[]){
+  req.push({updateCells:{range:{sheetId:cfg.sheets.DishIngredients,startRowIndex:row,endRowIndex:row+1,startColumnIndex:0,endColumnIndex:SCHEMA.DishIngredients.length},fields}});
+ }
+ for(const d of db.dishes)if(!pos.Dishes.has(d.id)||recipes.has(d.id))append('DishIngredients',d.parts.map((p,i)=>[d.id+'.'+i,d.id,p.pid,p.name,p.g,...vals(p)]));
  if(ops.some(o=>o.goals))req.push({updateCells:{start:{sheetId:cfg.sheets.Settings,rowIndex:0,columnIndex:1},rows:K.map(k=>row_([db.goals[k]])),fields}});
  append('TrackerSync',ops.map(o=>[o.id,new Date().toISOString()]));
  return req;
@@ -413,8 +451,9 @@ function sync_(cfg,req){
  const sync=SpreadsheetApp.openById(cfg.id).getSheetByName('TrackerSync');
  const rev=sync.getLastRow()-1;
  if(req.rev!==rev||req.force){
-  const done=new Set(ops.length&&rev?sync.getRange(2,1,rev,1).getValues().flat():[]);
-  return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:ops.map(o=>o.id).filter(id=>done.has(id))};
+  const pending=Array.isArray(req.pending)?req.pending:ops.map(o=>o.id);
+  const done=new Set(pending.length&&rev?sync.getRange(2,1,rev,1).getValues().flat():[]);
+  return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:pending.filter(id=>done.has(id))};
  }
  if(!ops.length)return {ok:true,v:2,rev,ack:[]};
  const seen=new Set();
@@ -423,9 +462,13 @@ function sync_(cfg,req){
  if(!fresh.length)return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:[...seen]};
  // Для пакета измерений достаточно одного листа, даже если дневник большой.
  const weightOnly=fresh.every(o=>Object.keys(o).every(k=>['id','weight','weightEdit'].includes(k)));
- const fast=weightOnly?'weight':fresh.every(o=>o.add&&o.add.length&&!o.entry&&!o.goals&&!o.dish&&!o.stock&&!o.weight&&!o.weightEdit&&!o.remove&&!(o.products||[]).some(p=>p.before)&&o.add.every(r=>!String(r.pid).startsWith('dish-')&&r.id.startsWith(o.id+'.')));
+ const fast=weightOnly?'weight':fresh.every(o=>Object.keys(o).every(k=>['id','products','add'].includes(k))&&o.add&&o.add.length&&!(o.products||[]).some(p=>p.before)&&o.add.every(r=>!String(r.pid).startsWith('dish-')&&r.id.startsWith(o.id+'.')));
  const state=readData_(cfg,fast);
- for(const op of fresh)apply(state.db,op);
+ try{for(const op of fresh)apply(state.db,op)}
+ catch(e){
+  // Таблицу могли поправить вручную. Отдаём свежие данные, приложение само отложит спорную правку.
+  return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:[...seen].filter(id=>previous.has(id)),rejected:String(e.message||e)};
+ }
  const requests=changes_(cfg,state,fresh);
  Sheets.Spreadsheets.batchUpdate({requests},cfg.id);
  return {ok:true,v:2,rev:rev+fresh.length,ack:[...seen]};
@@ -436,8 +479,8 @@ function doPost(e){
   if(!pw||input.password!==pw)return json_({ok:false,auth:true,error:'Неверный пароль'});
   const cfg=JSON.parse(props.getProperty('TRACKER_V2')||'null');
   need(cfg&&cfg.id===target_(),'Сначала выполни setupTracker в Apps Script.');
-  need(!input.source||input.source===cfg.source,'Скрипт подключён к другой таблице. Проверь SHEET_ID. Локальная очередь сохранена.');
-  if(input.action==='sync2'||input.action==='sync24')return json_({...locked_(()=>sync_(cfg,input)),source:cfg.source});
+  if(input.source&&input.source!==cfg.source)return json_({ok:false,otherSource:true,error:'Скрипт подключён к другой таблице. Проверь SHEET_ID. Локальная очередь сохранена.'});
+  if(input.action==='sync2'||input.action==='sync24')return json_({...locked_(()=>sync_(cfg,input)),source:cfg.source,features:['dishEdit']});
   if(input.action==='recognize2'){
    need(input.text||input.audio,'Нужен текст или запись.');
    const result=recognizeMeal_(input.text||'',(input.catalog||[]).map(p=>({id:p.id,name:p.name,synonyms:p.synonyms})),input.audio);
@@ -447,4 +490,4 @@ function doPost(e){
  }catch(err){return json_({ok:false,error:String(err.message||err)})}
 }
 
-// КОНЕЦ ФАЙЛА · Green Tracker 2.4.2
+// КОНЕЦ ФАЙЛА · Green Tracker 2.5.0

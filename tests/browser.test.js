@@ -1,0 +1,123 @@
+// Приложение целиком в браузере. Нужен пакет playwright с Chromium.
+const {test,before,after}=require('node:test'),assert=require('node:assert/strict'),http=require('http'),fs=require('fs'),path=require('path');
+const backend=require('./backend.js');let chromium;try{({chromium}=require('playwright'))}catch(_){}
+const opt={skip:!chromium&&'playwright не установлен',concurrency:true},root=path.join(__dirname,'..'),EX='https://script.google.com/macros/s/abc/exec';
+let browser,server,URL,swSuffix='';
+if(chromium){
+before(async()=>{
+ server=http.createServer((q,r)=>{
+  const f=q.url.split('?')[0].slice(1)||'index.html',types={html:'text/html',js:'text/javascript',png:'image/png',webmanifest:'application/json'};
+  if(!/^[\w.-]+$/.test(f)||!fs.existsSync(path.join(root,f))){r.writeHead(404);return r.end()}
+  let body=fs.readFileSync(path.join(root,f));
+  if(f==='sw.js'&&swSuffix)body=body.toString().replace(/key=prefix\+'\w+'/,"key=prefix+'"+swSuffix+"'");
+  r.writeHead(200,{'content-type':types[f.split('.').pop()]+';charset=utf-8'});r.end(body);
+ });
+ await new Promise(r=>server.listen(0,r));URL='http://localhost:'+server.address().port+'/index.html';
+ browser=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+});
+after(async()=>{await browser.close();server.close()});
+}
+async function device(b,context){
+ context??=await browser.newContext({viewport:{width:400,height:850}});
+ const p=await context.newPage();p.setDefaultTimeout(8000);p.online=true;p.answer=true;p.asked=[];p.errors=[];
+ p.on('pageerror',e=>p.errors.push(e.message));p.on('dialog',d=>{p.asked.push(d.message());p.answer?d.accept():d.dismiss()});
+ await p.route('https://script.google.com/**',r=>p.online?r.fulfill({contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:b.raw(r.request().postData())}):r.abort());
+ return p;
+}
+async function connect(p,url=EX){await p.fill('#endpoint',url);await p.fill('#password','x');await p.click('#saveBtn');await p.waitForFunction('cache.connected&&!$("dialog").open&&!syncing')}
+async function start(b=backend()){const p=await device(b);await p.goto(URL);await connect(p);await idle(p);return p}
+const idle=p=>p.waitForFunction('!needFull&&!syncing&&!sendable().length');
+const closed=p=>p.waitForFunction('!$("dialog").open');
+async function say(p,t){await p.fill('#tx',t);await p.click('#send');await p.click('#dialog[open] #saveBtn');await closed(p)}
+const addDish=(p,left)=>p.evaluate(l=>commit({id:idNew(),dish:{id:'dish-1',name:'Суп',total:1000,at:stamp(),parts:[{name:'Куриная грудка',pid:'2',g:500,kcal:165,p:31,f:3.6,c:0}]}}),left);
+
+test('приложение',opt,async t=>{
+ const T=(name,fn)=>t.test(name,fn);
+ await Promise.all([
+ T('запись еды и веса доходит до таблицы',async()=>{
+  const b=backend(),p=await start(b);await say(p,'банан 150 г, рис варёный 200');await p.evaluate('commit({id:idNew(),weight:{id:idNew(),kg:80.4,at:stamp()}})');await idle(p);
+  assert.equal(b.T.Log.length,3);assert.equal(b.T.Weight[1][1],80.4);assert.deepEqual(p.errors,[]);
+ }),
+ T('еда без сети не конфликтует с правкой продукта на другом устройстве',async()=>{
+  const b=backend(),a=await start(b),c=await start(b);a.online=false;await say(a,'рис варёный 200 г');
+  await c.evaluate('commit(productEdit(db.products[2],true,null,{...db.products[2],kcal:120},null,true))');await idle(c);
+  a.online=true;await a.evaluate('sync(true)');await idle(a);
+  assert.equal(await a.evaluate('failed.size'),0);assert.equal(b.T.Log[1][3],240);
+ }),
+ T('спорная правка откладывается, дневник работает дальше',async()=>{
+  const b=backend(),a=await start(b),c=await start(b),edit=k=>`commit(productEdit(db.products[2],true,null,{...db.products[2],kcal:${k}},null,true))`;
+  a.online=false;await a.evaluate(edit(111));await c.evaluate(edit(120));await idle(c);a.online=true;await a.evaluate('sync(true)');await idle(a);
+  assert.equal(await a.evaluate('failed.size'),1);assert.match(await a.innerText('#net'),/Отложено · 1/);
+  await say(a,'банан 100 г');await idle(a);assert.equal(b.T.Log.length,2);assert.equal(b.T.Products[3][3],120);
+  await a.click('#net');assert.match(await a.innerText('#dialog'),/Продукт · Рис варёный/);await a.click('[data-skip]');await a.waitForFunction('!cache.ops.length&&!failed.size');
+ }),
+ T('ручные правки таблицы видны после запуска и не застревают',async()=>{
+  const b=backend(),p=await start(b);b.T.Products[1][3]=95;b.T.Products.push(['','Кефир','',50,3,2,4,'','']);
+  await p.reload();await idle(p);assert.equal(await p.evaluate('db.products[0].kcal'),95);assert.equal(await p.evaluate('db.products.length'),4);
+  b.T.Products[1][3]=97;await p.evaluate('commit(productEdit(db.products[0],true,null,{...db.products[0],unit:100},null,true))');
+  await p.waitForFunction('failed.size===1');await say(p,'банан 100 г');await idle(p);assert.equal(b.T.Log[1][3],97);
+ }),
+ T('адрес скрипта меняется с сохранением очереди',async()=>{
+  const b=backend(),p=await start(b);p.online=false;await say(p,'банан 100 г');b.props.TRACKER_V2=b.props.TRACKER_V2.replace('src','new');p.online=true;
+  await p.evaluate('clearTimeout(pendingTimer);connect(false)');p.answer=false;await p.fill('#endpoint',EX.replace('abc','def'));await p.fill('#password','x');await p.click('#saveBtn');await p.waitForFunction('$("loginError").textContent');
+  assert.equal(await p.evaluate('cache.ops.length'),1);p.answer=true;await connect(p,EX.replace('abc','def'));await idle(p);
+  assert.equal(b.T.Log.length,2);assert.match(await p.evaluate('creds.url'),/def/);
+ }),
+ T('две вкладки сохраняют по очереди',async()=>{
+  const b=backend(),a=await start(b),c=await device(b,a.context());await c.goto(URL);await idle(c);
+  await say(a,'банан 100 г');await say(c,'банан 50 г');await say(a,'банан 70 г');await idle(a);await idle(c);
+  await a.waitForFunction('db.log.length===3');await c.waitForFunction('db.log.length===3');assert.equal(b.T.Log.length,4);
+ }),
+ T('двойное нажатие на микрофон создаёт одну запись',async()=>{
+  const p=await start();await p.context().grantPermissions(['microphone']);
+  await p.evaluate(`window.S=[];const g=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async o=>{await new Promise(r=>setTimeout(r,200));const s=await g(o);S.push(s);return s};recognize=async()=>{};$('mic').click();$('mic').click()`);
+  await p.waitForFunction('recorder');await p.waitForTimeout(300);await p.click('#mic');await p.waitForFunction('!recorder');
+  assert.deepEqual(await p.evaluate('S.map(s=>s.getTracks()[0].readyState)'),['ended']);
+  // Уход из окна ингредиентов останавливает запись.
+  await p.evaluate(`startDraft([],true);picker();$('extraMic').click()`);await p.waitForFunction('recorder?.state==="recording"');await p.click('#back');await p.waitForFunction('!recorder');
+  assert.equal(await p.evaluate('S.every(s=>s.getTracks()[0].readyState==="ended")'),true);
+ }),
+ T('введённое блюдо не теряется при случайном закрытии',async()=>{
+  const p=await start();await p.evaluate(`startDraft([],true)`);await p.fill('#recipeName','Рагу');p.answer=false;
+  for(let i=1;i<4;i++){await p.keyboard.press('Escape');await p.waitForFunction('$("dialog").open&&$("recipeName")?.value==="Рагу"');await p.waitForTimeout(80);assert.equal(p.asked.length,i)}
+  p.answer=true;await p.click('#dismiss');await p.waitForFunction('!draft');assert.equal(p.asked.length,4);
+  await p.evaluate(`startDraft([],true)`);await p.click('#dismiss');await p.waitForFunction('!draft');assert.equal(p.asked.length,4);
+ }),
+ T('блюдо можно исправить, выброшенный остаток не возвращается',async()=>{
+  const b=backend(),p=await start(b);await addDish(p);await p.evaluate(`commit({id:idNew(),add:[{id:'e.0',pid:'dish-1',g:200,at:stamp()}]})`);
+  await p.evaluate(`dishForm(by(db.dishes,'dish-1'))`);await p.click('#editDish');assert.equal(await p.inputValue('#g0'),'500');
+  await p.fill('#recipeName','Бульон');await p.fill('#yield','100');assert.equal(await p.isDisabled('#saveBtn'),true);await p.fill('#yield','500');
+  assert.match(await p.innerText('#running'),/Останется 300 г[\s\S]*— 1/);await p.click('#saveBtn');await closed(p);await idle(p);
+  assert.deepEqual(p.asked,[]);assert.equal(b.T.Dishes[1][1],'Бульон');assert.equal(b.T.Dishes[1][4],300);assert.equal(b.T.Log[1][3],330);
+  await p.evaluate(`dishForm(by(db.dishes,'dish-1'))`);await p.fill('#left','0');await p.click('#adjust');await closed(p);
+  await p.evaluate(`commit({id:idNew(),entry:{id:'e.0',g:150,before:version(by(db.log,'e.0'))}})`);assert.equal(await p.evaluate('activeDishes().length'),0);
+ }),
+ T('удалённый из базы ингредиент остаётся в блюде и не возвращается в базу',async()=>{
+  const b=backend(),p=await start(b);await addDish(p);await p.evaluate(`commit({id:idNew(),remove:{id:'2',before:version(by(db.products,'2'))}})`);
+  await p.evaluate(`editDish(by(db.dishes,'dish-1'))`);await p.fill('#g0','400');await p.click('#saveBtn');await closed(p);await idle(p);
+  assert.equal(await p.evaluate('db.products.length'),2);assert.equal(await p.evaluate(`by(db.dishes,'dish-1').parts[0].g`),400);
+ }),
+ T('неверную оценку ИИ можно поправить в окне записи',async()=>{
+  const b=backend();b.props.DEEPSEEK_API_KEY='k';
+  b.ai.deepseek=[{product_id:'1',name:'банан',quantity:1,unit:'шт'},{name:'масло',quantity:10,unit:'г',estimate:{name:'Масло',kcal:900,p:0,f:100.5,c:0}}];
+  const p=await start(b);await p.fill('#tx','что-то сложное');await p.click('#send');await p.waitForSelector('#food1');
+  assert.match(await p.innerText('#toast'),/DeepSeek/);assert.equal(await p.isDisabled('#saveBtn'),true);
+  await p.click('[data-nut="1"]');await p.click('#resetN');assert.equal(await p.isDisabled('#saveBtn'),true);
+  await p.click('[data-nut="1"]');await p.fill('#tmpf','100');await p.click('#applyN');await p.click('#saveBtn');await closed(p);await idle(p);
+  assert.equal(b.T.Log.length,3);assert.equal(b.T.Products[4][5],100);
+ }),
+ T('часовой пояс сохраняется, старые записи не сдвигаются',async()=>{
+  const p=await start();await say(p,'банан 100 г');const at=await p.evaluate('db.log[0].at');
+  await p.click('#settings');assert.equal(await p.inputValue('#zone'),'240');await p.selectOption('#zone','180');await p.click('#saveBtn');await closed(p);
+  await p.reload();await idle(p);assert.equal(await p.evaluate('zone'),180);assert.equal(await p.evaluate('db.log[0].at'),at);
+  assert.ok(Math.abs(await p.evaluate('Date.parse(stamp()+"Z")-Date.now()')-3*3600000)<2000);
+ }),
+ ]);
+ await T('кнопка включает новую версию',async()=>{
+  const p=await start(),reg=`navigator.serviceWorker.register('./sw.js').then(watchUpdates)`;
+  await p.evaluate(reg);await p.waitForFunction('navigator.serviceWorker.controller');assert.equal(await p.isVisible('#net'),false);
+  swSuffix='abcdef';await p.evaluate('registration.update()');await p.waitForFunction('$("net").textContent.includes("Обновить")');
+  await Promise.all([p.waitForEvent('load'),p.click('#net')]);await idle(p);
+  assert.match((await p.evaluate('caches.keys()')).join(),/abcdef/);
+ });
+});

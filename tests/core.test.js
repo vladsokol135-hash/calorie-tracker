@@ -1,0 +1,92 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),vm=require('vm');
+const backend=require('./backend.js'),read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const shared=f=>read(f).match(/^const K=[\s\S]*?^ return db;\n}/m)[0];
+const c={};vm.createContext(c);vm.runInContext(shared('index.html')+';Object.assign(globalThis,{apply,version,copy})',c);
+const at='2026-12-01T10:00:00',part=(pid,g)=>({pid,name:pid,g,kcal:100,p:10,f:5,c:2});
+const dish={id:'mk',dish:{id:'dish-1',name:'Суп',total:1000,at,parts:[part('2',500)]}};
+// Содержимое без учёта порядка полей.
+const plain=d=>JSON.stringify([d.products,d.log,d.dishes,d.weights].map(a=>a.map(x=>c.version(x)+JSON.stringify((x.parts||[]).map(c.version))).sort()).concat(c.version(d.goals)));
+
+test('расчёт в приложении и скрипте одинаков',()=>assert.equal(shared('index.html'),shared('Code(1).gs')));
+test('ключ кеша соответствует index.html',()=>{const k=require('./cache-key.js');assert.equal(k.actual,k.expected,'node tests/cache-key.js --write')});
+test('старое приложение работает с новым скриптом',()=>{
+ const b=backend(),d=b.post({rev:-1,force:true,ops:[]}).db;
+ const r=b.post({rev:0,ops:[{id:'a',products:[],add:[{id:'a.0',pid:'1',g:50,at,before:c.version(d.products[0])}]}]});
+ assert.equal(r.ok,true);assert.deepEqual([...r.ack],['a']);assert.equal(b.T.Log.length,2);
+});
+test('повтор операции не создаёт вторую запись',()=>{
+ const b=backend(),op={id:'a',add:[{id:'a.0',pid:'1',g:50,at}]};
+ b.post({rev:0,ops:[op]});
+ assert.deepEqual(b.post({rev:0,ops:[],pending:['a','zz']}).ack,['a']);
+ assert.deepEqual(b.post({rev:1,ops:[op]}).ack,['a']);assert.equal(b.T.Log.length,2);
+});
+test('строки без ID и с повтором ID получают новый',()=>{
+ for(const force of [true,false]){
+  const b=backend();b.T.Products.push(['','Кефир','',50,3,2,4,'',''],['1','Банан сушёный','',300,3,1,80,'','']);
+  b.T.Log.push([46000.5,'Банан',100,89,1,0,23,'база','1','']);
+  if(!force)assert.equal(b.post({rev:0,ops:[{id:'a',add:[{id:'a.0',pid:'1',g:5,at}]}]}).ok,true);
+  const r=b.post({rev:-1,force:true,ops:[]});
+  assert.equal(r.ok,true);assert.equal(new Set(b.T.Products.slice(1).map(x=>x[0])).size,5);assert.ok(b.T.Log[1][9]);
+  assert.deepEqual(b.post({rev:-1,force:true,ops:[]}).db,r.db);
+  b.ctx.setupTracker();
+ }
+});
+test('текстовая дата читается, а ошибка указывает строку',()=>{
+ const b=backend();b.T.Log.push(['05.12.2026 09:30','Банан',100,89,1,0,23,'база','1','L']);
+ assert.equal(b.post({force:true,rev:-1}).db.log[0].at.slice(0,16),'2026-12-05T09:30');
+ b.T.Log[1][0]='вчера';assert.match(b.post({force:true,rev:-1}).error,/Лист Log, строка 2/);
+});
+test('ручная правка возвращает свежие данные вместо ошибки',()=>{
+ const b=backend(),p=b.post({rev:-1,force:true}).db.products[0];b.T.Products[1][3]=95;
+ const r=b.post({rev:0,ops:[{id:'a',products:[{value:{...p,unit:100},before:c.version(p)}]}]});
+ assert.equal(r.ok,true);assert.equal(r.db.products[0].kcal,95);assert.deepEqual(r.ack,[]);assert.ok(r.rejected);assert.equal(b.T.Products[1][7],120);
+});
+test('правка блюда меняет состав, порции и остаток',()=>{
+ const b=backend();b.post({rev:0,ops:[dish,{id:'e',add:[{id:'e.0',pid:'dish-1',g:200,at}]}]});
+ let d=b.post({force:true,rev:-1}).db;assert.equal(d.log[0].kcal,100);
+ const edit=(total,parts)=>({id:'x'+total,dishEdit:{id:'dish-1',before:c.version(d.dishes[0]),name:'Бульон',total,parts}});
+ assert.match(b.post({rev:2,ops:[edit(150,[part('2',500)])]}).rejected,/израсходовано 200/);
+ const r=b.post({rev:2,ops:[edit(500,[part('2',250),part('1',250)])]});assert.equal(r.rejected,undefined);
+ d=b.post({force:true,rev:-1}).db;
+ assert.equal(d.dishes[0].left,300);assert.equal(d.dishes[0].parts.length,2);assert.equal(d.log[0].name,'Бульон');assert.equal(d.log[0].kcal,200);
+ assert.equal(b.T.DishIngredients.filter(x=>x.length).length,3);
+});
+test('ИИ: неверная оценка не отменяет фразу, причина перехода видна',()=>{
+ const b=backend(),items=[{product_id:'1',name:'банан',quantity:'2',unit:'шт'},{name:'масло',quantity:0,unit:'ложка',estimate:{kcal:900,p:0,f:100.5,c:0}}];
+ const ask=()=>b.post({action:'recognize2',text:'x',catalog:[]});
+ b.ai.gemini=items;let r=ask();assert.equal(r.items.length,2);assert.equal(r.items[0].quantity,2);assert.equal(r.items[1].quantity,null);assert.equal(r.notice,undefined);
+ b.ai.gemini=null;b.ai.deepseek=items;b.props.DEEPSEEK_API_KEY='k';assert.match(ask().notice,/DeepSeek.*Gemini \(400\)/);
+});
+test('чужой пароль и другая таблица отклоняются',()=>{
+ const b=backend();assert.equal(b.post({password:'y'}).auth,true);assert.equal(b.post({source:'other'}).otherSource,true);
+});
+test('случайные операции одинаковы на устройстве и в таблице',()=>{
+ let seed=7;const R=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(R()*a.length)],num=(m,k=10)=>Math.ceil(R()*m*k)/k;
+ let total=0,edits=0;
+ for(let run=0;run<60;run++){
+  const b=backend();let n=0,{db,rev}=b.post({rev:-1,force:true});const id=p=>p+(++n);
+  for(let batch=0;batch<12;batch++){
+   const ops=[];let local=c.copy(db);
+   for(let k=0;k<3;k++){
+    const o={id:id('o')},t=R(),p=pick(local.products),e=pick(local.log),d=pick(local.dishes),w=pick(local.weights);
+    const parts=()=>[{name:p.name,pid:p.id,g:num(400),kcal:p.kcal,p:p.p,f:p.f,c:p.c}];
+    if(t<.15||!p)o.products=[{value:{id:id('p'),name:'Продукт '+n,synonyms:'',unit:pick([0,55.5]),est:R()<.5,kcal:num(900),p:num(30,100),f:num(30,100),c:num(30,100)},before:null}];
+    else if(t<.4)o.add=[{id:o.id+'.0',pid:pick([...local.products,...local.dishes]).id,g:num(300),at}];
+    else if(t<.5)o.products=[{value:{...p,kcal:num(900),est:false},before:c.version(p)}];
+    else if(t<.6&&e)o.entry={id:e.id,g:num(300),at,before:c.version(e)};
+    else if(t<.65&&e)o.entry={id:e.id,remove:true,before:c.version(e)};
+    else if(t<.75)o.dish={id:id('dish-'),name:'Блюдо',total:num(2000)+500,at,parts:parts()};
+    else if(t<.85&&d)o.dishEdit={id:d.id,before:c.version(d),name:'Блюдо '+n,total:num(2000)+500,parts:[...parts(),...parts()]};
+    else if(t<.88&&d)o.stock={id:d.id,left:0,closed:true,before:c.version(d)};
+    else if(t<.94)o.weight={id:id('w'),kg:num(100,100),at};
+    else if(w)o.weightEdit={id:w.id,before:c.version(w),kg:num(100,100),at,remove:R()<.3};
+    else o.remove={id:p.id,before:c.version(p)};
+    try{local=c.apply(c.copy(local),o);ops.push(o);edits+=!!o.dishEdit}catch(_){}
+   }
+   if(!ops.length)continue;
+   total+=ops.length;const r=b.post({rev,ops});assert.equal(r.rejected,undefined);rev=r.rev;
+   db=b.post({rev,force:true}).db;assert.equal(plain(db),plain(local));
+  }
+ }
+ assert.ok(total>1500&&edits>50);
+});
