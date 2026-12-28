@@ -83,6 +83,7 @@ function apply(db,op){
    const p=ingredient(db,r.pid);
    if(d)changeStock(d,r.g-a.g);
    const v=p?per(p,a.g):per(mapN(k=>r[k]*100/r.g),a.g);
+   if(a.at){baseStamp(a.at);r.at=a.at}
    Object.assign(r,{g:a.g},v);
   }
  }
@@ -92,6 +93,11 @@ function apply(db,op){
   if(a.before)expect(p,a.before);
   if(p.parts){need(!p.closed,'Блюдо уже убрано из активных.');changeStock(p,-a.g)}
   db.log.push({id:a.id,at:a.at,pid:p.id,name:p.name,g:a.g,est:!!p.est,...per(p,a.g)});
+ }
+ if(op.weightEdit){
+  const w=op.weightEdit,old=by(db.weights,w.id);expect(old,w.before);
+  if(w.remove)db.weights=db.weights.filter(x=>x!==old);
+  else{baseStamp(w.at);need(numberOk(w.kg,500),'Проверь вес.');Object.assign(old,{kg:w.kg,at:w.at})}
  }
  if(op.weight){
   const w=op.weight;baseStamp(w.at);
@@ -130,6 +136,7 @@ function promptForMeal_(text, products, audio) {
     'Если человек сам назвал вес одной штуки или порции (например, "три тарелки по 50 грамм" или ' +
     '"два яйца по 60 г"), укажи этот вес в grams_per_unit, а quantity оставь числом штук или порций ' +
     '(3 и 2). Если вес штуки или порции не назван, grams_per_unit = null. ' +
+    'Для штучных продуктов «банан два» и «два банана» означают 2 штуки, если не названа единица веса. ' +
     'Если назван общий вес (например, "150 грамм борща"), используй unit "г" и quantity = 150. ' +
     'Если продукт есть в базе, product_id = его id, а estimate = null. ' +
     'Если подходящего продукта в базе нет, product_id = null, а в estimate дай примерную оценку на 100 г ' +
@@ -334,7 +341,7 @@ function fromDate_(v){
  return (s.length===10?s+'T12:00:00':s).slice(0,19);
 }
 function readData_(cfg,fast){
- const db=initData(), pos={},g=readGrid_(cfg.id,fast?['Products']:['Products','Log','Settings','Weight','Dishes','DishIngredients']);
+ const db=initData(), pos={},g=readGrid_(cfg.id,fast==='weight'?['Weight']:fast?['Products']:['Products','Log','Settings','Weight','Dishes','DishIngredients']);
  function take(name,idx,nonempty,convert){
   const map=pos[name]=new Map(),items=[];
   (g[name]||[]).forEach((r,i)=>{
@@ -344,10 +351,11 @@ function readData_(cfg,fast){
   });
   return items;
  }
+ db.weights=take('Weight',2,0,(r,id)=>({id,at:fromDate_(r[0]),kg:num_(r[1])}));
  db.products=take('Products',0,1,(r,id)=>({id,name:str_(r[1]),synonyms:str_(r[2]),...n4_(r,3),unit:num_(r[7]),est:r[8]==='оценка'}));
  if(fast)return {db,pos};
  db.log=take('Log',9,0,(r,id)=>({id,at:fromDate_(r[0]),name:str_(r[1]),g:num_(r[2]),...n4_(r,3),est:r[7]==='оценка',pid:str_(r[8])}));
- db.weights=take('Weight',2,0,(r,id)=>({id,at:fromDate_(r[0]),kg:num_(r[1])}));
+ 
  db.dishes=take('Dishes',0,1,(r,id)=>({id,name:str_(r[1]),at:fromDate_(r[2]),total:num_(r[3]),left:num_(r[4]),closed:r[5]===true,...n4_(r,6),parts:[]}));
  const groups=new Map(db.dishes.map(d=>[d.id,d]));
  for(const r of g.DishIngredients){
@@ -405,15 +413,17 @@ function sync_(cfg,req){
  const sync=SpreadsheetApp.openById(cfg.id).getSheetByName('TrackerSync');
  const rev=sync.getLastRow()-1;
  if(req.rev!==rev||req.force){
-  const done=ops.length&&rev?sync.getRange(2,1,rev,1).getValues().flat():[];
-  return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:ops.map(o=>o.id).filter(id=>done.includes(id))};
+  const done=new Set(ops.length&&rev?sync.getRange(2,1,rev,1).getValues().flat():[]);
+  return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:ops.map(o=>o.id).filter(id=>done.has(id))};
  }
  if(!ops.length)return {ok:true,v:2,rev,ack:[]};
  const seen=new Set();
  const previous=rev?new Set(sync.getRange(2,1,rev,1).getValues().flat()):new Set();
  const fresh=ops.filter(o=>{const has=seen.has(o.id)||previous.has(o.id);seen.add(o.id);return !has});
  if(!fresh.length)return {ok:true,v:2,rev,db:readData_(cfg,false).db,ack:[...seen]};
- const fast=fresh.every(o=>o.add&&o.add.length&&!o.entry&&!o.goals&&!o.dish&&!o.stock&&!o.weight&&!o.remove&&!(o.products||[]).some(p=>p.before)&&o.add.every(r=>!String(r.pid).startsWith('dish-')&&r.id.startsWith(o.id+'.')));
+ // Для пакета измерений достаточно одного листа, даже если дневник большой.
+ const weightOnly=fresh.every(o=>Object.keys(o).every(k=>['id','weight','weightEdit'].includes(k)));
+ const fast=weightOnly?'weight':fresh.every(o=>o.add&&o.add.length&&!o.entry&&!o.goals&&!o.dish&&!o.stock&&!o.weight&&!o.weightEdit&&!o.remove&&!(o.products||[]).some(p=>p.before)&&o.add.every(r=>!String(r.pid).startsWith('dish-')&&r.id.startsWith(o.id+'.')));
  const state=readData_(cfg,fast);
  for(const op of fresh)apply(state.db,op);
  const requests=changes_(cfg,state,fresh);
@@ -427,7 +437,7 @@ function doPost(e){
   const cfg=JSON.parse(props.getProperty('TRACKER_V2')||'null');
   need(cfg&&cfg.id===target_(),'Сначала выполни setupTracker в Apps Script.');
   need(!input.source||input.source===cfg.source,'Скрипт подключён к другой таблице. Проверь SHEET_ID. Локальная очередь сохранена.');
-  if(input.action==='sync2')return json_({...locked_(()=>sync_(cfg,input)),source:cfg.source});
+  if(input.action==='sync2'||input.action==='sync24')return json_({...locked_(()=>sync_(cfg,input)),source:cfg.source});
   if(input.action==='recognize2'){
    need(input.text||input.audio,'Нужен текст или запись.');
    const result=recognizeMeal_(input.text||'',(input.catalog||[]).map(p=>({id:p.id,name:p.name,synonyms:p.synonyms})),input.audio);
@@ -437,4 +447,4 @@ function doPost(e){
  }catch(err){return json_({ok:false,error:String(err.message||err)})}
 }
 
-// КОНЕЦ ФАЙЛА · Green Tracker 2.0
+// КОНЕЦ ФАЙЛА · Green Tracker 2.4.2
