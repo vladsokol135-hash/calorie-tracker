@@ -523,6 +523,13 @@ td:last-child{padding-right:4px}
 .mealDetail{display:flex;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .mealDetail time,.mealDetail small{color:var(--muted);font-size:13px}
 .mealDetail small{display:block;margin-top:4px}
+/* Открыта экранная клавиатура. Размеры видимой части экрана задаёт watchKeyboard. */
+.keyboard #dialog{top:var(--view-top);bottom:var(--view-bottom);max-height:calc(var(--view-height) - 8px);padding-bottom:12px;scroll-padding-block:76px 12px}
+.keyboard #dialog .sticky{position:static;box-shadow:none}
+.keyboard:not(:has(#dialog[open])) .app{position:fixed;top:var(--view-top);left:0;right:0;height:var(--view-height);margin:0 auto;border-radius:0}
+.keyboard footer{padding-bottom:12px}
+.keyboard #suggest{max-height:min(395px,calc(var(--view-height) - 130px))}
+.keyboard :is(#toast,#busy,#recTime):not(.inside){bottom:calc(var(--view-bottom) + 92px)}
 </style>
 </head><body>
 <div id="splash">Открываю дневник…</div>
@@ -2013,7 +2020,7 @@ function settings(){
  (failed.size?'<h3>Отложенные правки</h3><p>Они не подошли к данным в таблице. Проверь их и при необходимости введи заново.</p>'+cache.ops.filter(o=>failed.has(o.id)).map(o=>'<div class="apart"><span>'+esc(opTitle(o))+'<small style="display:block">'+esc(failed.get(o.id))+'</small></span><button class="redLink" data-skip="'+esc(o.id)+'">Убрать</button></div>').join(''):'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.5.0 · '+zoneName(zoneMinutes())+'</p>'+(updateReady?'<button class="link" id="applyUpdate">Обновить приложение</button>':'');
+ '<p>Дневник · версия 2.5.1 · '+zoneName(zoneMinutes())+'</p>'+(updateReady?'<button class="link" id="applyUpdate">Обновить приложение</button>':'');
  $('saveBtn').onclick=act(async()=>{const step=readNum('gramStep'),goals=mapN(k=>readNum('goal'+k));
   need(Number.isInteger(step)&&numberOk(step),'Укажи целый шаг в граммах больше нуля.');
   if(differ(goals,db.goals))await commit({id:idNew(),goals});
@@ -2258,6 +2265,33 @@ function bind(){
  setInterval(wake,120000);document.addEventListener('visibilitychange',wake);
  window.addEventListener('pageshow',e=>{if(e.persisted){wake();reveal(false,false)}});
 }
+// Клавиатура телефона закрывает низ страницы, но не меняет её высоту. Ужимаем окна до видимой части.
+function showField(){
+ const el=document.activeElement,box=el?.closest?.('#dialog,main');
+ if(!box||!el.matches('input,textarea,select')||!document.documentElement.classList.contains('keyboard'))return;
+ const view=box.getBoundingClientRect(),r=el.getBoundingClientRect();
+ const head=box.querySelector(':scope>.top')?.offsetHeight||0,from=view.top+head+28,to=view.bottom-14;
+ if(r.top<from)box.scrollTop-=from-r.top;
+ else if(r.bottom>to)box.scrollTop+=Math.min(r.bottom-to,r.top-from);
+}
+function watchKeyboard(){
+ const vv=window.visualViewport,root=document.documentElement;
+ if(!vv)return;
+ const update=()=>{
+  const open=Math.abs(vv.scale-1)<.05&&window.innerHeight-vv.height>80;
+  if(open){
+   root.style.setProperty('--view-height',vv.height+'px');
+   root.style.setProperty('--view-top',vv.offsetTop+'px');
+   root.style.setProperty('--view-bottom',Math.max(0,window.innerHeight-vv.height-vv.offsetTop)+'px');
+  }
+  const was=root.classList.contains('keyboard');
+  root.classList.toggle('keyboard',open);
+  if(was&&!open)window.scrollTo(0,0);
+ };
+ vv.addEventListener('resize',()=>{update();showField()});
+ vv.addEventListener('scroll',update);
+ document.addEventListener('focusin',()=>requestAnimationFrame(showField));
+}
 let updateReady=null,updating=false,lastCheck=Date.now(),registration=null;
 function watchUpdates(reg){
  registration=reg;
@@ -2288,7 +2322,7 @@ async function boot(){
   day=today();
   const state=replay(cache);db=state.data;failed=state.failed;
  }
- bind();fitInput();render();reveal(false,false);
+ bind();watchKeyboard();fitInput();render();reveal(false,false);
  $('app').style.visibility='visible';$('splash').hidden=true;
  if(!localDemo){
   if(!cache.connected||!creds.url)connect(true);

@@ -106,6 +106,30 @@ test('приложение',opt,async t=>{
   await p.click('[data-nut="1"]');await p.fill('#tmpf','100');await p.click('#applyN');await p.click('#saveBtn');await closed(p);await idle(p);
   assert.equal(b.T.Log.length,3);assert.equal(b.T.Products[4][5],100);
  }),
+ T('клавиатура не закрывает поля',async()=>{
+  // В тестовом браузере клавиатуры нет, поэтому подменяем размеры видимой части экрана.
+  const context=await browser.newContext({viewport:{width:390,height:844}});
+  await context.addInitScript(()=>{const v=Object.assign(new EventTarget(),{height:844,offsetTop:0,scale:1});Object.defineProperty(window,'visualViewport',{value:v});
+   window.keyboard=(height,offsetTop=0)=>{Object.assign(v,{height,offsetTop});v.dispatchEvent(new Event('resize'))}});
+  const p=await device(backend(),context);await p.goto(URL);await connect(p);await idle(p);await addDish(p);
+  const visible=async(id,height,top)=>{
+   const r=await p.evaluate(id=>{const e=$(id),r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {top:r.top,bottom:r.bottom,hit:hit===e}},id);
+   assert.ok(r.hit&&r.top>=top&&r.bottom<=top+height,id+' '+JSON.stringify(r)+' '+height+'+'+top);
+  };
+  const windows={"productForm(db.products[0])":['editName','nkcal','nc','unit'],"settings()":['goalkcal','goalc','gramStep'],"weightEdit()":['kg'],
+   "dishForm(db.dishes[0])":['dishG','left'],"editDish(db.dishes[0])":['recipeName','g0','yield'],
+   "startDraft([...db.products,...db.products].map(p=>({p,g:100})),false)":['g0','g3','g5']};
+  for(const [height,top] of [[500,0],[420,0],[420,200],[340,120]])for(const [open,fields] of Object.entries(windows)){
+   await p.evaluate(open+';0');
+   for(const id of fields){await p.evaluate(([id,h,t])=>{$(id).focus({preventScroll:true});keyboard(h,t)},[id,height,top]);await p.waitForTimeout(40);await visible(id,height,top)}
+   await p.evaluate('keyboard(844)');assert.equal(await p.evaluate('document.documentElement.classList.contains("keyboard")'),false);
+   await p.evaluate('draft=null;closeDialog()');
+  }
+  await p.focus('#tx');await p.evaluate('keyboard(420,100)');await visible('tx',420,100);await p.fill('#tx','б');await p.waitForTimeout(40);
+  const s=await p.evaluate('$("suggest").getBoundingClientRect().top');assert.ok(s>=100,'подсказки '+s);
+  await p.evaluate('$("suggest").hidden=true;keyboard(844)');await p.click('#prod');await p.focus('#find');await p.evaluate('keyboard(420,0)');await visible('find',420,0);
+  assert.deepEqual(p.errors,[]);
+ }),
  T('часовой пояс сохраняется, старые записи не сдвигаются',async()=>{
   const p=await start();await say(p,'банан 100 г');const at=await p.evaluate('db.log[0].at');
   await p.click('#settings');assert.equal(await p.inputValue('#zone'),'240');await p.selectOption('#zone','180');await p.click('#saveBtn');await closed(p);
