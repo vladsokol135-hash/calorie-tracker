@@ -109,14 +109,24 @@ test('приложение',opt,async t=>{
  T('алкоголь считается в граммах спирта и виден в статистике',async()=>{
   const b=backend();b.T.Products.push(['9','Пиво светлое','',43,.5,0,3.6,'','']);const p=await start(b);await say(p,'пиво светлое 500 мл');
   await p.evaluate(`commit({id:idNew(),add:[{id:idNew(),pid:'9',g:1500,at:shift(today(),-1)+'T20:00:00'},{id:idNew(),pid:'1',g:100,at:shift(today(),-2)+'T20:00:00'}]})`);
-  await p.click('#stats');await p.click('[data-metric="4"]');assert.match(await p.innerText('#statSummary'),/^0 г/);
+  await p.click('#stats');assert.equal(await p.locator('[data-metric]').count(),4);assert.equal(await p.isVisible('#alcoholChart'),false);
   await p.click('[data-drink]');await p.fill('#nabv','5');await p.click('#saveBtn');await closed(p);await idle(p);
-  assert.equal(b.T.Products[4][9],5);assert.match(await p.innerText('#statSummary'),/^78,9 г/);assert.match(await p.innerText('#frequency'),/Дни без алкоголя\s*1 из 2/);
-  assert.equal(await p.isVisible('#alcoholHint'),false);assert.match(await p.innerText('#openPoint'),/19,7 г/);
-  await p.click('#stepBack');assert.match(await p.innerText('#openPoint'),/59,2 г/);assert.equal(await p.locator('#openPoint .excessValue').count(),1);
-  for(const period of [14,30,90,0]){await p.click('[data-period="'+period+'"]');assert.match(await p.innerText('#statSummary'),/^78,9 г/);await p.click('#openPoint');await p.click('#dismiss');await closed(p);await p.click('#rules');await p.click('#dismiss');await closed(p)}
-  await p.click('#settings');await p.fill('#alcDay','70');await p.click('#saveBtn');await closed(p);await p.click('[data-period="7"]');assert.match(await p.innerText('#statSummary'),/70 г в день/);
-  await p.click('#today');assert.match(await p.innerText('#title'),/Калории/);await p.click('#stats');await p.click('[data-metric="1"]');assert.match(await p.innerText('#statSummary'),/Цель 110/);
+  const total=()=>p.innerText('#alc-statSummary');
+  assert.equal(b.T.Products[4][9],5);assert.match(await total(),/^78,9 г/);assert.match(await p.innerText('#alc-frequency'),/Дни без алкоголя\s*1 из 2/);
+  assert.equal(await p.isVisible('#alcoholHint'),false);assert.match(await p.innerText('#alc-openPoint'),/19,7 г/);
+  const main=await p.innerText('#openPoint');
+  await p.click('#alc-stepBack');assert.match(await p.innerText('#alc-openPoint'),/59,2 г/);assert.equal(await p.locator('#alc-openPoint .excessValue').count(),1);
+  assert.equal(await p.innerText('#openPoint'),main);
+  await p.click('#alc-openPoint');assert.match(await p.innerText('#dialog'),/Спирт 59,2 г/);await p.click('#dismiss');await closed(p);
+  for(const period of [14,30,90,0]){
+   await p.click('[data-period="'+period+'"]');assert.match(await total(),/^78,9 г/);
+   assert.equal(await p.evaluate('mainChart.model.start===alcoholChart.model.start'),true);
+   for(const id of ['#alc-openPoint','#alc-rules','#openPoint','#rules']){await p.click(id);await p.click('#dismiss');await closed(p)}
+   const box=await p.locator('#alc-trendPlot').boundingBox();await p.click('#alc-trendPlot',{position:{x:box.width*.3,y:box.height/2}});
+  }
+  await p.click('#settings');await p.fill('#alcDay','70');await p.click('#saveBtn');await closed(p);await p.click('[data-period="7"]');assert.match(await total(),/70 г в день/);
+  await p.click('[data-metric="1"]');assert.match(await p.innerText('#statSummary'),/Цель 110/);assert.match(await total(),/^78,9 г/);
+  assert.equal(await p.evaluate('new Set([...document.querySelectorAll("[id]")].map(e=>e.id)).size===document.querySelectorAll("[id]").length'),true);
   assert.deepEqual(p.errors,[]);
  }),
  T('ИИ подставляет крепость нового напитка',async()=>{
@@ -126,7 +136,7 @@ test('приложение',opt,async t=>{
  }),
  T('со старым скриптом алкоголь скрыт',async()=>{
   const b=backend(),raw=b.raw;b.raw=x=>raw(x).replace(',"abv"]',']');const p=await start(b);await p.click('#stats');
-  assert.equal(await p.locator('[data-metric]').count(),4);await p.evaluate('productForm(db.products[0]);0');assert.equal(await p.locator('#nabv').count(),0);await p.fill('#nkcal','90');await p.click('#saveBtn');await closed(p);assert.deepEqual(p.errors,[]);
+  assert.equal(await p.isVisible('#alc-trends'),false);await p.evaluate('productForm(db.products[0]);0');assert.equal(await p.locator('#nabv').count(),0);await p.fill('#nkcal','90');await p.click('#saveBtn');await closed(p);assert.deepEqual(p.errors,[]);
  }),
  T('клавиатура не закрывает поля',async()=>{
   // В тестовом браузере клавиатуры нет, поэтому подменяем размеры видимой части экрана.

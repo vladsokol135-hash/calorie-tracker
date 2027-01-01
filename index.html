@@ -235,60 +235,60 @@ td:last-child{padding-right:4px}
 #analytics,#analytics *{scrollbar-width:none}
 #analytics::-webkit-scrollbar,#analytics *::-webkit-scrollbar{height:0;width:0;display:none}
 #analytics{overflow-y:auto;overflow-x:hidden;padding:12px 13px}
-#trends{padding:10px 0 9px;margin:11px 0}
-#trends>.apart{margin:0 16px}
-#trends .periodLine{color:var(--muted);font-size:12.5px;gap:4px}
+:is(#trends,#alc-trends){padding:10px 0 9px;margin:11px 0}
+:is(#trends,#alc-trends,#alcoholChart)>.apart{margin:0 16px}
+:is(#trends,#alc-trends) .periodLine{color:var(--muted);font-size:12.5px;gap:4px}
 #fixedDates{font-size:13px;font-weight:600;color:var(--muted)}
 #calendar{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--green);min-height:34px}
 #calendar svg{width:16px;height:16px;flex-shrink:0}
 #grouping{white-space:nowrap}
-#trends #statSummary{margin-top:6px}
-#statSummary strong{display:block;font-size:clamp(22px,6vw,25px);font-weight:720;letter-spacing:-.6px}
-#statSummary small{display:block;font-size:12.5px;margin-top:2px}
-#statSummary span{font-size:13px;font-weight:600;color:var(--pick);background:var(--light);padding:8px 11px;border-radius:20px}
-#trendPlot{cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#trendPlot:focus-visible{outline:2px solid var(--pick);outline-offset:-3px}
-#trendPlot svg{width:100%;height:auto;display:block;fill:initial;stroke:none;stroke-width:initial;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
-#trendPlot text{stroke:none;letter-spacing:-.15px}
-#inspect{display:flex;align-items:stretch;border-radius:13px;background:var(--light);margin:6px 12px 0;min-height:42px;color:var(--pick)}
-#stepAhead,#stepBack{width:40px;font-size:24px;font-weight:500;border-radius:12px;line-height:1}
-#inspect button:disabled{opacity:.25}
-#openPoint,.weekDay{display:flex;align-items:center;gap:5px;flex:1;justify-content:space-between;min-width:0;font-size:13.5px;font-weight:560;border-radius:9px}
-#openPoint b,.weekDay b{margin-left:auto;white-space:nowrap;font-weight:680}
-#openPoint .arrow{display:none}
+:is(#trends,#alc-trends) :is(#statSummary,#alc-statSummary){margin-top:6px}
+:is(#statSummary,#alc-statSummary) strong{display:block;font-size:clamp(22px,6vw,25px);font-weight:720;letter-spacing:-.6px}
+:is(#statSummary,#alc-statSummary) small{display:block;font-size:12.5px;margin-top:2px}
+:is(#statSummary,#alc-statSummary) span{font-size:13px;font-weight:600;color:var(--pick);background:var(--light);padding:8px 11px;border-radius:20px}
+:is(#trendPlot,#alc-trendPlot){cursor:crosshair;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+:is(#trendPlot,#alc-trendPlot):focus-visible{outline:2px solid var(--pick);outline-offset:-3px}
+:is(#trendPlot,#alc-trendPlot) svg{width:100%;height:auto;display:block;fill:initial;stroke:none;stroke-width:initial;pointer-events:none;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+:is(#trendPlot,#alc-trendPlot) text{stroke:none;letter-spacing:-.15px}
+:is(#inspect,#alc-inspect){display:flex;align-items:stretch;border-radius:13px;background:var(--light);margin:6px 12px 0;min-height:42px;color:var(--pick)}
+:is(#stepAhead,#alc-stepAhead),:is(#stepBack,#alc-stepBack){width:40px;font-size:24px;font-weight:500;border-radius:12px;line-height:1}
+:is(#inspect,#alc-inspect) button:disabled{opacity:.25}
+:is(#openPoint,#alc-openPoint),.weekDay{display:flex;align-items:center;gap:5px;flex:1;justify-content:space-between;min-width:0;font-size:13.5px;font-weight:560;border-radius:9px}
+:is(#openPoint,#alc-openPoint) b,.weekDay b{margin-left:auto;white-space:nowrap;font-weight:680}
+:is(#openPoint,#alc-openPoint) .arrow{display:none}
 .weekDay{width:100%;min-height:48px;border-top:1px solid var(--line);font-size:15px;text-align:left}
 .weekDay .arrow{font-size:21px;margin-left:5px;color:var(--green)}
 .excessValue{color:var(--red)}
-#trends #frequency{font-size:14px;letter-spacing:-.22px;line-height:1.3;gap:5px;margin-top:15px}
-#frequency b{font-size:14.5px;font-weight:680;text-align:right}
-#frequency em{font-style:normal;color:var(--pick);font-weight:680}
-#runMeter{height:5px;margin:8px 16px 0;border-radius:4px;background:var(--light)}
-#runMeter i{display:block;height:100%;background:var(--pick);border-radius:4px}
+:is(#trends,#alc-trends) :is(#frequency,#alc-frequency){font-size:14px;letter-spacing:-.22px;line-height:1.3;gap:5px;margin-top:15px}
+:is(#frequency,#alc-frequency) b{font-size:14.5px;font-weight:680;text-align:right}
+:is(#frequency,#alc-frequency) em{font-style:normal;color:var(--pick);font-weight:680}
+:is(#runMeter,#alc-runMeter){height:5px;margin:8px 16px 0;border-radius:4px;background:var(--light)}
+:is(#runMeter,#alc-runMeter) i{display:block;height:100%;background:var(--pick);border-radius:4px}
 .calculation{margin:6px 16px 0;display:flex;align-items:center;gap:6px;min-height:29px;color:var(--muted);font-size:12px;text-align:left}
 .calculation:after{content:"i";border:1px solid currentColor;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;font-size:10.5px;font-weight:650;flex:none;line-height:1}
 #analytics .panel:last-child{margin-top:12px}
 @media(max-width:370px){
  #analytics{padding-inline:8px}
- #trends>.apart{margin-inline:11px}
- #runMeter,.calculation{margin-inline:11px}
- #trends #frequency,#frequency b{font-size:13px}
- #openPoint{font-size:12.4px}
- #stepAhead,#stepBack{width:30px}
- #statSummary span{font-size:12px;padding:7px 9px}
+ :is(#trends,#alc-trends,#alcoholChart)>.apart{margin-inline:11px}
+ :is(#runMeter,#alc-runMeter),.calculation{margin-inline:11px}
+ :is(#trends,#alc-trends) :is(#frequency,#alc-frequency),:is(#frequency,#alc-frequency) b{font-size:13px}
+ :is(#openPoint,#alc-openPoint){font-size:12.4px}
+ :is(#stepAhead,#alc-stepAhead),:is(#stepBack,#alc-stepBack){width:30px}
+ :is(#statSummary,#alc-statSummary) span{font-size:12px;padding:7px 9px}
  #calendar,#grouping{font-size:11.7px}
  #food time{font-size:11px}
 }
-#trendPlot .barLabels text{stroke:#fff;stroke-width:3px;paint-order:stroke fill;stroke-linejoin:round}
-#frequency b{white-space:nowrap}
-#frequency span{min-width:0}
+:is(#trendPlot,#alc-trendPlot) .barLabels text{stroke:#fff;stroke-width:3px;paint-order:stroke fill;stroke-linejoin:round}
+:is(#frequency,#alc-frequency) b{white-space:nowrap}
+:is(#frequency,#alc-frequency) span{min-width:0}
 @media(max-width:389px){
- #frequency b{font-size:13.4px}
- #trends #frequency{font-size:13.4px}
+ :is(#frequency,#alc-frequency) b{font-size:13.4px}
+ :is(#trends,#alc-trends) :is(#frequency,#alc-frequency){font-size:13.4px}
 }
 @media(max-width:348px){
- #frequency b,#trends #frequency{font-size:12.4px}
- #trends>.apart{margin-inline:9px}
- #inspect{margin-inline:7px}
+ :is(#frequency,#alc-frequency) b,:is(#trends,#alc-trends) :is(#frequency,#alc-frequency){font-size:12.4px}
+ :is(#trends,#alc-trends,#alcoholChart)>.apart{margin-inline:9px}
+ :is(#inspect,#alc-inspect){margin-inline:7px}
 }
 
 /* Новая запись. Эти элементы не меняют редактор рецепта и старых записей. */
@@ -505,8 +505,8 @@ td:last-child{padding-right:4px}
 .whenEdit{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:10px 0}
 .whenEdit label,.whenEdit input{min-width:0;width:100%;box-sizing:border-box}
 .whenEdit input{padding:8px 4px;min-height:42px}
-#statSummary span{white-space:nowrap}
-#statSummary small{line-height:1.25}
+:is(#statSummary,#alc-statSummary) span{white-space:nowrap}
+:is(#statSummary,#alc-statSummary) small{line-height:1.25}
 .periodLine{flex-wrap:wrap}
 #weightHistory{width:100%;margin-top:8px}
 #changeTime{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;font-weight:500;min-height:30px;letter-spacing:0}
@@ -516,16 +516,17 @@ td:last-child{padding-right:4px}
 #toggleWeight{border-radius:16px;padding:8px 12px;background:#f2ecfc;color:#7144af}
 #toggleWeight[aria-pressed=false]{color:var(--muted);background:var(--line);text-decoration:line-through}
 #toggleWeight:before,#metricLegend:before{content:'';display:inline-block;width:15px;height:3px;background:currentColor;border-radius:3px;margin-right:6px;vertical-align:middle}
-#openPoint strong{color:#7144af;white-space:nowrap}
-#openPoint .arrow{display:block;font-size:18px}
-#openPoint{flex-wrap:wrap;justify-content:space-between;padding-block:5px}
+:is(#openPoint,#alc-openPoint) strong{color:#7144af;white-space:nowrap}
+:is(#openPoint,#alc-openPoint) .arrow{display:block;font-size:18px}
+:is(#openPoint,#alc-openPoint){flex-wrap:wrap;justify-content:space-between;padding-block:5px}
 .dayTotals{padding:12px 8px;background:var(--soft);border-radius:11px;color:var(--green);font-weight:650;font-size:14px}
 .mealDetail{display:flex;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .mealDetail time,.mealDetail small{color:var(--muted);font-size:13px}
 .mealDetail small{display:block;margin-top:4px}
 dialog .strength{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-size:13px}
 dialog .strength input{width:84px;flex:none;margin:0;padding:0 4px;height:37px;text-align:center;border-radius:9px;background:white}
-#alcoholHint{font-size:13px;color:var(--muted)}#alcoholHint p{margin:10px 0 0}#alcoholHint .link{margin-right:14px}
+#alc-trends{--pick:#8a3a68;--light:#f8e8f1}#alc-trends h2{margin:4px 0 0}
+#alcoholHint{font-size:13px;color:var(--muted);margin:0 16px}#alcoholHint p{margin:10px 0 0}#alcoholHint .link{margin-right:14px}
 /* Открыта экранная клавиатура. Размеры видимой части экрана задаёт watchKeyboard. */
 .keyboard #dialog{top:var(--view-top);bottom:var(--view-bottom);max-height:calc(var(--view-height) - 8px);padding-bottom:12px;scroll-padding-block:76px 12px}
 .keyboard #dialog .sticky{position:static;box-shadow:none}
@@ -568,8 +569,23 @@ dialog .strength input{width:84px;flex:none;margin:0;padding:0 4px;height:37px;t
  </div>
  <div id="frequency" class="apart"></div>
  <div id="runMeter"><i></i></div>
- <div id="alcoholHint" hidden></div>
  <button id="rules" class="calculation">Как считаем</button>
+</section>
+<section class="card panel" id="alc-trends" hidden>
+ <div class="apart"><h2>Алкоголь</h2></div>
+ <div id="alcoholChart">
+ <div id="alc-statSummary" class="apart"></div>
+ <div id="alc-trendPlot" role="slider" aria-label="Выбор даты на графике алкоголя" aria-orientation="horizontal" tabindex="0"></div>
+ <div id="alc-inspect">
+  <button id="alc-stepBack" aria-label="Назад по графику алкоголя">‹</button>
+  <button id="alc-openPoint"></button>
+  <button id="alc-stepAhead" aria-label="Вперёд по графику алкоголя">›</button>
+ </div>
+ <div id="alc-frequency" class="apart"></div>
+ <div id="alc-runMeter"><i></i></div>
+ <button id="alc-rules" class="calculation">Как считаем</button>
+ </div>
+ <div id="alcoholHint" hidden></div>
 </section>
 <section class="card panel"><div class="apart"><h2>Вес</h2><button id="addW" class="link">+ Записать</button></div>
 <div class="line"><b id="weightNow"></b><small id="weightDiff"></small></div><div id="weightGraph"></div><button class="link" id="weightHistory">История веса</button></section>
@@ -1014,7 +1030,6 @@ function plot(k){
  index=k;const [title,unit,col,bg]=meta[index];
  const st=document.documentElement.style;
  st.setProperty('--pick',col);st.setProperty('--light',bg);
- if(k===ALC)return;
  $('title').textContent=title+' · 7 дней';
  $('goal').textContent='Цель '+spaced(db.goals[K[k]])+' '+unit;
  graph($('bars'),chartData(today(),7));
@@ -1085,7 +1100,6 @@ function render(){
 }
 function show(v){
  view=v;
- if(v==='today'&&index===ALC)index=0;
  for(const id of ['today','stats','prod']){
   $(id).classList.toggle('active',v===id);
   $({today:'feed',stats:'analytics',prod:'catalog'}[id]).hidden=v!==id;
@@ -1172,7 +1186,7 @@ function weightEdit(w=null){
 let customRange=null;
 function chooseRange(){
  showDialog('Период статистики');
- $('content').innerHTML=dateInput('rangeStart','С',trend.start)+dateInput('rangeEnd','По',trend.end)+primary('Показать статистику');
+ $('content').innerHTML=dateInput('rangeStart','С',mainChart.model.start)+dateInput('rangeEnd','По',mainChart.model.end)+primary('Показать статистику');
  $('saveBtn').onclick=act(()=>{
   const start=checkedDate('rangeStart'),end=checkedDate('rangeEnd');
   need(start<=end,'Начало периода должно быть не позже окончания.');
@@ -1221,7 +1235,7 @@ function buildStats(records,first,end,span,k,goal,bars){
  }
  if(grouped){
   for(const group of points)if(group.count)group.amount=round(alcohol?weekly?group.sum:group.sum/group.count*7:group.sum/group.count);
-  if(points.length>1&&points.at(-1).from===currentDay&&!db.weights.some(w=>w.at.startsWith(currentDay)))points.pop();
+  if(points.length>1&&points.at(-1).from===currentDay&&!(alcohol&&points.at(-1).amount)&&!db.weights.some(w=>w.at.startsWith(currentDay)))points.pop();
  }
  return {start,end,length,k,goal:alcohol&&grouped?alcoholLimit.week:goal,dayGoal:goal,total:round(total),weekly,monthly,grouped,bars,points,
   count,success,average:count?round(sum/count):null,
@@ -1298,7 +1312,7 @@ function trendSVG(model){
    if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,high(v)?'#c32e37':accent,660,'middle');
   });
  }else{
-  s+='<defs><linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
+  s+='<defs><linearGradient id="trendFill'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip'+k+'"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
   const sw=n>150?1.6:n>60?2.1:2.7,edges='stroke-linejoin="round" stroke-linecap="round"';
   // Неизвестные значения оставляем разрывами. Одиночное значение остаётся точкой.
   for(let a=0;a<n;){
@@ -1308,10 +1322,10 @@ function trendSVG(model){
    const d='M'+points.slice(a,b+1).map((p,j)=>x(j+a)+' '+y(p.amount)).join('L');
    if(b>a){
     const area=d+'L'+x(b)+' '+baseY+'H'+x(a)+'Z';
-    s+='<path fill="url(#trendFill)" d="'+area+'"/>';
-    if(k===0||k===ALC)s+='<path d="'+area+'" clip-path="url(#limitClip)" fill="#ffe0e2"/>';
+    s+='<path fill="url(#trendFill'+k+')" d="'+area+'"/>';
+    if(k===0||k===ALC)s+='<path d="'+area+'" clip-path="url(#limitClip'+k+')" fill="#ffe0e2"/>';
     s+=svPath(d,accent,sw,edges);
-    if(k===0||k===ALC)s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip)"');
+    if(k===0||k===ALC)s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip'+k+')"');
    }
    if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:accent);
    a=b+1;
@@ -1330,7 +1344,7 @@ function trendSVG(model){
  if(!model.scale&&points.every(p=>p.amount===null)){
   s+='<rect x="79" y="83" width="278" height="36" rx="10" fill="#f2f8f4"/>'+svText(model.grouped?'Нет завершённых дней с записями':'Нет записей за период',218,106,14.5,muted,560,'middle');
  }
- return '<svg viewBox="'+(labelled?'0 18 408 190':'0 0 408 208')+'" aria-hidden="true">'+s+'<g id="pointCursor"></g></svg>';
+ return '<svg viewBox="'+(labelled?'0 18 408 190':'0 0 408 208')+'" aria-hidden="true">'+s+'<g class="cursor"></g></svg>';
 }
 function marker(model,i){
  const {k,goal,bars,points}=model,{x,y,barWidth,n}=plotGeo(model),xx=x(i),v=points[i].amount;
@@ -1350,49 +1364,52 @@ function marker(model,i){
  if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,violet,2);
  return s;
 }
-let trend=null,pointIndex=0,focusDate='';
-function selectPoint(j){
- const m=trend,n=m.points.length;
- pointIndex=Math.max(0,Math.min(j,n-1));
- const p=m.points[pointIndex],unit=meta[m.k][1];
+let focusDate='';
+// Одинаково устроенные графики. У второго id элементов начинаются с «alc-».
+const mainChart={prefix:'',model:null,index:0},alcoholChart={prefix:'alc-',model:null,index:0,focus:'',range:''};
+const part=(c,id)=>$(c.prefix+id);
+function selectPoint(c,j){
+ const m=c.model,n=m.points.length;
+ c.index=Math.max(0,Math.min(j,n-1));
+ const p=m.points[c.index],unit=meta[m.k][1];
  const date=m.monthly?statMonth[+p.from.slice(5,7)-1]+' '+p.from.slice(0,4):dateLabel(p.from,p.to,p.from.slice(0,4)!==m.end.slice(0,4));
  const amount=p.amount===null?'Нет данных':spaced(p.amount)+' '+unit;
  const mass=m.scale?(p.kg==null?'— кг':fmt(p.kg)+' кг'):'';
- focusDate=p.to;
- $('pointCursor').innerHTML=marker(m,pointIndex);
- $('trendPlot').setAttribute('aria-valuenow',pointIndex+1);
- $('trendPlot').setAttribute('aria-valuetext',date+', '+amount+(mass?', '+mass:''));
- $('stepBack').disabled=pointIndex===0;
- $('stepAhead').disabled=pointIndex===n-1;
- $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(isOver(m.k,p.amount,m.goal)?'excessValue':'')+'">'+amount+'</b>'+(mass?'<strong>'+mass+'</strong>':'')+'<span class="arrow">›</span>';
- $('openPoint').setAttribute('aria-label',(m.monthly?'Открыть месяц ':m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount+(mass?', '+mass:''));
+ if(c===mainChart)focusDate=p.to;else c.focus=p.to;
+ part(c,'trendPlot').querySelector('.cursor').innerHTML=marker(m,c.index);
+ part(c,'trendPlot').setAttribute('aria-valuenow',c.index+1);
+ part(c,'trendPlot').setAttribute('aria-valuetext',date+', '+amount+(mass?', '+mass:''));
+ part(c,'stepBack').disabled=c.index===0;
+ part(c,'stepAhead').disabled=c.index===n-1;
+ part(c,'openPoint').innerHTML='<span>'+date+'</span><b class="'+(isOver(m.k,p.amount,m.goal)?'excessValue':'')+'">'+amount+'</b>'+(mass?'<strong>'+mass+'</strong>':'')+'<span class="arrow">›</span>';
+ part(c,'openPoint').setAttribute('aria-label',(m.monthly?'Открыть месяц ':m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount+(mass?', '+mass:''));
 }
 function alcoholNote(row){
  const p=row.pid?by(db.products,row.pid):db.products.find(p=>p.name===row.name);
  return p?.abv?' · Спирт '+fmt(spirit(row.g,p.abv))+' г':'';
 }
-function dayLog(date){
+function dayLog(date,c){
  showDialog(ruDay(date,{day:'numeric',month:'long',year:'numeric'}));
  const data=dates.get(date);
  const rows=data?[...data.items].reverse().sort((a,b)=>b.at.localeCompare(a.at)):[];
  $('content').innerHTML=(data?'<div class="dayTotals">'+infoN(data)+(data.alc?' · Спирт '+fmt(data.alc)+' г':'')+'</div>'+rows.map(row=>
   '<div class="mealDetail"><time>'+esc(row.at.slice(11,16))+'</time><div><b>'+esc(row.name)+'</b> · '+fmt(row.g)+' г<small>'+infoN(row)+alcoholNote(row)+'</small></div></div>').join(''):'<p>За этот день нет записей.</p>')+
-  (trend.grouped?'<button class="link" id="backToGroup">‹ К списку дней</button>':'');
- if($('backToGroup'))$('backToGroup').onclick=inspectPoint;
+  (c.model.grouped?'<button class="link" id="backToGroup">‹ К списку дней</button>':'');
+ if($('backToGroup'))$('backToGroup').onclick=()=>inspectPoint(c);
 }
-function inspectPoint(){
- const m=trend,p=m.points[pointIndex],unit=meta[m.k][1];
- if(!m.grouped){dayLog(p.from);return}
+function inspectPoint(c){
+ const m=c.model,p=m.points[c.index],unit=meta[m.k][1];
+ if(!m.grouped){dayLog(p.from,c);return}
  showDialog(dateLabel(p.from,p.to,true));
  const caption=p.count&&m.k===ALC?(m.weekly?'Всего ':'В среднем за неделю ')+spaced(p.amount)+' г чистого спирта. Дней с записями — '+p.count+'.':p.count?'В среднем '+spaced(p.amount)+' '+unit+' в день. В расчёте '+p.count+' '+daysWord(p.count)+' с записями.':'За завершённые дни записей пока нет.';
  $('content').innerHTML='<p>'+caption+'</p><div id="groupDays">'+p.days.map(d=>{
-  const c=d.amount!==null&&isOver(m.k,d.amount,m.dayGoal)?'excessValue':'';
-  return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===today()?' · сегодня':'')+'</span><b class="'+c+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
+  const over=d.amount!==null&&isOver(m.k,d.amount,m.dayGoal)?'excessValue':'';
+  return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===today()?' · сегодня':'')+'</span><b class="'+over+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
  }).join('')+'</div>';
- $('groupDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){dayLog(b.dataset.open)}});
+ $('groupDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){dayLog(b.dataset.open,c)}});
 }
-function showRules(){
- const m=trend,unit=meta[m.k][1];
+function showRules(c){
+ const m=c.model,unit=meta[m.k][1];
  showDialog('Как считаем');
  if(m.k===ALC){
   $('content').innerHTML='<b>Граммы чистого спирта</b><p>Объём × крепость × 0,789. Миллилитры и граммы напитка считаем одинаково. Например, 500 мл пива крепостью 5 % — это около 20 г, рюмка водки 50 мл — около 16 г.</p>'+
@@ -1405,16 +1422,15 @@ function showRules(){
  (m.grouped?'<p>Точка на графике — среднее за день '+(m.monthly?'за календарный месяц':'с понедельника по воскресенье')+'. По краям периода учитывается только его часть. Дни без записей и сегодняшний день в среднее не входят. Коснись точки и нажми на строку под графиком, чтобы открыть список дней.</p>':'<p>Коснись графика для выбора дня. Нажми на строку под графиком, чтобы посмотреть записи.</p>');
  if(!m.bars)$('content').insertAdjacentHTML('beforeend','<p>Фиолетовая линия показывает вес по правой шкале. За день берём последнее измерение, за неделю или месяц — среднее этих измерений, включая сегодня. Пропуски не заполняем.</p>');
 }
-function bindTrends(){
- $('toggleWeight').onclick=()=>{showWeight=!showWeight;stats()};
- $('stepBack').onclick=()=>selectPoint(pointIndex-1);
- $('stepAhead').onclick=()=>selectPoint(pointIndex+1);
- $('openPoint').onclick=act(inspectPoint);
- $('rules').onclick=showRules;
- const el=$('trendPlot');
+function bindTrends(c){
+ part(c,'stepBack').onclick=()=>selectPoint(c,c.index-1);
+ part(c,'stepAhead').onclick=()=>selectPoint(c,c.index+1);
+ part(c,'openPoint').onclick=act(()=>inspectPoint(c));
+ part(c,'rules').onclick=()=>showRules(c);
+ const el=part(c,'trendPlot');
  const pick=x=>{
-  const r=el.getBoundingClientRect(),j=Math.floor(((x-r.left)*408/r.width-plotLeft)*trend.points.length/(plotRight(trend)-plotLeft));
-  if(pointIndex!==Math.max(0,Math.min(j,trend.points.length-1)))selectPoint(j);
+  const r=el.getBoundingClientRect(),j=Math.floor(((x-r.left)*408/r.width-plotLeft)*c.model.points.length/(plotRight(c.model)-plotLeft));
+  if(c.index!==Math.max(0,Math.min(j,c.model.points.length-1)))selectPoint(c,j);
  };
  let down=null;
  el.onpointerdown=e=>{
@@ -1432,9 +1448,9 @@ function bindTrends(){
  });
  el.onlostpointercapture=el.onpointercancel=()=>{down=null};
  el.onkeydown=act(e=>{
-  let pos=({ArrowLeft:pointIndex-1,ArrowRight:pointIndex+1,ArrowUp:pointIndex+1,ArrowDown:pointIndex-1,Home:0,End:trend.points.length-1})[e.key];
-  if(pos!==undefined){e.preventDefault();selectPoint(pos)}
-  if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPoint()}
+  let pos=({ArrowLeft:c.index-1,ArrowRight:c.index+1,ArrowUp:c.index+1,ArrowDown:c.index-1,Home:0,End:c.model.points.length-1})[e.key];
+  if(pos!==undefined){e.preventDefault();selectPoint(c,pos)}
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();inspectPoint(c)}
  });
 }
 function stats(){
@@ -1443,36 +1459,49 @@ function stats(){
  const firstWeight=recent.keys().next().value;
  const start=firstWeight&&firstWeight<firstDay?firstWeight:firstDay;
  const bars=!customRange&&(period===7||period===14);
- const m=trend=buildStats(dates,customRange?.start||start,customRange?.end||today(),span,index,index===ALC?alcoholLimit.day:db.goals[K[index]],bars);
+ const m=mainChart.model=buildStats(dates,customRange?.start||start,customRange?.end||today(),span,index,db.goals[K[index]],bars);
  const [title,unit]=meta[index];
- $('statControls').innerHTML=segments(meta.slice(0,canAlcohol()?5:4).map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
+ $('statControls').innerHTML=segments(meta.slice(0,ALC).map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
  $('fixedDates').hidden=!bars;
  $('fixedDates').textContent=dateLabel(m.start,m.end);
  $('calendar').hidden=bars;
  $('calendar').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>'+dateLabel(m.start,m.end,m.start.slice(0,4)!==today().slice(0,4))+' ▾';
  $('grouping').textContent=m.monthly?'По месяцам':m.weekly?'По неделям':'По дням';
  $('statSummary').innerHTML='<div><strong>'+(m.average===null?'—':spaced(index?m.average:Math.round(m.average))+' '+unit)+'</strong><small>'+(m.count?'В среднем за '+m.count+' '+(m.count%10===1&&m.count%100!==11?'завершённый день':'завершённых дней'):'Нет завершённых дней с записями')+'</small></div><span>Цель '+spaced(m.goal)+' '+unit+'</span>';
- if(index===ALC){
-  const perWeek=m.average===null?'':' · в среднем '+spaced(round(m.average*7))+' г в неделю';
-  $('statSummary').innerHTML='<div><strong>'+spaced(m.total)+' г</strong><small>Чистый спирт за период'+(m.length>7?perWeek:'')+'</small></div><span>Ориентир '+fmt(m.goal)+' г '+(m.grouped?'в неделю':'в день')+'</span>';
- }
  addWeights(m,recent);
- $('trendPlot').innerHTML=trendSVG(m);
- $('trendPlot').setAttribute('aria-valuemin','1');$('trendPlot').setAttribute('aria-valuemax',m.points.length);
- $('trendPlot').setAttribute('aria-label',title+' '+$('grouping').textContent.toLowerCase());
- let pos=m.points.findIndex(p=>focusDate>=p.from&&focusDate<=p.to);
+ drawChart(mainChart,focusDate);
+ weightStats(m.start,m.end,recent);
+ alcoholStats(bars);
+}
+function drawChart(c,focus){
+ const m=c.model,plot=part(c,'trendPlot'),alcohol=m.k===ALC;
+ plot.innerHTML=trendSVG(m);
+ plot.setAttribute('aria-valuemin','1');plot.setAttribute('aria-valuemax',m.points.length);
+ plot.setAttribute('aria-label',meta[m.k][0]+' '+$('grouping').textContent.toLowerCase());
+ let pos=m.points.findIndex(p=>focus>=p.from&&focus<=p.to);
  if(pos===-1){
   pos=m.points.length-1;
   while(pos>0&&m.points[pos].amount===null&&m.points[pos].kg==null)pos--;
   if(m.points[pos].amount===null&&m.points[pos].kg==null)pos=m.points.length-1;
  }
- selectPoint(pos);
- $('frequency').innerHTML='<span>'+(index===ALC?'Дни без алкоголя':'Цель достигнута')+'</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
- $('runMeter').firstElementChild.style.width=(m.percent??0)+'%';
- $('rules').textContent=m.count?'За завершённые дни с записями':'Пока нет завершённых дней с записями';
- weightStats(m.start,m.end,recent);
- const drinks=index===ALC?db.products.filter(p=>counts.get(p.id)&&maybeDrink(p)).slice(0,6):[];
- $('alcoholHint').hidden=index!==ALC||!drinks.length&&db.products.some(p=>p.abv);
+ selectPoint(c,pos);
+ part(c,'frequency').innerHTML='<span>'+(alcohol?'Дни без алкоголя':'Цель достигнута')+'</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
+ part(c,'runMeter').firstElementChild.style.width=(m.percent??0)+'%';
+ part(c,'rules').textContent=m.count?'За завершённые дни с записями':'Пока нет завершённых дней с записями';
+}
+function alcoholStats(bars){
+ $('alc-trends').hidden=!canAlcohol();
+ if(!canAlcohol())return;
+ const c=alcoholChart,{start,end,length}=mainChart.model,range=start+end;
+ if(c.range!==range){c.range=range;c.focus=''}
+ const m=c.model=buildStats(dates,start,end,length,ALC,alcoholLimit.day,bars);
+ const perWeek=length>7&&m.average!==null?' · в среднем '+spaced(round(m.average*7))+' г в неделю':'';
+ $('alc-statSummary').innerHTML='<div><strong>'+spaced(m.total)+' г</strong><small>Чистый спирт за период'+perWeek+'</small></div><span>Ориентир '+fmt(m.goal)+' г '+(m.grouped?'в неделю':'в день')+'</span>';
+ drawChart(c,c.focus);
+ // Пока крепость не указана ни у одного напитка, вместо пустого графика показываем подсказку.
+ const known=db.products.some(p=>p.abv),drinks=db.products.filter(p=>counts.get(p.id)&&maybeDrink(p)).slice(0,6);
+ $('alcoholChart').hidden=!known;
+ $('alcoholHint').hidden=known&&!drinks.length;
  $('alcoholHint').innerHTML=drinks.length?'<p>Похоже на алкоголь, но крепость не указана:</p>'+drinks.map(p=>'<button class="link" data-drink="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(''):'<p>Укажи крепость в карточке напитка на вкладке «Продукты», и он появится на графике.</p>';
 }
 
@@ -2249,7 +2278,8 @@ function bind(){
  document.querySelector('.summary').onclick=e=>{
   const b=e.target.closest('[data-k]');if(b){plot(+b.dataset.k);reveal(true)}
  };
- bindTrends();
+ bindTrends(mainChart);bindTrends(alcoholChart);
+ $('toggleWeight').onclick=()=>{showWeight=!showWeight;stats()};
  $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b){day=b.dataset.date;drawDay();reveal(true,false)}});
  $('statControls').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
