@@ -8,7 +8,7 @@ module.exports=function(){
  const props={APP_PASSWORD:'x',SHEET_ID:'s',GEMINI_API_KEY:'k',TRACKER_V2:JSON.stringify({id:'s',source:'src',sheets:ids})};
  const last=n=>{let i=T[n].length;while(i&&(T[n][i-1]||[]).every(v=>v===''||v==null))i--;return i};
  const cell=c=>c.userEnteredValue?Object.values(c.userEnteredValue)[0]:'';
- const sheet=n=>({getLastRow:()=>last(n),getMaxColumns:()=>T[n][0].length,getSheetId:()=>ids[n],setFrozenRows(){},
+ const sheet=n=>({getLastRow:()=>last(n),getMaxColumns:()=>T[n][0].length,getSheetId:()=>ids[n],setFrozenRows(){},insertColumnsAfter(c,k){for(const r of T[n]){while(r.length<c)r.push('');r.splice(c,0,...Array(k).fill(''))}},
   getRange:(r,c,h=1,w=1)=>({
    getValues:()=>Array.from({length:h},(_,i)=>Array.from({length:w},(_,j)=>T[n][r-1+i]?.[c-1+j]??'')),
    setValues(v){v.forEach((row,i)=>{T[n][r-1+i]??=[];row.forEach((x,j)=>T[n][r-1+i][c-1+j]=x)})},
@@ -24,7 +24,7 @@ module.exports=function(){
    reply(ai.deepseek&&{choices:[{message:{content:JSON.stringify({items:ai.deepseek})}}]})},
   SpreadsheetApp:{flush(){},openById:()=>({getSheetByName:sheet})},
   Sheets:{Spreadsheets:{get(){},
-   Values:{batchGet:(_,o)=>({valueRanges:o.ranges.map(r=>{const n=r.split('!')[0];return {values:(n==='Settings'?T[n].map(x=>[x[1]]):T[n].slice(1)).map(x=>[...x])}})})},
+   Values:{batchGet:(_,o)=>({valueRanges:o.ranges.map(r=>{const n=r.split('!')[0];if(n!=='Settings'&&r.slice(-1).charCodeAt(0)-64>T[n][0].length)throw Error('Range exceeds grid limits');return {values:(n==='Settings'?T[n].map(x=>[x[1]]):T[n].slice(1)).map(x=>[...x])}})})},
    batchUpdate:({requests})=>{for(const {appendCells:a,updateCells:u} of requests){
     if(a){const n=names[a.sheetId];T[n].length=last(n);a.rows.forEach(r=>T[n].push(r.values.map(cell)))}
     else if(u.start){const n=names[u.start.sheetId];u.rows.forEach((r,i)=>r.values.forEach((c,j)=>{T[n][u.start.rowIndex+i][u.start.columnIndex+j]=cell(c)}))}

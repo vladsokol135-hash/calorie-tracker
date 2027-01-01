@@ -106,6 +106,28 @@ test('приложение',opt,async t=>{
   await p.click('[data-nut="1"]');await p.fill('#tmpf','100');await p.click('#applyN');await p.click('#saveBtn');await closed(p);await idle(p);
   assert.equal(b.T.Log.length,3);assert.equal(b.T.Products[4][5],100);
  }),
+ T('алкоголь считается в граммах спирта и виден в статистике',async()=>{
+  const b=backend();b.T.Products.push(['9','Пиво светлое','',43,.5,0,3.6,'','']);const p=await start(b);await say(p,'пиво светлое 500 мл');
+  await p.evaluate(`commit({id:idNew(),add:[{id:idNew(),pid:'9',g:1500,at:shift(today(),-1)+'T20:00:00'},{id:idNew(),pid:'1',g:100,at:shift(today(),-2)+'T20:00:00'}]})`);
+  await p.click('#stats');await p.click('[data-metric="4"]');assert.match(await p.innerText('#statSummary'),/^0 г/);
+  await p.click('[data-drink]');await p.fill('#nabv','5');await p.click('#saveBtn');await closed(p);await idle(p);
+  assert.equal(b.T.Products[4][9],5);assert.match(await p.innerText('#statSummary'),/^78,9 г/);assert.match(await p.innerText('#frequency'),/Дни без алкоголя\s*1 из 2/);
+  assert.equal(await p.isVisible('#alcoholHint'),false);assert.match(await p.innerText('#openPoint'),/19,7 г/);
+  await p.click('#stepBack');assert.match(await p.innerText('#openPoint'),/59,2 г/);assert.equal(await p.locator('#openPoint .excessValue').count(),1);
+  for(const period of [14,30,90,0]){await p.click('[data-period="'+period+'"]');assert.match(await p.innerText('#statSummary'),/^78,9 г/);await p.click('#openPoint');await p.click('#dismiss');await closed(p);await p.click('#rules');await p.click('#dismiss');await closed(p)}
+  await p.click('#settings');await p.fill('#alcDay','70');await p.click('#saveBtn');await closed(p);await p.click('[data-period="7"]');assert.match(await p.innerText('#statSummary'),/70 г в день/);
+  await p.click('#today');assert.match(await p.innerText('#title'),/Калории/);await p.click('#stats');await p.click('[data-metric="1"]');assert.match(await p.innerText('#statSummary'),/Цель 110/);
+  assert.deepEqual(p.errors,[]);
+ }),
+ T('ИИ подставляет крепость нового напитка',async()=>{
+  const b=backend();b.ai.gemini=[{name:'вино',quantity:150,unit:'мл',estimate:{name:'Вино белое',kcal:82,p:.1,f:0,c:2.6,abv:12}}];
+  const p=await start(b);await p.fill('#tx','немного вина');await p.click('#send');await p.click('[data-nut="0"]');assert.equal(await p.inputValue('#tmpabv'),'12');
+  await p.fill('#tmpabv','13');await p.click('#applyN');await p.click('#saveBtn');await closed(p);await idle(p);assert.equal(b.T.Products[4][9],13);assert.equal(b.T.Products[4][8],'оценка');
+ }),
+ T('со старым скриптом алкоголь скрыт',async()=>{
+  const b=backend(),raw=b.raw;b.raw=x=>raw(x).replace(',"abv"]',']');const p=await start(b);await p.click('#stats');
+  assert.equal(await p.locator('[data-metric]').count(),4);await p.evaluate('productForm(db.products[0]);0');assert.equal(await p.locator('#nabv').count(),0);await p.fill('#nkcal','90');await p.click('#saveBtn');await closed(p);assert.deepEqual(p.errors,[]);
+ }),
  T('клавиатура не закрывает поля',async()=>{
   // В тестовом браузере клавиатуры нет, поэтому подменяем размеры видимой части экрана.
   const context=await browser.newContext({viewport:{width:390,height:844}});

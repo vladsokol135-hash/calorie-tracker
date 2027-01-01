@@ -523,6 +523,9 @@ td:last-child{padding-right:4px}
 .mealDetail{display:flex;align-items:baseline;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 .mealDetail time,.mealDetail small{color:var(--muted);font-size:13px}
 .mealDetail small{display:block;margin-top:4px}
+dialog .strength{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;font-size:13px}
+dialog .strength input{width:84px;flex:none;margin:0;padding:0 4px;height:37px;text-align:center;border-radius:9px;background:white}
+#alcoholHint{font-size:13px;color:var(--muted)}#alcoholHint p{margin:10px 0 0}#alcoholHint .link{margin-right:14px}
 /* Открыта экранная клавиатура. Размеры видимой части экрана задаёт watchKeyboard. */
 .keyboard #dialog{top:var(--view-top);bottom:var(--view-bottom);max-height:calc(var(--view-height) - 8px);padding-bottom:12px;scroll-padding-block:76px 12px}
 .keyboard #dialog .sticky{position:static;box-shadow:none}
@@ -565,6 +568,7 @@ td:last-child{padding-right:4px}
  </div>
  <div id="frequency" class="apart"></div>
  <div id="runMeter"><i></i></div>
+ <div id="alcoholHint" hidden></div>
  <button id="rules" class="calculation">Как считаем</button>
 </section>
 <section class="card panel"><div class="apart"><h2>Вес</h2><button id="addW" class="link">+ Записать</button></div>
@@ -629,7 +633,8 @@ function shapeItem(p){
  need(validId(p.id)&&!p.id.startsWith('dish-'),'Некорректный код продукта.');
  const s=String(p.synonyms||'').trim();
  need(s.length<=1500&&(!p.unit||numberOk(p.unit)),'Проверь синонимы и вес порции.');
- return {id:p.id,name:p.name.trim(),synonyms:s,unit:p.unit||0,est:!!p.est,...mapN(k=>p[k])};
+ need(!p.abv||numberOk(p.abv,100),'Крепость должна быть от 0 до 100 %.');
+ return {id:p.id,name:p.name.trim(),synonyms:s,unit:p.unit||0,est:!!p.est,...mapN(k=>p[k]),...(p.abv?{abv:p.abv}:{})};
 }
 function expect(current,expected){
  need(current&&version(current)===expected,'Запись изменилась на другом устройстве. Проверь синхронизацию.');
@@ -646,7 +651,7 @@ function apply(db,op){
    for(const r of db.log)if(r.pid===p.id||(!r.pid&&r.name===old.name)){
     Object.assign(r,{name:p.name,pid:p.id,est:p.est},differ(old,p)?per(p,r.g):{});
    }
-   Object.assign(old,p);
+   Object.assign(old,p);if(edit.value.abv===0)delete old.abv;
   } else db.products.push(p);
  }
  if(op.remove){
@@ -919,6 +924,9 @@ function demoData(){
  const parts=d.products.slice(13).map((p,i)=>({...p,pid:p.id,g:[300,400,300,400,100,150,50,20][i]}));
  apply(d,{id:idNew(),dish:{id:'dish-'+idNew(),name:'Борщ домашний',total:3000,parts,at:shift(t,-1)+'T10:00:00'}});
  d.products.push({id:'demo-yogurt',name:'Йогурт греческий',synonyms:'йогурта, греческого йогурта',kcal:76,p:8,f:2,c:6,unit:0,est:true});
+ const drinks=[{id:'demo-beer',name:'Пиво светлое',kcal:43,p:.5,f:0,c:3.6,unit:500,est:false,synonyms:'пива',abv:5},{id:'demo-wine',name:'Вино красное сухое',kcal:83,p:.1,f:0,c:2.6,unit:150,est:false,synonyms:'вина',abv:13}];
+ d.products.push(...drinks);
+ for(let n=2;n<180;n+=n%5?4:3){const p=drinks[n%2],g=p.unit*(1+n%3);d.log.push({id:idNew(),pid:p.id,name:p.name,est:false,g,at:shift(t,-n)+'T21:00:00',...per(p,g)})}
  if(DEMO){
   const egg=d.products[11];egg.est=true;egg.name='Яйцо куриное варёное';egg.synonyms+=', яйцо куриное';
   const rows=d.log.filter(r=>r.pid==='2').slice(-4).reverse();
@@ -953,10 +961,18 @@ function catalogProductRow(p){
  return '<button class="prodRow catalogItem" data-product="'+esc(p.id)+'"><span>'+
   '<span class="pname">'+esc(p.name)+(p.est?aiMark:'')+'</span><span class="facts"><span>'+fmt(p.kcal)+' ккал</span>'+
   K.slice(1).map((k,i)=>'<span><b style="color:var(--'+k+')">'+'БЖУ'[i]+'</b> '+fmt(p[k])+'</span>').join('')+
-  (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+'</span></span>'+icon('edit')+'</button>';
+  (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+(p.abv?'<span class="mass">'+fmt(p.abv)+' %</span>':'')+'</span></span>'+icon('edit')+'</button>';
 }
 
-const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#00826e','#ddf6ee']];
+const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#00826e','#ddf6ee'],['Алкоголь','г','#8a3a68','#f8e8f1']];
+// Алкоголь считаем в граммах чистого спирта. Миллилитры напитка в дневнике записаны как граммы.
+const ALC=4,metricKeys=[...K,'alc'];
+const canAlcohol=()=>localDemo||!!cache.features?.includes('abv');
+const spirit=(g,abv)=>g*(abv||0)*.789/100;
+const isOver=(k,v,goal)=>(k===0||k===ALC)&&v>goal;
+let alcoholLimit={day:40,week:100};
+const drinkName=/(^|[^а-яё])(пив(о|ко)|вин(о|цо)|водк|коньяк|виски|ром|джин|лик[её]р|шампанск|игрист|сидр|текил|настойк|вермут|портвейн|абсент|бренди|самогон|мартини|просекко|апероль|глинтвейн|медовух)(?=[^а-яё]|$|[а-яё]{1,3}([^а-яё]|$))/;
+const maybeDrink=p=>!p.abv&&!/безалк|уксус|дрожж|соус/.test(norm(p.name))&&drinkName.test(norm(p.name));
 let dates=new Map(),counts=new Map(),firstDay='',prodLimit=60;
 const topDay=()=>$('day').offsetTop;
 const opened=()=>feed.scrollTop<topDay()/2;
@@ -966,14 +982,17 @@ function highlight(){
 }
 function aggregate(){
  dates=new Map();counts=new Map();firstDay=today();
+ const strength=new Map();for(const p of db.products)if(p.abv){strength.set(p.id,p.abv);strength.set('\n'+p.name,p.abv)}
  for(const row of db.log){
   const date=row.at.slice(0,10);
   if(date<firstDay)firstDay=date;
-  if(!dates.has(date))dates.set(date,{items:[],...mapN(()=>0)});
+  if(!dates.has(date))dates.set(date,{items:[],alc:0,...mapN(()=>0)});
   const bucket=dates.get(date);
   bucket.items.push(row);for(const k of K)bucket[k]=round(bucket[k]+row[k]);
+  bucket.alc+=spirit(row.g,strength.get(row.pid||'\n'+row.name));
   counts.set(row.pid,(counts.get(row.pid)||0)+1);
  }
+ for(const bucket of dates.values())bucket.alc=round(bucket.alc);
 }
 function chartData(end,n){
  return Array.from({length:n},(_,i)=>shift(end,i-n+1)).map(date=>({date,amount:dates.get(date)?.[K[index]]??0}));
@@ -995,6 +1014,7 @@ function plot(k){
  index=k;const [title,unit,col,bg]=meta[index];
  const st=document.documentElement.style;
  st.setProperty('--pick',col);st.setProperty('--light',bg);
+ if(k===ALC)return;
  $('title').textContent=title+' · 7 дней';
  $('goal').textContent='Цель '+spaced(db.goals[K[k]])+' '+unit;
  graph($('bars'),chartData(today(),7));
@@ -1012,7 +1032,7 @@ function drawDay(){
  $('progress').style.width=Math.min(100,100*used/goal)+'%';
  $('cal').classList.toggle('excess',diff>0);$('sum').classList.toggle('excess',diff>0);
  $('sum').innerHTML='<td>Итого</td>'+[round(items.reduce((s,r)=>s+r.g,0)),...K.map(k=>bucket[k])].map(n=>'<td>'+fmt(n)+'</td>').join('');
- $('mac').innerHTML=meta.slice(1).map(([label,u,c],i)=>{
+ $('mac').innerHTML=meta.slice(1,ALC).map(([label,u,c],i)=>{
   const key=K[i+1],ate=bucket[key],target=db.goals[key],d=round(ate-target);
   return '<button class="'+(i>0&&d>0?'excess':'')+'" data-k="'+(i+1)+'" aria-controls="above" style="--color:'+c+';--fill:'+['#4389cb','#e29a31','#2bb490'][i]+'"><small>'+label+'</small><strong>'+(d>0?'+':'')+fmt(Math.abs(d))+' г</strong><div class="used">'+fmt(ate)+' / '+fmt(target)+' г</div><span class="track"><i style="width:'+Math.min(100,100*ate/target)+'%"></i></span></button>';
  }).join('');
@@ -1065,6 +1085,7 @@ function render(){
 }
 function show(v){
  view=v;
+ if(v==='today'&&index===ALC)index=0;
  for(const id of ['today','stats','prod']){
   $(id).classList.toggle('active',v===id);
   $({today:'feed',stats:'analytics',prod:'catalog'}[id]).hidden=v!==id;
@@ -1161,8 +1182,8 @@ function chooseRange(){
 // Информация на графике берётся из дневника на устройстве.
 // У недельных точек единицы те же, что у дневной цели.
 const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
-const isSuccess=(amount,k,goal)=>k===1?amount>=goal:amount<=goal;
-const statColors=['#399c77','#5892d0','#dc9439','#30ac92'];
+const isSuccess=(amount,k,goal)=>k===ALC?amount===0:k===1?amount>=goal:amount<=goal;
+const statColors=['#399c77','#5892d0','#dc9439','#30ac92','#b25c8d'];
 const statMonth=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 const statDow=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 function shortDay(d){return +d.slice(8)+' '+statMonth[+d.slice(5,7)-1]}
@@ -1176,11 +1197,12 @@ function buildStats(records,first,end,span,k,goal,bars){
  const length=span||Math.max(1,Math.round((Date.parse(end)-Date.parse(first))/86400000)+1);
  const start=shift(end,1-length),monthly=length>365,weekly=!monthly&&length>=90;
  const grouped=weekly||monthly,points=[],currentDay=today();
- let sum=0,count=0,success=0;
+ const alcohol=k===ALC;
+ let sum=0,count=0,success=0,total=0;
  for(let i=0;i<length;i++){
-  const date=shift(start,i),amount=records.get(date)?.[K[k]]??null;
+  const date=shift(start,i),amount=records.get(date)?.[metricKeys[k]]??null;
   const complete=date<currentDay&&amount!==null;
-  const item={date,amount,complete};
+  const item={date,amount,complete};total+=amount||0;
   if(complete){
    sum+=amount;count++;
    if(isSuccess(amount,k,goal))success++;
@@ -1194,13 +1216,14 @@ function buildStats(records,first,end,span,k,goal,bars){
   }
   const group=points.at(-1);
   group.days.push(item);group.to=date;
-  if(complete){group.sum+=amount;group.count++}
+  // Сегодняшний алкоголь уже выпит, поэтому его учитываем сразу.
+  if(alcohol?amount!==null:complete){group.sum+=amount;group.count++}
  }
  if(grouped){
-  for(const group of points)if(group.count)group.amount=round(group.sum/group.count);
+  for(const group of points)if(group.count)group.amount=round(alcohol?weekly?group.sum:group.sum/group.count*7:group.sum/group.count);
   if(points.length>1&&points.at(-1).from===currentDay&&!db.weights.some(w=>w.at.startsWith(currentDay)))points.pop();
  }
- return {start,end,length,k,goal,weekly,monthly,grouped,bars,points,
+ return {start,end,length,k,goal:alcohol&&grouped?alcoholLimit.week:goal,dayGoal:goal,total:round(total),weekly,monthly,grouped,bars,points,
   count,success,average:count?round(sum/count):null,
   percent:count?Math.round(100*success/count):null};
 }
@@ -1260,7 +1283,7 @@ function trendSVG(model){
  const {k,goal,points,bars,length}=model,{x,y,barWidth,n}=plotGeo(model);
  const accent=meta[k][2],paint=statColors[k],danger='#df4a55',muted='#597267';
  const gy=y(goal),labelled=bars&&n===7;
- const high=v=>k===0&&v>goal;
+ const high=v=>isOver(k,v,goal);
  let s='',labels='';
  for(const v of [0,round(goal/2),goal]){
   const yy=y(v);
@@ -1286,9 +1309,9 @@ function trendSVG(model){
    if(b>a){
     const area=d+'L'+x(b)+' '+baseY+'H'+x(a)+'Z';
     s+='<path fill="url(#trendFill)" d="'+area+'"/>';
-    if(k===0)s+='<path d="'+area+'" clip-path="url(#limitClip)" fill="#ffe0e2"/>';
+    if(k===0||k===ALC)s+='<path d="'+area+'" clip-path="url(#limitClip)" fill="#ffe0e2"/>';
     s+=svPath(d,accent,sw,edges);
-    if(k===0)s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip)"');
+    if(k===0||k===ALC)s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip)"');
    }
    if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:accent);
    a=b+1;
@@ -1311,7 +1334,7 @@ function trendSVG(model){
 }
 function marker(model,i){
  const {k,goal,bars,points}=model,{x,y,barWidth,n}=plotGeo(model),xx=x(i),v=points[i].amount;
- const c=!k&&v>goal?'#c32e37':meta[k][2];
+ const c=isOver(k,v,goal)?'#c32e37':meta[k][2];
  const label=v===null?'—':spaced(v);
  const w=Math.max(40,Math.round(label.length*7.4)+17),bx=Math.max(40,Math.min(402-w,xx-w/2));
  let s='';
@@ -1341,15 +1364,19 @@ function selectPoint(j){
  $('trendPlot').setAttribute('aria-valuetext',date+', '+amount+(mass?', '+mass:''));
  $('stepBack').disabled=pointIndex===0;
  $('stepAhead').disabled=pointIndex===n-1;
- $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(!m.k&&p.amount>m.goal?'excessValue':'')+'">'+amount+'</b>'+(mass?'<strong>'+mass+'</strong>':'')+'<span class="arrow">›</span>';
+ $('openPoint').innerHTML='<span>'+date+'</span><b class="'+(isOver(m.k,p.amount,m.goal)?'excessValue':'')+'">'+amount+'</b>'+(mass?'<strong>'+mass+'</strong>':'')+'<span class="arrow">›</span>';
  $('openPoint').setAttribute('aria-label',(m.monthly?'Открыть месяц ':m.weekly?'Открыть неделю ':'Открыть день ')+date+', '+amount+(mass?', '+mass:''));
+}
+function alcoholNote(row){
+ const p=row.pid?by(db.products,row.pid):db.products.find(p=>p.name===row.name);
+ return p?.abv?' · Спирт '+fmt(spirit(row.g,p.abv))+' г':'';
 }
 function dayLog(date){
  showDialog(ruDay(date,{day:'numeric',month:'long',year:'numeric'}));
  const data=dates.get(date);
  const rows=data?[...data.items].reverse().sort((a,b)=>b.at.localeCompare(a.at)):[];
- $('content').innerHTML=(data?'<div class="dayTotals">'+infoN(data)+'</div>'+rows.map(row=>
-  '<div class="mealDetail"><time>'+esc(row.at.slice(11,16))+'</time><div><b>'+esc(row.name)+'</b> · '+fmt(row.g)+' г<small>'+infoN(row)+'</small></div></div>').join(''):'<p>За этот день нет записей.</p>')+
+ $('content').innerHTML=(data?'<div class="dayTotals">'+infoN(data)+(data.alc?' · Спирт '+fmt(data.alc)+' г':'')+'</div>'+rows.map(row=>
+  '<div class="mealDetail"><time>'+esc(row.at.slice(11,16))+'</time><div><b>'+esc(row.name)+'</b> · '+fmt(row.g)+' г<small>'+infoN(row)+alcoholNote(row)+'</small></div></div>').join(''):'<p>За этот день нет записей.</p>')+
   (trend.grouped?'<button class="link" id="backToGroup">‹ К списку дней</button>':'');
  if($('backToGroup'))$('backToGroup').onclick=inspectPoint;
 }
@@ -1357,9 +1384,9 @@ function inspectPoint(){
  const m=trend,p=m.points[pointIndex],unit=meta[m.k][1];
  if(!m.grouped){dayLog(p.from);return}
  showDialog(dateLabel(p.from,p.to,true));
- const caption=p.count?'В среднем '+spaced(p.amount)+' '+unit+' в день. В расчёте '+p.count+' '+daysWord(p.count)+' с записями.':'За завершённые дни записей пока нет.';
+ const caption=p.count&&m.k===ALC?(m.weekly?'Всего ':'В среднем за неделю ')+spaced(p.amount)+' г чистого спирта. Дней с записями — '+p.count+'.':p.count?'В среднем '+spaced(p.amount)+' '+unit+' в день. В расчёте '+p.count+' '+daysWord(p.count)+' с записями.':'За завершённые дни записей пока нет.';
  $('content').innerHTML='<p>'+caption+'</p><div id="groupDays">'+p.days.map(d=>{
-  const c=d.amount!==null&&!m.k&&d.amount>m.goal?'excessValue':'';
+  const c=d.amount!==null&&isOver(m.k,d.amount,m.dayGoal)?'excessValue':'';
   return '<button class="weekDay" data-open="'+d.date+'"><span>'+statDow[dow(d.date)]+', '+shortDay(d.date)+(d.date===today()?' · сегодня':'')+'</span><b class="'+c+'">'+(d.amount===null?'Нет записей':spaced(d.amount)+' '+unit)+'</b><span class="arrow">›</span></button>';
  }).join('')+'</div>';
  $('groupDays').onclick=act(e=>{const b=e.target.closest('[data-open]');if(b){dayLog(b.dataset.open)}});
@@ -1367,6 +1394,12 @@ function inspectPoint(){
 function showRules(){
  const m=trend,unit=meta[m.k][1];
  showDialog('Как считаем');
+ if(m.k===ALC){
+  $('content').innerHTML='<b>Граммы чистого спирта</b><p>Объём × крепость × 0,789. Миллилитры и граммы напитка считаем одинаково. Например, 500 мл пива крепостью 5 % — это около 20 г, рюмка водки 50 мл — около 16 г.</p>'+
+  '<p>'+(m.weekly?'Точка на графике — сумма за неделю.':m.monthly?'Точка на графике — среднее за неделю в этом месяце.':'На графике показана сумма за день.')+' Ориентир — '+fmt(alcoholLimit.day)+' г в день и '+fmt(alcoholLimit.week)+' г в неделю. Его можно изменить в настройках. Это граница пониженного риска, а не безопасная доза.</p>'+
+  '<p>День без записей еды не считается днём без алкоголя. Алкоголь внутри блюд не учитывается.</p>';
+  return;
+ }
  $('content').innerHTML='<b>'+meta[m.k][0]+' · '+(m.k===1?'не меньше ':'не больше ')+spaced(m.goal)+' '+unit+' в день</b>'+
  '<p>Ко всему периоду применяется текущая цель. В среднее и процент входят только завершённые дни с записями. За сегодня результат ещё может измениться.</p>'+
  (m.grouped?'<p>Точка на графике — среднее за день '+(m.monthly?'за календарный месяц':'с понедельника по воскресенье')+'. По краям периода учитывается только его часть. Дни без записей и сегодняшний день в среднее не входят. Коснись точки и нажми на строку под графиком, чтобы открыть список дней.</p>':'<p>Коснись графика для выбора дня. Нажми на строку под графиком, чтобы посмотреть записи.</p>');
@@ -1410,15 +1443,19 @@ function stats(){
  const firstWeight=recent.keys().next().value;
  const start=firstWeight&&firstWeight<firstDay?firstWeight:firstDay;
  const bars=!customRange&&(period===7||period===14);
- const m=trend=buildStats(dates,customRange?.start||start,customRange?.end||today(),span,index,db.goals[K[index]],bars);
+ const m=trend=buildStats(dates,customRange?.start||start,customRange?.end||today(),span,index,index===ALC?alcoholLimit.day:db.goals[K[index]],bars);
  const [title,unit]=meta[index];
- $('statControls').innerHTML=segments(meta.map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
+ $('statControls').innerHTML=segments(meta.slice(0,canAlcohol()?5:4).map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
  $('fixedDates').hidden=!bars;
  $('fixedDates').textContent=dateLabel(m.start,m.end);
  $('calendar').hidden=bars;
  $('calendar').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>'+dateLabel(m.start,m.end,m.start.slice(0,4)!==today().slice(0,4))+' ▾';
  $('grouping').textContent=m.monthly?'По месяцам':m.weekly?'По неделям':'По дням';
  $('statSummary').innerHTML='<div><strong>'+(m.average===null?'—':spaced(index?m.average:Math.round(m.average))+' '+unit)+'</strong><small>'+(m.count?'В среднем за '+m.count+' '+(m.count%10===1&&m.count%100!==11?'завершённый день':'завершённых дней'):'Нет завершённых дней с записями')+'</small></div><span>Цель '+spaced(m.goal)+' '+unit+'</span>';
+ if(index===ALC){
+  const perWeek=m.average===null?'':' · в среднем '+spaced(round(m.average*7))+' г в неделю';
+  $('statSummary').innerHTML='<div><strong>'+spaced(m.total)+' г</strong><small>Чистый спирт за период'+(m.length>7?perWeek:'')+'</small></div><span>Ориентир '+fmt(m.goal)+' г '+(m.grouped?'в неделю':'в день')+'</span>';
+ }
  addWeights(m,recent);
  $('trendPlot').innerHTML=trendSVG(m);
  $('trendPlot').setAttribute('aria-valuemin','1');$('trendPlot').setAttribute('aria-valuemax',m.points.length);
@@ -1430,10 +1467,13 @@ function stats(){
   if(m.points[pos].amount===null&&m.points[pos].kg==null)pos=m.points.length-1;
  }
  selectPoint(pos);
- $('frequency').innerHTML='<span>Цель достигнута</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
+ $('frequency').innerHTML='<span>'+(index===ALC?'Дни без алкоголя':'Цель достигнута')+'</span><b>'+(m.count?m.success+' из '+m.count+(m.count%10===1&&m.count%100!==11?' дня':' дней')+' <em>('+m.percent+'%)</em>':'—')+'</b>';
  $('runMeter').firstElementChild.style.width=(m.percent??0)+'%';
  $('rules').textContent=m.count?'За завершённые дни с записями':'Пока нет завершённых дней с записями';
  weightStats(m.start,m.end,recent);
+ const drinks=index===ALC?db.products.filter(p=>counts.get(p.id)&&maybeDrink(p)).slice(0,6):[];
+ $('alcoholHint').hidden=index!==ALC||!drinks.length&&db.products.some(p=>p.abv);
+ $('alcoholHint').innerHTML=drinks.length?'<p>Похоже на алкоголь, но крепость не указана:</p>'+drinks.map(p=>'<button class="link" data-drink="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(''):'<p>Укажи крепость в карточке напитка на вкладке «Продукты», и он появится на графике.</p>';
 }
 
 function reveal(show,animate=true){
@@ -1604,7 +1644,7 @@ function fromAI(items){
   let needs=false;
   if(!p){
    const v=x.estimate||{},item={id:idNew(),name:String(v.name||x.name).trim().slice(0,180),synonyms:String(x.name).trim().slice(0,1500),
-    unit:numberOk(v.unit_grams)?v.unit_grams:0,est:true,...mapN(k=>Number.isFinite(v[k])&&v[k]>=0?v[k]:0)};
+    unit:numberOk(v.unit_grams)?v.unit_grams:0,est:true,...mapN(k=>Number.isFinite(v[k])&&v[k]>=0?v[k]:0),...(canAlcohol()&&numberOk(v.abv,100)?{abv:v.abv}:{})};
    try{need(x.estimate&&K.every(k=>Number.isFinite(v[k])),'');p=shapeItem(item)}
    catch(e){p=item;needs=true}
   }
@@ -1785,13 +1825,14 @@ function openNutrition(i){
  const end=()=>{delete d.editing;preview();$(d.recipeMode?'g'+i:'food'+i)?.scrollIntoView({block:'nearest'})};
  $('cancelN').onclick=end;
  function set(v,reset=false){
-  const unit=v.unit||0;
+  const unit=v.unit||0,abv=v.abv??x.base.abv??0;
   for(const row of d.rows)if(row.p.id===x.p.id){
    const macros=differ(row.base,v);
    if(row.qty!=null&&!row.fixedEach&&unit&&(!row.each||parseN(row.each)===row.p.unit))row.each=plain(unit);
    if(!reset)row.needs=false;
-   row.edited=macros||row.base.unit!==unit;
+   row.edited=macros||row.base.unit!==unit||(row.base.abv||0)!==abv;
    row.p={...row.base,...mapN(k=>v[k]),unit,est:macros?false:row.base.est};
+   if(abv||row.base.abv)row.p.abv=abv;
   }
   end();
  }
@@ -1799,7 +1840,9 @@ function openNutrition(i){
  $('applyN').onclick=act(()=>{
   const unit=$('tmpUnit').value.trim()?readNum('tmpUnit'):0;
   need(unit===0||numberOk(unit),'Проверь стандартную порцию.');
-  set({...readN('tmp'),unit});
+  const abv=readStrength('tmpabv');
+  need(!abv&&!Number.isNaN(abv)||numberOk(abv,100),'Крепость должна быть от 0 до 100 %.');
+  set({...readN('tmp'),unit,abv});
  });
  previewSum();box.scrollIntoView({block:'nearest'});$('tmpkcal').select();
 }
@@ -1851,7 +1894,7 @@ function picker(){
 function productEdit(p,existed,r,v,grams,approve){
  const op={id:idNew()},macros=differ(p,v);
  const confirmed=!!(!r&&approve);
- const changed=macros||p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit;
+ const changed=macros||p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit||strengthChanged(p,v);
  if(changed||!r){
   const value={...v,est:!!p.est&&!macros&&!confirmed};
   op.products=[{value,before:existed?version(p):null}];
@@ -1859,13 +1902,17 @@ function productEdit(p,existed,r,v,grams,approve){
  if(r)op.entry={id:r.id,g:grams,before:version(r),link:!existed&&op.products?v.id:null};
  return op;
 }
+// undefined — поля нет, крепость не меняем. Пустое поле — не алкоголь.
+const readStrength=id=>$(id)?$(id).value.trim()?readNum(id):0:undefined;
+const strengthChanged=(p,v)=>v.abv!==undefined&&(p.abv||0)!==v.abv;
 function productNumbers(p,prefix='n',unitId='unit'){
  const captions=['Ккал','Белки, г','Жиры, г','Углеводы, г'];
  const input=(id,label,value,unit=false)=>'<label'+(unit?' class="singleUnit"':'')+'><span>'+label+'</span>'+
  '<input type="text" id="'+id+'" inputmode="decimal" autocomplete="off" value="'+esc(plain(value))+'"'+
  (unit?' placeholder="—" aria-label="Вес одной штуки или порции в граммах"':'')+'></label>';
  return '<div class="nutritionRow"><div><h3>КБЖУ на 100 г</h3><div class="nutrients">'+
- K.map((k,i)=>input(prefix+k,captions[i],p[k])).join('')+'</div></div>'+input(unitId,'Порция, г',p.unit||'',true)+'</div>';
+ K.map((k,i)=>input(prefix+k,captions[i],p[k])).join('')+'</div></div>'+input(unitId,'Порция, г',p.unit||'',true)+'</div>'+
+ (canAlcohol()?'<label class="strength"><span>Крепость, % · только для алкоголя</span><input type="text" id="'+prefix+'abv" inputmode="decimal" autocomplete="off" placeholder="—" value="'+esc(plain(p.abv||''))+'"></label>':'');
 }
 function productForm(p=null,r=null){
  if(p?.parts)return dishForm(p,r);
@@ -1904,6 +1951,7 @@ function productForm(p=null,r=null){
  function refresh(){
   const v={...p,name:$('editName').value.trim(),unit:$('unit').value.trim()?readNum('unit'):0,
    synonyms:r?p.synonyms:$('aliases').value.trim(),...mapN(k=>readNum('n'+k))};
+  const abv=readStrength('nabv');if(abv!==undefined)v.abv=abv;
   const g=r?readNum('editG'):null;
   let error='';
   function check(id,ok,msg){
@@ -1919,9 +1967,10 @@ function productForm(p=null,r=null){
   check('editName',!!v.name,'Укажи название продукта.');
   for(const k of K)check('n'+k,Number.isFinite(v[k])&&v[k]>=0&&v[k]<=(k==='kcal'?1000:100),'Проверь КБЖУ на 100 г.');
   check('unit',v.unit===0||numberOk(v.unit),'Проверь вес порции или оставь поле пустым.');
+  if(v.abv!==undefined&&$('nabv'))check('nabv',v.abv===0||numberOk(v.abv,100),'Крепость должна быть от 0 до 100 %.');
   if(r)$('editResult').innerHTML=error?'':portionInfo(per(v,g));
   const macros=differ(p,v);
-  const metadata=p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit;
+  const metadata=p.name!==v.name||p.synonyms!==v.synonyms||p.unit!==v.unit||strengthChanged(p,v);
   let msg='';
   if(macros&&existed){
    if(uses)msg='КБЖУ обновятся во всех связанных записях ('+uses+').';
@@ -1936,7 +1985,7 @@ function productForm(p=null,r=null){
   return error?null:{v,g,macros,metadata};
  }
  $('content').oninput=e=>{if(e.target.id==='aliases')sizeAliases();refresh()};
- for(const id of [...K.map(k=>'n'+k),'unit',...(r?['editG']:[])])$(id).onfocus=()=>$(id).select();
+ for(const id of [...K.map(k=>'n'+k),'unit',...($('nabv')?['nabv']:[]),...(r?['editG']:[])])$(id).onfocus=()=>$(id).select();
  refresh();
  const save=approve=>act(async()=>{
   const state=refresh();if(!state)return;
@@ -1953,7 +2002,7 @@ function productForm(p=null,r=null){
  $('saveBtn').onclick=save(catalogAI);
  if(catalogAI)$('keepEstimate').onclick=save(false);
  if(r||existed)$('remove').onclick=act(async()=>{
-  if(!confirm(r?'Удалить эту запись из дневника?':'Убрать продукт из справочника? Прошлые записи останутся.'))return;
+  if(!confirm(r?'Удалить эту запись из дневника?':'Убрать продукт из справочника? Прошлые записи останутся.'+(p.abv?' Но алкоголь из них пропадёт из статистики.':'')))return;
   await commit({id:idNew(),...(r?{entry:{id:r.id,before:version(r),remove:true}}:{remove:{id:p.id,before:version(p)}})});
   closeDialog();
  });
@@ -2012,6 +2061,7 @@ function opTitle(o){
 function settings(){
  showDialog('Настройки');
  $('content').innerHTML='<b>Дневные цели</b>'+editorN(db.goals,'goal')+field('Шаг − / + на этом устройстве, г','gramStep',gramStep)+
+ (canAlcohol()?'<div class="fields" style="grid-template-columns:1fr 1fr">'+field('Алкоголь в день, г','alcDay',plain(alcoholLimit.day))+field('Алкоголь в неделю, г','alcWeek',plain(alcoholLimit.week))+'</div><p>Ориентир на графике алкоголя, граммы чистого спирта. Хранится на этом устройстве.</p>':'')+
  '<label>Часовой пояс на этом устройстве<select id="zone">'+['auto',...ZONES].map(m=>'<option value="'+m+'"'+(m===zone?' selected':'')+'>'+(m==='auto'?'Как на устройстве':zoneName(m))+'</option>').join('')+'</select></label>'+primary('Сохранить настройки')+
  '<h3>Данные и связь</h3><p id="syncInfo"></p>'+
  (localDemo?'<p>Тестовые записи хранятся до перезагрузки. Голос и ИИ отключены.</p><button class="link" id="demoReset">Сбросить демо</button>':
@@ -2020,12 +2070,16 @@ function settings(){
  (failed.size?'<h3>Отложенные правки</h3><p>Они не подошли к данным в таблице. Проверь их и при необходимости введи заново.</p>'+cache.ops.filter(o=>failed.has(o.id)).map(o=>'<div class="apart"><span>'+esc(opTitle(o))+'<small style="display:block">'+esc(failed.get(o.id))+'</small></span><button class="redLink" data-skip="'+esc(o.id)+'">Убрать</button></div>').join(''):'')+
  (cache.ops.length?'<button class="redLink" id="discard">Отменить несинхронизированные изменения</button>':'')+
  '<button class="redLink" id="logout">Удалить локальную копию и выйти</button>')+
- '<p>Дневник · версия 2.5.1 · '+zoneName(zoneMinutes())+'</p>'+(updateReady?'<button class="link" id="applyUpdate">Обновить приложение</button>':'');
+ '<p>Дневник · версия 2.6.0 · '+zoneName(zoneMinutes())+'</p>'+(updateReady?'<button class="link" id="applyUpdate">Обновить приложение</button>':'');
  $('saveBtn').onclick=act(async()=>{const step=readNum('gramStep'),goals=mapN(k=>readNum('goal'+k));
   need(Number.isInteger(step)&&numberOk(step),'Укажи целый шаг в граммах больше нуля.');
+  const limit=$('alcDay')?{day:readNum('alcDay'),week:readNum('alcWeek')}:alcoholLimit;
+  need(numberOk(limit.day,1000)&&numberOk(limit.week,7000),'Укажи ориентир по алкоголю больше нуля.');
   if(differ(goals,db.goals))await commit({id:idNew(),goals});
   if(!localDemo)localStorage.setItem(strKey+'.step',String(step));
-  gramStep=step;
+  gramStep=step;alcoholLimit=limit;
+  if(!localDemo)localStorage.setItem(strKey+'.alcohol',JSON.stringify(limit));
+  if(view==='stats')stats();
   const next=$('zone').value==='auto'?'auto':Number($('zone').value);
   if(next!==zone){
    const was=day===today();zone=next;
@@ -2203,6 +2257,7 @@ function bind(){
   if(b.dataset.period!=null&&(customRange||period!==+b.dataset.period)){customRange=null;period=+b.dataset.period;focusDate=''}
   stats();
  };
+ $('alcoholHint').onclick=e=>{const b=e.target.closest('[data-drink]');if(b){productForm(by(db.products,b.dataset.drink));$('nabv').focus()}};
  $('food').onclick=e=>{
   const b=e.target.closest('[data-entry]');if(!b)return;
   const r=by(db.log,b.dataset.entry);
@@ -2318,6 +2373,7 @@ async function boot(){
   gramStep=Number(localStorage.getItem(strKey+'.step'))||25;
   creds=JSON.parse(localStorage.getItem(strKey)||'null')||creds;
   const savedZone=localStorage.getItem(strKey+'.zone');
+  alcoholLimit=JSON.parse(localStorage.getItem(strKey+'.alcohol')||'null')||alcoholLimit;
   if(savedZone)zone=savedZone==='auto'?'auto':Number(savedZone);
   day=today();
   const state=replay(cache);db=state.data;failed=state.failed;

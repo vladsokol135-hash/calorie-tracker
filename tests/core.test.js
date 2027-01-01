@@ -57,6 +57,23 @@ test('ИИ: неверная оценка не отменяет фразу, пр
  b.ai.gemini=items;let r=ask();assert.equal(r.items.length,2);assert.equal(r.items[0].quantity,2);assert.equal(r.items[1].quantity,null);assert.equal(r.notice,undefined);
  b.ai.gemini=null;b.ai.deepseek=items;b.props.DEEPSEEK_API_KEY='k';assert.match(ask().notice,/DeepSeek.*Gemini \(400\)/);
 });
+test('столбец крепости добавляется сам и не портит данные',()=>{
+ const title='Крепость, %';
+ for(const extra of [null,'','моё']){
+  const b=backend();b.T.Products.forEach((r,i)=>{r.length=9;if(extra!==null)r[9]=i===1?extra:''});
+  const r=b.post({rev:-1,force:true});assert.equal(r.ok,true);assert.equal(b.T.Products[0][9],title);assert.equal('abv' in r.db.products[0],false);
+  if(extra)assert.equal(b.T.Products[1][10],extra);
+  b.T.Products[1][9]=5;assert.equal(b.post({rev:-1,force:true}).db.products[0].abv,5);assert.equal(b.T.Products[0].filter(x=>x===title).length,1);
+  b.ctx.setupTracker();assert.equal(b.T.Products[0].filter(x=>x===title).length,1);
+ }
+});
+test('крепость сохраняется, старое приложение её не стирает, пустое поле убирает',()=>{
+ const b=backend();let d=b.post({rev:-1,force:true}).db,rev=0;
+ const save=abv=>{const p=d.products[0],value={...p,unit:p.unit+1};delete value.abv;if(abv!==undefined)value.abv=abv;
+  const r=b.post({rev,ops:[{id:'o'+rev,products:[{value,before:c.version(p)}]}]});assert.equal(r.rejected,undefined);rev=r.rev;d=b.post({rev,force:true}).db;return d.products[0].abv};
+ assert.equal(save(5),5);assert.equal(b.T.Products[1][9],5);assert.equal(save(undefined),5);assert.equal(save(0),undefined);assert.equal(b.T.Products[1][9],'');
+ assert.match(b.post({rev,ops:[{id:'x',products:[{value:{...d.products[0],abv:140},before:c.version(d.products[0])}]}]}).rejected,/Крепость/);
+});
 test('чужой пароль и другая таблица отклоняются',()=>{
  const b=backend();assert.equal(b.post({password:'y'}).auth,true);assert.equal(b.post({source:'other'}).otherSource,true);
 });
@@ -70,9 +87,9 @@ test('случайные операции одинаковы на устройс
    for(let k=0;k<3;k++){
     const o={id:id('o')},t=R(),p=pick(local.products),e=pick(local.log),d=pick(local.dishes),w=pick(local.weights);
     const parts=()=>[{name:p.name,pid:p.id,g:num(400),kcal:p.kcal,p:p.p,f:p.f,c:p.c}];
-    if(t<.15||!p)o.products=[{value:{id:id('p'),name:'Продукт '+n,synonyms:'',unit:pick([0,55.5]),est:R()<.5,kcal:num(900),p:num(30,100),f:num(30,100),c:num(30,100)},before:null}];
+    if(t<.15||!p)o.products=[{value:{id:id('p'),name:'Продукт '+n,synonyms:'',unit:pick([0,55.5]),est:R()<.5,kcal:num(900),p:num(30,100),f:num(30,100),c:num(30,100),...(R()<.3?{abv:num(50)}:{})},before:null}];
     else if(t<.4)o.add=[{id:o.id+'.0',pid:pick([...local.products,...local.dishes]).id,g:num(300),at}];
-    else if(t<.5)o.products=[{value:{...p,kcal:num(900),est:false},before:c.version(p)}];
+    else if(t<.5)o.products=[{value:{...p,kcal:num(900),est:false,abv:pick([0,12.5])},before:c.version(p)}];
     else if(t<.6&&e)o.entry={id:e.id,g:num(300),at,before:c.version(e)};
     else if(t<.65&&e)o.entry={id:e.id,remove:true,before:c.version(e)};
     else if(t<.75)o.dish={id:id('dish-'),name:'Блюдо',total:num(2000)+500,at,parts:parts()};

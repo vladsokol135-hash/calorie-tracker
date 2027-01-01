@@ -37,7 +37,8 @@ function shapeItem(p){
  need(validId(p.id)&&!p.id.startsWith('dish-'),'Некорректный код продукта.');
  const s=String(p.synonyms||'').trim();
  need(s.length<=1500&&(!p.unit||numberOk(p.unit)),'Проверь синонимы и вес порции.');
- return {id:p.id,name:p.name.trim(),synonyms:s,unit:p.unit||0,est:!!p.est,...mapN(k=>p[k])};
+ need(!p.abv||numberOk(p.abv,100),'Крепость должна быть от 0 до 100 %.');
+ return {id:p.id,name:p.name.trim(),synonyms:s,unit:p.unit||0,est:!!p.est,...mapN(k=>p[k]),...(p.abv?{abv:p.abv}:{})};
 }
 function expect(current,expected){
  need(current&&version(current)===expected,'Запись изменилась на другом устройстве. Проверь синхронизацию.');
@@ -54,7 +55,7 @@ function apply(db,op){
    for(const r of db.log)if(r.pid===p.id||(!r.pid&&r.name===old.name)){
     Object.assign(r,{name:p.name,pid:p.id,est:p.est},differ(old,p)?per(p,r.g):{});
    }
-   Object.assign(old,p);
+   Object.assign(old,p);if(edit.value.abv===0)delete old.abv;
   } else db.products.push(p);
  }
  if(op.remove){
@@ -141,7 +142,7 @@ function promptForMeal_(text, products, audio) {
     '{"product_id": "id продукта из базы или null, если подходящего нет", ' +
     '"name": "название как сказано", "quantity": число, "unit": "шт|г|мл|порция", ' +
     '"grams_per_unit": число или null, ' +
-    '"estimate": null или объект {"name": "...", "kcal": число, "p": число, "f": число, "c": число, "unit_grams": число или null}}. ' +
+    '"estimate": null или объект {"name": "...", "kcal": число, "p": число, "f": число, "c": число, "unit_grams": число или null, "abv": число или null}}. ' +
     'Если человек сам назвал вес одной штуки или порции (например, "три тарелки по 50 грамм" или ' +
     '"два яйца по 60 г"), укажи этот вес в grams_per_unit, а quantity оставь числом штук или порций ' +
     '(3 и 2). Если вес штуки или порции не назван, grams_per_unit = null. ' +
@@ -151,7 +152,8 @@ function promptForMeal_(text, products, audio) {
     'Если подходящего продукта в базе нет, product_id = null, а в estimate дай примерную оценку на 100 г ' +
     'продукта в том виде, в каком его едят: kcal (ккал), p (белки), f (жиры), c (углеводы); ' +
     'name — короткое общее название в именительном падеже с заглавной буквы; unit_grams — типичный вес ' +
-    'одной штуки или порции в граммах (или null, если у продукта нет понятной штуки). ' +
+    'одной штуки или порции в граммах (или null, если у продукта нет понятной штуки); ' +
+    'abv — крепость в объёмных процентах для алкогольных напитков, для остальных null. ' +
     'ВАЖНО про состояние продукта. Если в базе есть несколько вариантов одного продукта в разных ' +
     'состояниях (варёный, сухой, сырой, жареный и т.п.), выбирай тот, который назвал человек. ' +
     'Если состояние не названо, выбирай то, в котором продукт обычно едят и взвешивают на тарелке ' +
@@ -209,7 +211,7 @@ function parseMeal_(raw, fallbackText, service) {
         quantity: positive(it.quantity),
         unit: ['шт','г','мл','порция'].includes(it.unit) ? it.unit : 'г',
         grams_per_unit: positive(it.grams_per_unit),
-        estimate: e && {name: typeof e.name === 'string' ? e.name : '', unit_grams: positive(e.unit_grams),
+        estimate: e && {name: typeof e.name === 'string' ? e.name : '', unit_grams: positive(e.unit_grams), abv: positive(e.abv),
           kcal: number(e.kcal), p: number(e.p), f: number(e.f), c: number(e.c)}
       };
     });
@@ -287,7 +289,7 @@ function testDeepSeek() {
 
 // Первичная настройка. Ключи и пароль хранятся только в свойствах скрипта.
 const SCHEMA={
- Products:['ID','Название','Синонимы','Ккал','Б','Ж','У','Вес порции','Статус'],
+ Products:['ID','Название','Синонимы','Ккал','Б','Ж','У','Вес порции','Статус','Крепость, %'],
  Log:['Дата','Продукт','Граммы','Ккал','Б','Ж','У','Источник','ID продукта','EntryID'],
  Weight:['Дата','Вес','WeightID'],
  Dishes:['DishID','Блюдо','Дата','Выход','Остаток','В архиве','Ккал','Б','Ж','У'],
@@ -300,6 +302,22 @@ function target_(){
 function locked_(fn){
  const lock=LockService.getScriptLock();lock.waitLock(25000);
  try{return fn()}finally{lock.releaseLock()}
+}
+// Столбец крепости добавился в версии 2.6. Если место занято личными данными, сдвигаем их вправо.
+function strengthColumn_(ss){
+ const sh=ss.getSheetByName('Products'),n=SCHEMA.Products.length,title=SCHEMA.Products[n-1];
+ if(sh.getMaxColumns()<n)sh.insertColumnsAfter(sh.getMaxColumns(),n-sh.getMaxColumns());
+ const values=sh.getRange(1,n,Math.max(1,sh.getLastRow()),1).getValues().flat();
+ if(values[0]===title)return;
+ if(values.some(v=>v!==''))sh.insertColumnsAfter(n-1,1);
+ sh.getRange(1,n).setValue(title);
+ SpreadsheetApp.flush();
+}
+function upgrade_(cfg){
+ if(cfg.strength)return;
+ strengthColumn_(SpreadsheetApp.openById(cfg.id));
+ cfg.strength=true;
+ PropertiesService.getScriptProperties().setProperty('TRACKER_V2',JSON.stringify(cfg));
 }
 function setupTracker(){
  return locked_(()=>{
@@ -337,12 +355,13 @@ function setupTracker(){
     }
    }
   }
+  strengthColumn_(ss);
   const st=ss.getSheetByName('Settings')||ss.insertSheet('Settings');conf.Settings=st.getSheetId();
   if(!st.getLastRow())st.getRange(1,1,4,2).setValues([['норма ккал',2000],['белки, г',110],['жиры, г',65],['углеводы, г',220]]);
   SpreadsheetApp.flush();
   const prev=JSON.parse(props.getProperty('TRACKER_V2')||'null');
   const source=prev&&prev.id===id&&prev.source&&prev.sheets.TrackerSync===conf.TrackerSync?prev.source:Utilities.getUuid();
-  const cfg={id,sheets:conf,source};
+  const cfg={id,sheets:conf,source,strength:true};
   const all=readData_(cfg,false).db;
   props.setProperty('TRACKER_V2',JSON.stringify(cfg));
   console.log('Готово. Продуктов '+all.products.length+', записей '+all.log.length+'.');
@@ -381,7 +400,7 @@ function readData_(cfg,fast){
   return items;
  }
  db.weights=take('Weight',2,0,(r,id)=>({id,at:fromDate_(r[0]),kg:num_(r[1])}));
- db.products=take('Products',0,1,(r,id)=>({id,name:str_(r[1]),synonyms:str_(r[2]),...n4_(r,3),unit:num_(r[7]),est:r[8]==='оценка'}));
+ db.products=take('Products',0,1,(r,id)=>({id,name:str_(r[1]),synonyms:str_(r[2]),...n4_(r,3),unit:num_(r[7]),est:r[8]==='оценка',...(num_(r[9])>0&&num_(r[9])<=100?{abv:num_(r[9])}:{})}));
  const saveIds=()=>{if(heal.length)Sheets.Spreadsheets.batchUpdate({requests:heal},cfg.id)};
  if(fast){saveIds();return {db,pos}}
  db.log=take('Log',9,0,(r,id)=>({id,at:fromDate_(r[0]),name:str_(r[1]),g:num_(r[2]),...n4_(r,3),est:r[7]==='оценка',pid:str_(r[8])}));
@@ -432,7 +451,7 @@ function changes_(cfg,state,ops){
   append(name,newRows);
  }
  const vals=p=>K.map(k=>p[k]);
- update('Products',db.products,p=>[p.id,p.name,p.synonyms,...vals(p),p.unit||'',p.est?'оценка':'подтверждён']);
+ update('Products',db.products,p=>[p.id,p.name,p.synonyms,...vals(p),p.unit||'',p.est?'оценка':'подтверждён',p.abv||'']);
  update('Log',db.log,r=>[{at:r.at},r.name,r.g,...vals(r),r.est?'оценка':'база',r.pid,r.id]);
  update('Weight',db.weights,r=>[{at:r.at},r.kg,r.id]);
  update('Dishes',db.dishes,d=>[d.id,d.name,{at:d.at},d.total,d.left,d.closed,...vals(d)]);
@@ -480,7 +499,7 @@ function doPost(e){
   const cfg=JSON.parse(props.getProperty('TRACKER_V2')||'null');
   need(cfg&&cfg.id===target_(),'Сначала выполни setupTracker в Apps Script.');
   if(input.source&&input.source!==cfg.source)return json_({ok:false,otherSource:true,error:'Скрипт подключён к другой таблице. Проверь SHEET_ID. Локальная очередь сохранена.'});
-  if(input.action==='sync2'||input.action==='sync24')return json_({...locked_(()=>sync_(cfg,input)),source:cfg.source,features:['dishEdit']});
+  if(input.action==='sync2'||input.action==='sync24')return json_({...locked_(()=>{upgrade_(cfg);return sync_(cfg,input)}),source:cfg.source,features:['dishEdit','abv']});
   if(input.action==='recognize2'){
    need(input.text||input.audio,'Нужен текст или запись.');
    const result=recognizeMeal_(input.text||'',(input.catalog||[]).map(p=>({id:p.id,name:p.name,synonyms:p.synonyms})),input.audio);
@@ -490,4 +509,4 @@ function doPost(e){
  }catch(err){return json_({ok:false,error:String(err.message||err)})}
 }
 
-// КОНЕЦ ФАЙЛА · Green Tracker 2.5.0
+// КОНЕЦ ФАЙЛА · Green Tracker 2.6.0
