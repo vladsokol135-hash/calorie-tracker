@@ -144,6 +144,10 @@ test('приложение',opt,async t=>{
   for(const [x,want,prefs] of [[{},100],[{kcal:1500},100],[{kcal:2000},100],[{kcal:1499},80],[{kcal:2001},80],[{p:109},80],[{ultra:21},80],[{sugar:51},80],[{fiber:24},80],[{kcal:900},40],
    [{alc:15},70],[{alc:20,fiber:10},52],[{alc:200},20],[{ultra:null,sugar:null,fiber:null},100],[{fiber:10},100,{fiber:10}],[{alc:20},100,{alcFree:20}],[{fiber:0},89,{ptKcal:100}],[{fiber:0},100,{ptFiber:0}],[{sugar:30},80,{sugar:25}]])
    assert.equal(await score(x,prefs),want,JSON.stringify([x,prefs]));
+  const states=(x,live)=>p.evaluate(([x,live])=>scoreOf({kcal:1900,p:110,ultra:10,sugar:30,fiber:25,alc:0,...x},live).parts.map(x=>x.state).join(' '),[x,live]);
+  assert.equal(await states({},true),'ok ok ok ok ok ok');assert.equal(await states({kcal:1200,p:50,fiber:5},true),'wait wait wait ok ok ok');assert.equal(await states({kcal:1200,p:50,fiber:5},false),'bad bad bad ok ok ok');
+  assert.equal(await states({kcal:2100,sugar:60,ultra:30,alc:10},true),'bad ok ok bad bad bad');assert.equal(await states({kcal:300,ultra:80,sugar:60},true),'wait ok ok wait bad ok');assert.equal(await states({kcal:300,ultra:80},false),'bad ok ok bad wait ok');assert.equal(await states({fiber:null,sugar:null},true),'ok ok none ok none ok');
+  assert.match(await p.innerText('#scoreCard'),/Пока нет записей/);assert.equal(await p.locator('#scoreCard .bar').count(),3);assert.match(await p.innerText('#scoreCard .avoid'),/Без алкоголя/);
   await say(p,'банан 150 г');await p.click('#scoreCard button');assert.match(await p.innerText('#dialog'),/Мало данных о продуктах/);await p.click('#scoreRules');
   await p.fill('#set_kcalMin','120');await p.click('#saveBtn');assert.match(await p.innerText('#scoreError'),/Нижняя граница/);
   await p.fill('#set_kcalMin','5');await p.fill('#set_ptProtein','0');await p.click('#saveBtn');await closed(p);await idle(p);
