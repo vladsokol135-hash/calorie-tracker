@@ -185,7 +185,7 @@ summary{cursor:pointer;font-size:14px;color:var(--green);padding:10px 0}
 #suggest .prodRow b{overflow-wrap:anywhere}
 td:not(:first-child){padding-inline:1.5px}
 td:last-child{padding-right:4px}
-@media(max-width:370px){.step{max-width:155px}.step button{min-width:34px}#cal small{font-size:11.5px}#mac{gap:10px;padding-inline:5px}#mac .used{font-size:10.5px;letter-spacing:-.2px;gap:2px}.goals{column-gap:4px}.goals>div+div{padding-left:4px}.goals button{gap:5px;padding-inline:3px;font-size:12.5px}.goals .bar{min-width:22px}table{font-size:11.7px}.ai{font-size:10px}}
+@media(max-width:370px){.step{max-width:155px}.step button{min-width:34px}#cal small{font-size:11.5px}#mac{gap:10px;padding-inline:5px}#mac .used{font-size:10.5px;letter-spacing:-.2px;gap:2px}table{font-size:11.7px}.ai{font-size:10px}}
 .ingredients{font-size:clamp(11.5px,3.2vw,13px);margin:0 0 9px}
 .ingredients td:first-child,.ingredients th:first-child{padding-left:0;width:31%}
 .ingredients td:nth-child(2),.ingredients th:nth-child(2){width:19%;padding-inline:3px}
@@ -506,10 +506,11 @@ td:last-child{padding-right:4px}
 .scoreCard{padding:8px 11px;margin:0 0 8px}
 .scoreHead{display:flex;align-items:center}.scoreHead .total{display:flex;align-items:center;gap:11px;flex:1;text-align:left;font-size:15.5px;font-weight:700;padding:2px;border-radius:12px}.scoreMore{min-height:44px;padding:0 3px;font-size:13px;color:var(--muted)}
 .scoreTop>span{flex:1;min-width:0}.ring{width:60px;height:60px;flex:none;fill:none;stroke:#e5efe9;stroke-width:7}.ring text{stroke:none;font-weight:750;font-size:20px;text-anchor:middle}.scoreCard .ring{width:44px;height:44px}.scoreCard .ring text{font-size:23px}
-.goals{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:8px;margin-top:4px}.goals>div+div{border-left:1px solid var(--line);padding-left:8px}
-.goals button{display:flex;align-items:center;gap:7px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.scoreCard button[aria-pressed=true]{background:#e2f4ec}
-.goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:5.2em}.goals .bar{flex:1;min-width:28px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
-.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .get .goalMark{margin-left:auto}
+.goals{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:5px;margin-top:4px}.goals>div+div{border-left:1px solid var(--line);padding-left:5px}
+.goals button{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.scoreCard button[aria-pressed=true]{background:#e2f4ec}
+.goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:4.9em}.goals .bar{flex:1;min-width:20px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
+.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .goalMark{margin-left:auto}.goalIcon{width:19px;height:19px;flex:none;color:#5d7a6e}
+@media(max-width:370px){.goals{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:3px}.goals>div+div{padding-left:3px}.goals button{gap:4px;padding-inline:3px;font-size:12.5px}.goalIcon{width:17px;height:17px}.goals .bar{min-width:14px}}
 .scoreTop{display:flex;align-items:center;gap:14px;margin-bottom:4px}.scoreTop b{font-size:16px}.scoreTop small,.scoreRow small{display:block;color:var(--muted)}
 .scoreRow{padding:9px 0;border-bottom:1px solid var(--line)}.scoreRow>div{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
 .scoreSet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.scoreSet>b,.scoreSet>p{grid-column:1/-1;margin:0}.scoreSet.two{grid-template-columns:1fr 1fr}
@@ -979,7 +980,7 @@ function catalogProductRow(p){
   (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+(p.abv?'<span class="mass">'+fmt(p.abv)+' %</span>':'')+'</span></span>'+icon('edit')+'</button>';
 }
 
-const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#7144af','#f2ecfc'],['Алкоголь','г','#8a3a68','#f8e8f1'],['Добавленный сахар','г','#96600a','#fdf1d9'],['Ультрапереработанное','%','#4a5aa8','#eaedfa'],['Клетчатка','г','#4d7a1f','#eaf4dd'],['Оценка питания','б.','#087555','#e2f4ec']];
+const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#7144af','#f2ecfc'],['Алкоголь','г','#c32e37','#fdeaeb'],['Добавленный сахар','г','#087555','#e2f4ec'],['Ультрапереработанное','%','#087555','#e2f4ec'],['Клетчатка','г','#087555','#e2f4ec'],['Оценка питания','б.','#087555','#e2f4ec']];
 // Алкоголь считаем в граммах чистого спирта. Миллилитры напитка в дневнике записаны как граммы.
 const ALC=4,SUGAR=5,ULTRA=6,FIBER=7,SCORE=8,metricKeys=[...K,'alc','sugar','ultra','fiber','score'];
 const has=name=>localDemo||!!cache.features?.includes(name);
@@ -1021,7 +1022,7 @@ function scoreOf(b,live=false){
 const extraGoal=k=>k===ALC||k===SCORE?0:prefs()[metricKeys[k]];
 // У этих показателей цель — не меньше, у остальных — не больше.
 const atLeast=k=>k===1||k===FIBER;
-const levelNames=['Простое','Обработанное','Ультра'],levelColors=['#58ad8a','#e9bf57','#e0565f'];
+const levelNames=['Простое','Обработанное','Ультра'],levelColors=['#399c77','#a5d0bc','#df4a55'];
 const spirit=(g,abv)=>g*(abv||0)*.789/100;
 const limited=k=>[0,SUGAR,ULTRA].includes(k);
 const isOver=(k,v,goal)=>limited(k)&&v>goal;
@@ -1084,14 +1085,17 @@ function aggregate(){
   bucket.score=scoreOf(bucket).total;
  }
 }
+// Съедено больше нормы: до неё полоска зелёная, дальше красная. Недобор бледный, алкоголь сверх нормы целиком красный.
+const partOver=x=>x.line>0&&x.value>x.line&&(x.group==='avoid'||x.id==='kcal');
+const partColor=x=>x.state==='ok'||partOver(x)||x.group==='avoid'&&x.state==='wait'?calm:x.group==='avoid'?alarm:pale;
 // График под свайпом: оценка за 7 дней или одно её условие.
 let weekGoal='';
 function weekPoint(date,id){
  const b=dates.get(date);if(!b)return {date,value:null};
  const s=scoreOf(b,date===today());
- if(!id)return {date,value:s.total,color:scoreColor(s.total),ink:scoreInk(s.total)};
+ if(!id)return {date,value:s.total,color:calm,ink:calmInk};
  const x=s.parts.find(x=>x.id===id);
- return {date,value:x.value??null,color:stateColor[x.state],ink:x.state==='bad'?'#c32e37':x.state==='ok'?'#087555':'var(--muted)',unit:x.unit};
+ return {date,value:x.value??null,color:partColor(x),limit:partOver(x)?100*x.line/x.value:0,ink:x.state==='bad'?alarmInk:x.state==='ok'?calmInk:'var(--muted)',unit:x.unit};
 }
 function drawWeek(){
  // Без нового скрипта оценки нет, остаются калории. Условие могли отключить в настройках.
@@ -1102,9 +1106,9 @@ function drawWeek(){
  const line=goal?.line||0,top=id?Math.max(line,...points.map(p=>p.value||0))*1.11||1:100;
  $('title').textContent=(goal?goal.short:'Оценка')+' · 7 дней';$('goal').textContent=goal?'Норма '+goal.rule:'';
  $('bars').style.setProperty('--top',76*(1-line/top)+'px');
- $('bars').innerHTML=(line?'<span class="line"></span>':'')+points.map(({date,value:v,color,ink,unit})=>{
+ $('bars').innerHTML=(line?'<span class="line"></span>':'')+points.map(({date,value:v,color,limit,ink,unit})=>{
   const text=v===null?'–':id==='kcal'?String(v):fmt(v>=100?Math.round(v):v);
-  return '<button aria-pressed="'+(date===day)+'" class="col'+(date===day?' chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+', '+(v===null?'нет данных':text+(unit||' из 100'))+'"><span'+(v===null?'':' style="color:'+ink+'"')+'>'+text+'</span><span class="shaft"><i style="height:'+(v||0)/top*100+'%;background:'+color+'"></i></span><small>'+ruDay(date,{weekday:'short',day:'numeric'}).replace(/^[а-яё]/,x=>x.toUpperCase())+'</small></button>';
+  return '<button aria-pressed="'+(date===day)+'" class="col'+(date===day?' chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+', '+(v===null?'нет данных':text+(unit||' из 100'))+'"><span'+(v===null?'':' style="color:'+ink+'"')+'>'+text+'</span><span class="shaft"><i style="height:'+(v||0)/top*100+'%;background:'+(limit?'linear-gradient(to top,'+color+' '+limit+'%,'+alarm+' 0)':color)+'"></i></span><small>'+ruDay(date,{weekday:'short',day:'numeric'}).replace(/^[а-яё]/,x=>x.toUpperCase())+'</small></button>';
  }).join('');
  highlight();
 }
@@ -1278,11 +1282,15 @@ function chooseRange(){
 // У недельных точек единицы те же, что у дневной цели.
 const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
 const isSuccess=(amount,k,goal)=>k===ALC?amount===0:k===SCORE?amount>=75:atLeast(k)?amount>=goal:amount<=goal;
-const statColors=['#399c77','#5892d0','#dc9439','#9b7bd4','#b25c8d','#d99a2b','#7584cf','#7fae45','#399c77'];
-// Цвет оценки: от 75 хорошо, от 50 средне, ниже плохо.
-const scoreColor=v=>v>=75?'#399c77':v>=50?'#e0a93a':'#df4a55',scoreInk=v=>v>=75?'#087555':v>=50?'#8f6000':'#c32e37';
-const barPaint=(k,v,goal)=>k===SCORE?scoreColor(v):isOver(k,v,goal)?'#df4a55':statColors[k];
-const barInk=(k,v,goal)=>k===SCORE?scoreInk(v):isOver(k,v,goal)?'#c32e37':meta[k][2];
+const statColors=['#399c77','#5892d0','#dc9439','#9b7bd4','#df4a55','#399c77','#399c77','#399c77','#399c77'];
+// Свои цвета есть только у белков, жиров и углеводов. Всё остальное зелёное, красным — лишь то, что вышло за норму, и алкоголь.
+const calm='#399c77',calmInk='#087555',pale='#a5d0bc',alarm='#df4a55',alarmInk='#c32e37';
+const barInk=(k,v,goal)=>k===ALC&&!v?calmInk:isOver(k,v,goal)?alarmInk:meta[k][2];
+// Столбик от base вверх до top. Часть выше нормы (limit) красная.
+function barSVG(x,top,width,base,radius,color,limit=null,over=alarm){
+ const rect='<rect x="'+coord(x)+'" y="'+top+'" width="'+coord(width)+'" height="'+coord(base-top)+'" rx="'+coord(radius)+'" fill="'+(limit===null?color:over)+'"/>';
+ return limit===null?rect:rect+'<path fill="'+color+'" d="M'+coord(x)+' '+limit+'h'+coord(width)+'V'+coord(base-radius)+'q0 '+coord(radius)+' '+coord(-radius)+' '+coord(radius)+'h'+coord(2*radius-width)+'q'+coord(-radius)+' 0 '+coord(-radius)+' '+coord(-radius)+'Z"/>';
+}
 const statMonth=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
 const statDow=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
 function shortDay(d){return +d.slice(8)+' '+statMonth[+d.slice(5,7)-1]}
@@ -1398,8 +1406,8 @@ function trendSVG(model){
  if(bars){
   points.forEach(({amount:v},j)=>{
    if(v===null){s+=svText('–',x(j),168,14,muted,500,'middle');return}
-   const yy=y(v),color=barPaint(k,v,goal);
-   s+='<rect x="'+coord(x(j)-barWidth/2)+'" y="'+yy+'" width="'+barWidth+'" height="'+(baseY-yy)+'" rx="4" fill="'+color+'" opacity=".94"/>';
+   const yy=y(v);
+   if(v)s+=barSVG(x(j)-barWidth/2,yy,barWidth,baseY,Math.min(4,barWidth/3,(baseY-yy)/2),paint,high(v)?gy:null);
    if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,barInk(k,v,goal),660,'middle');
   });
  }else{
@@ -1418,7 +1426,7 @@ function trendSVG(model){
     s+=svPath(d,accent,sw,edges);
     if(limited(k))s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip'+k+')"');
    }
-   if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,k===SCORE?scoreColor(points[j].amount):high(points[j].amount)?danger:accent);
+   if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:accent);
    a=b+1;
   }
  }
@@ -1449,7 +1457,7 @@ function marker(model,i){
   s+='<rect x="'+bx+'" y="7" width="'+w+'" height="23" rx="7" fill="'+c+'"/>'+svText(label,bx+w/2,23,13,'white',650,'middle');
  }
  if(v!==null){
-  if(bars)s+='<rect x="'+coord(xx-barWidth/2)+'" y="'+y(v)+'" width="'+barWidth+'" height="'+(baseY-y(v))+'" rx="4" fill="'+c+'"/>';
+  if(bars){if(v)s+=barSVG(xx-barWidth/2,y(v),barWidth,baseY,Math.min(4,barWidth/3,(baseY-y(v))/2),meta[k][2],isOver(k,v,goal)?y(goal):null,alarmInk)}
   else s+=svDot(xx,y(v),5.3,c,2.1);
  }
  if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,weightColor,2);
@@ -1495,9 +1503,11 @@ const chartBack=c=>c===mainChart?'':'<button class="link" id="backToChart">‹ �
 const bindBack=c=>{if($('backToChart'))$('backToChart').onclick=()=>openDetail(c.model.k)};
 function ring(v){
  const r=27,len=2*Math.PI*r;
- return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'"/>'+(v?'<circle cx="32" cy="32" r="'+r+'" style="stroke:'+scoreColor(v)+'" stroke-linecap="round" stroke-dasharray="'+coord(len*v/100)+' '+coord(len)+'" transform="rotate(-90 32 32)"/>':'')+'<text x="32" y="39" fill="'+(v===null?'#597267':scoreInk(v))+'">'+(v??'—')+'</text></svg>';
+ return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'"/>'+(v?'<circle cx="32" cy="32" r="'+r+'" style="stroke:'+calmInk+'" stroke-linecap="round" stroke-dasharray="'+coord(len*v/100)+' '+coord(len)+'" transform="rotate(-90 32 32)"/>':'')+'<text x="32" y="39" fill="'+(v===null?'#597267':calmInk)+'">'+(v??'—')+'</text></svg>';
 }
-const stateColor={ok:'#399c77',bad:'#df4a55',wait:'#8fc3ab',none:'#b9c6c0'};
+const stateColor={ok:calm,bad:alarm};
+const goalIcons={kcal:'M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.3 2 2.5C10.5 8.5 11 5.5 12 3Z',p:'M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3ZM9 13a3 3 0 0 0 3 3',fiber:'M5.5 18C4 10 9 5 20 4c0 10-4 15-12 14M5 21c1-5 4-8 8-10',
+ ultra:'M4 10.5a8 6 0 0 1 16 0ZM4 14.3h16M5 18h14a3 3 0 0 1-3 2.5H8A3 3 0 0 1 5 18Z',sugar:'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM8.3 10.5 4 7.5v9l4.3-3M15.7 10.5 20 7.5v9l-4.3-3',alc:'M7 3h10l-.7 6a4.3 4.3 0 0 1-8.6 0ZM12 13.5v7M8.5 20.5h7'};
 const stateName={ok:'выполнено',bad:'не выполнено',wait:'ещё не выполнено',none:'нет данных'};
 function goalMark(state){
  const empty=state==='wait'||state==='none';
@@ -1519,9 +1529,11 @@ function drawScore(){
  const live=day===today(),data=dates.get(day),b=canNutri()?data||(live?emptyDay:null):null;
  if(!b){$('scoreCard').innerHTML='';return}
  const s=scoreOf(b,live),total=data?s.total:null;
- const row=x=>'<button data-goal="'+x.id+'" aria-controls="above">'+(x.group==='get'?
-  '<span class="name">'+x.name+'</span>'+(x.fill==null?'':'<span class="bar"><i style="width:'+Math.min(100,x.fill)+'%;background:'+stateColor[x.state]+'"></i></span>')+goalMark(x.state):
-  goalMark(x.state)+'<span class="name"'+(x.state==='bad'?' style="color:#c32e37"':'')+'>'+x.name+'</span>')+'</button>';
+ const row=x=>{
+  const limit=partOver(x)?100*x.line/x.value:0,color=partColor(x);
+  return '<button data-goal="'+x.id+'" aria-controls="above"><svg class="goalIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(goalIcons[x.id]||'')+'"/></svg><span class="name">'+x.name+'</span>'+
+  (x.fill==null?'':'<span class="bar"><i style="width:'+Math.min(100,x.fill)+'%;background:'+(limit?'linear-gradient(to right,'+color+' '+limit+'%,'+alarm+' 0)':color)+'"></i></span>')+goalMark(x.state)+'</button>';
+ };
  $('scoreCard').innerHTML='<div class="card scoreCard"><div class="scoreHead"><button class="total" data-goal="" aria-controls="above" aria-label="Оценка дня '+(total??'неизвестна')+'. Показать за 7 дней">'+ring(total)+'<span>'+(live?'Оценка дня':'Оценка · '+shortDay(day))+'</span></button><button id="scoreMore" class="scoreMore">Подробнее ›</button></div><div class="goals">'+
  ['get','avoid'].map(id=>{const rows=s.parts.filter(x=>x.group===id);return rows.length?'<div class="'+id+'">'+rows.map(row).join('')+'</div>':''}).join('')+'</div></div>';
 }
@@ -1687,7 +1699,7 @@ function miniSVG(m){
  if(goal)s+=svPath('M'+L+' '+y(goal)+'H'+(W-L),c,1.2,'stroke-dasharray="4 4" opacity=".75"');
  const label=(v,i)=>'<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-(m.bars||v===null?6:9),n>7?11:12,v===null?muted:barInk(k,v,goal),650,'middle')+'</g>';
  if(m.bars)points.forEach(({amount:v},i)=>{
-  if(v)s+='<rect x="'+coord(x(i)-width/2)+'" y="'+y(v)+'" width="'+coord(width)+'" height="'+coord(base-y(v))+'" rx="'+coord(Math.min(4,width/3))+'" fill="'+barPaint(k,v,goal)+'"/>';
+  if(v)s+=barSVG(x(i)-width/2,y(v),width,base,Math.min(4,width/3,(base-y(v))/2),statColors[k],isOver(k,v,goal)?y(goal):null);
  });
  else{
   // Как на большом графике: от 30 дней линия, пропуски остаются разрывами.
@@ -1701,7 +1713,7 @@ function miniSVG(m){
     s+='<path fill="url(#'+id+')" d="'+d+'L'+coord(x(b))+' '+base+'H'+coord(x(a))+'Z"/>'+svPath(d,line,sw,edges);
     if(red)s+=svPath(d,'#df4a55',sw,edges+' clip-path="url(#'+id+'c)"');
    }
-   if(a===b||n<=16)for(let j=a;j<=b;j++){const v=points[j].amount;s+=svDot(coord(x(j)),y(v),3.6,k===SCORE?scoreColor(v):isOver(k,v,goal)?'#df4a55':meta[k][2],1.4)}
+   if(a===b||n<=16)for(let j=a;j<=b;j++){const v=points[j].amount;s+=svDot(coord(x(j)),y(v),3.6,isOver(k,v,goal)?alarm:meta[k][2],1.4)}
    a=b+1;
   }
  }
@@ -1718,7 +1730,7 @@ function extraCards(){
  const any=f=>db.products.some(f),cards=[];let html='';
  const miniCard=k=>{
   const m=extraModel(k),s=extraSummary(m),part=coverage(m).part;
-  return '<button class="card mini" data-extra="'+k+'" style="--pick:'+(k===SCORE&&m.average!==null?scoreInk(m.average):meta[k][2])+'" aria-label="'+meta[k][0]+', '+s.value+' '+s.note+'. Открыть подробности"><span class="miniTop"><b>'+meta[k][0]+' <i>›</i></b><span><strong>'+s.value+'</strong> '+s.note+'</span></span>'+miniSVG(m)+
+  return '<button class="card mini" data-extra="'+k+'" style="--pick:'+(k===ALC&&!m.average?calmInk:meta[k][2])+'" aria-label="'+meta[k][0]+', '+s.value+' '+s.note+'. Открыть подробности"><span class="miniTop"><b>'+meta[k][0]+' <i>›</i></b><span><strong>'+s.value+'</strong> '+s.note+'</span></span>'+miniSVG(m)+
   (part<.95?'<small>Нет данных для '+Math.round(100-100*part)+'% калорий</small>':'')+'</button>';
  };
  $('scoreStat').innerHTML='';

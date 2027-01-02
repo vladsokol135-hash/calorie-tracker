@@ -162,6 +162,7 @@ test('приложение',opt,async t=>{
   await p.click('#grip');await p.waitForFunction(()=>opened());assert.equal(await title(),'Оценка · 7 дней');assert.equal(await p.locator('#bars .line').count(),0);
   await p.click('[data-goal="alc"]');assert.equal(await title(),'Алкоголь · 7 дней');assert.match(await p.innerText('#bars .col:nth-last-child(2)'),/^20/);assert.equal(await p.getAttribute('[data-goal="alc"]','aria-pressed'),'true');
   await p.click('[data-goal="sugar"]');assert.equal(await p.innerText('#goal'),'Норма до 50 г');assert.equal(await p.locator('#bars .line').count(),1);assert.match(await p.innerText('#bars .col:nth-last-child(2)'),/^70/);
+  assert.match(await p.getAttribute('#bars .col:nth-last-child(2) i','style'),/linear-gradient/);
   await p.click('[data-goal="sugar"]');assert.equal(await title(),'Оценка · 7 дней');
   await p.click('#bars .col:nth-last-child(2)');assert.equal(await p.innerText('#today'),'Дневник');assert.match(await p.innerText('#scoreCard .total'),/Оценка · \d+/);
   await p.click('#close');await p.waitForFunction(()=>!opened());await p.click('[data-goal="p"]');await p.waitForFunction(()=>opened());assert.equal(await title(),'Белок · 7 дней');
