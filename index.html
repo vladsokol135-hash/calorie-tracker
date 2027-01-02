@@ -9,7 +9,7 @@
 <title>Калории · Дневник</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#eff7f1;--ink:#142c26;--muted:#526f64;--line:#dfebe4;--green:#087555;--cal:#087555;--p:#2165b1;--f:#a65c04;--c:#00826e;--pick:var(--cal);--light:#e2f4ec;--sh:0 2px 7px #143e2d0b}
+:root{--bg:#eff7f1;--ink:#142c26;--muted:#526f64;--line:#dfebe4;--green:#087555;--cal:#087555;--p:#2165b1;--f:#a65c04;--c:#7144af;--pick:var(--cal);--light:#e2f4ec;--sh:0 2px 7px #143e2d0b}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior-y:none}
 body{background:#dceee3;color:var(--ink);font:15px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
@@ -33,29 +33,23 @@ header button:last-child{min-width:34px}
 #chart{padding:10px 10px 12px}
 #chart .top{display:flex;align-items:center;gap:7px;padding-left:4px;min-height:34px}
 #chart b{font-size:15px}
-#goal{margin-left:auto;color:var(--pick);font-size:12px;font-weight:600}
+#goal{margin-left:auto;color:var(--muted);font-size:12px;font-weight:600}
 #close{display:grid;place-items:center;width:36px;height:35px;background:var(--bg);border-radius:12px;color:var(--green)}
 #close svg{width:17px}
 #bars{display:grid;grid-template-columns:repeat(7,1fr);position:relative;margin-top:9px}
-#bars:before{content:"";position:absolute;left:0;right:0;top:calc(20px + var(--goal));border-top:1.5px dashed var(--pick);opacity:.5}
 .col{position:relative;text-align:center;font-size:12px;line-height:20px;font-weight:600}
 .col .shaft{height:76px;display:flex;justify-content:center;align-items:end}
-.col i{background:var(--pick);display:block;max-width:27px;width:52%;border-radius:5px 5px 2px 2px;opacity:.83}
+.col i{display:block;max-width:27px;width:52%;border-radius:5px 5px 2px 2px}
 .col small{display:block;color:var(--muted);font-weight:500;font-size:11.5px;padding-top:4px;white-space:nowrap}
-.col:last-child,.col:last-child small{color:var(--pick);font-weight:700}
-.col:last-child i{background:repeating-linear-gradient(-45deg,var(--pick) 0 2px,var(--light) 2px 5px)}
-.summary{padding:5px}
-#cal{display:flex;align-items:center;gap:7px;width:100%;padding:5px 8px;text-align:left;border-radius:12px}
+#cal{display:flex;align-items:center;gap:7px;padding:5px 6px}
 #cal b{font-size:20px;letter-spacing:-.4px;white-space:nowrap}#cal small{font-size:12.5px;color:var(--muted);font-weight:500;white-space:nowrap}#cal .norm{height:9px}
 .norm{position:relative;display:block;flex:1;min-width:0;height:6px}.norm>span{display:flex;height:100%;border-radius:5px;overflow:hidden;background:#e5efe9}.norm u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#16392c}
 .track{height:6px;display:block;background:#e3eee8;overflow:hidden;border-radius:8px;margin-top:8px}
 
 .track i{height:100%;display:block;border-radius:8px;background:var(--fill)}
-#mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
-#mac button{min-width:0;padding:5px 6px 9px;text-align:left;border-radius:11px;font-weight:400}
+#mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:4px 6px 11px;border-bottom:1px solid var(--line);margin-bottom:2px}#mac>div{min-width:0}
 #mac .used{display:flex;justify-content:space-between;gap:2px;font-size:11.5px;letter-spacing:-.15px;color:var(--muted);margin-bottom:5px;white-space:nowrap}
-.summary button[aria-expanded=true]{background:var(--light)}
-#log{margin-top:14px;padding:5px 8px}
+#log{margin-top:0;padding:5px 8px}
 table{width:100%;border-spacing:0;table-layout:fixed;font-size:clamp(12px,3.34vw,14px);text-align:right}
 th,td{height:45px;padding:4px 4px;border-bottom:1px solid var(--line);font-weight:520;line-height:1.25}
 th{font-size:13px;color:var(--muted);height:37px;font-weight:600}
@@ -64,9 +58,7 @@ td:nth-child(2),th:nth-child(2){width:12%;color:var(--muted)}
 td:nth-child(3),th:nth-child(3){width:14%}
 th:nth-child(4){color:var(--p)} th:nth-child(5){color:var(--f)} th:nth-child(6){color:var(--c)}
 tfoot td{border:none;font-weight:700}
-.mark{color:var(--pick)!important;background:var(--light);font-weight:700}
-th.mark{border-radius:8px 8px 0 0}
-tfoot .mark{border-radius:0 0 8px 8px}
+td:nth-child(3){font-weight:700}th:nth-child(3),tfoot td:nth-child(3){color:var(--cal)}
 footer{background:white;padding:12px 14px calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px;border-top:1px solid var(--line)}
 footer button{display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;background:var(--green);color:white}
 footer button:first-child{flex:1;background:#f1f7f2;border:1px solid var(--line);border-radius:16px;color:var(--muted);justify-content:start;padding:0 13px;gap:13px;text-align:left}
@@ -77,15 +69,10 @@ footer button:first-child svg{color:var(--green)}
  
 :root{--red:#c32e37;--danger:#de414a}
 #reset svg{width:16px;height:16px}
-#bars .col.over,#bars .col.over small{color:var(--red)}
-#bars .col.over{font-weight:700}
-#bars .col.over i{background:var(--danger);opacity:1}
-#bars .col:last-child.over i{background:repeating-linear-gradient(-45deg,#e13e48 0 4px,#f08b91 4px 6px)}
-#bars:before{z-index:1;border-color:#7f9388;opacity:.7;pointer-events:none}
 #log{padding:6px}
 th,td{height:40px}th{height:35px}
 td:first-child,th:first-child{padding-left:6px}td:last-child,th:last-child{padding-right:6px}
-tfoot td,tfoot td.mark{height:42px;font-weight:740;background:#edeff0;border-radius:0}
+tfoot td{height:42px;font-weight:740;background:#edeff0;border-radius:0}
 tfoot td:first-child{border-radius:10px 0 0 10px}
 tfoot td:last-child{border-radius:0 10px 10px 0}
 tfoot td:nth-child(2){color:var(--ink)}
@@ -126,10 +113,6 @@ button.n100:disabled{opacity:1}
 .ai{display:inline-block}
 #empty,.empty{text-align:center;color:var(--muted);padding:20px 12px}
 .col{min-width:0}.col .shaft{align-items:flex-end}
-.col:not(.cur):last-child i{background:var(--pick)}
-.col:not(.cur):last-child,.col:not(.cur):last-child small{color:var(--ink)}
-.col.over i,#bars .col.over:not(.cur):last-child i{background:var(--danger)}
-.col.over,.col.over small{color:var(--red)!important}
 .col.chosen small{font-weight:750;text-decoration:underline;text-underline-offset:3px}
 #analytics,#catalog{padding:14px;overscroll-behavior-y:contain}
 .tabs{background:var(--line);border-radius:14px;padding:3px;display:flex;align-items:stretch;margin-bottom:10px}
@@ -202,7 +185,7 @@ summary{cursor:pointer;font-size:14px;color:var(--green);padding:10px 0}
 #suggest .prodRow b{overflow-wrap:anywhere}
 td:not(:first-child){padding-inline:1.5px}
 td:last-child{padding-right:4px}
-@media(max-width:370px){.step{max-width:155px}.step button{min-width:34px}#cal small{font-size:11.5px}#mac button{padding-inline:5px}#mac .used{font-size:10.5px;letter-spacing:-.2px;gap:2px}.goals{column-gap:10px}.goals li{gap:5px;font-size:12.5px}.goals .bar{min-width:22px}table{font-size:11.7px}.ai{font-size:10px}}
+@media(max-width:370px){.step{max-width:155px}.step button{min-width:34px}#cal small{font-size:11.5px}#mac{gap:10px;padding-inline:5px}#mac .used{font-size:10.5px;letter-spacing:-.2px;gap:2px}.goals{column-gap:4px}.goals>div+div{padding-left:4px}.goals button{gap:5px;padding-inline:3px;font-size:12.5px}.goals .bar{min-width:22px}table{font-size:11.7px}.ai{font-size:10px}}
 .ingredients{font-size:clamp(11.5px,3.2vw,13px);margin:0 0 9px}
 .ingredients td:first-child,.ingredients th:first-child{padding-left:0;width:31%}
 .ingredients td:nth-child(2),.ingredients th:nth-child(2){width:19%;padding-inline:3px}
@@ -494,7 +477,8 @@ td:last-child{padding-right:4px}
  :is(.productEdit,.nutBox) .nutritionRow .singleUnit{grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;border:0;padding:0}
  :is(.productEdit,.nutBox) .nutritionRow label{font-size:12px}
 }
-#bars .chosen small{background:var(--light);border-radius:8px;text-decoration:none;font-weight:750;color:var(--pick)}
+#bars{--top:0px}#bars .line{position:absolute;left:0;right:0;top:calc(20px + var(--top));border-top:1.5px dashed #7f9388;opacity:.7;pointer-events:none}
+#bars .chosen small{background:#e2f4ec;border-radius:8px;text-decoration:none;font-weight:750;color:var(--green)}
 #filter button{font-size:clamp(10px,3.2vw,13px)}
 .whenEdit{display:grid;grid-template-columns:1.35fr 1fr;gap:8px;margin:10px 0}
 .whenEdit label,.whenEdit input{min-width:0;width:100%;box-sizing:border-box}
@@ -507,10 +491,10 @@ td:last-child{padding-right:4px}
 #changeTime svg{width:14px;height:14px}
 #changeTime[aria-expanded=true]{color:var(--green)}
 #overlayControls{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin:10px 14px 0;color:var(--pick);font-weight:600}
-#toggleWeight{border-radius:16px;padding:8px 12px;background:#f2ecfc;color:#7144af}
+#toggleWeight{border-radius:16px;padding:8px 12px;background:#ebeff0;color:#4f6069}
 #toggleWeight[aria-pressed=false]{color:var(--muted);background:var(--line);text-decoration:line-through}
 #toggleWeight:before,#metricLegend:before{content:'';display:inline-block;width:15px;height:3px;background:currentColor;border-radius:3px;margin-right:6px;vertical-align:middle}
-:is(#openPoint,#x-openPoint) strong{color:#7144af;white-space:nowrap}
+:is(#openPoint,#x-openPoint) strong{color:#4f6069;white-space:nowrap}
 :is(#openPoint,#x-openPoint) .arrow{display:block;font-size:18px}
 :is(#openPoint,#x-openPoint){flex-wrap:wrap;justify-content:space-between;padding-block:5px}
 .dayTotals{padding:12px 8px;background:var(--soft);border-radius:11px;color:var(--green);font-weight:650;font-size:14px}
@@ -519,12 +503,13 @@ td:last-child{padding-right:4px}
 .mealDetail small{display:block;margin-top:4px}
 #x-trends{padding:0;margin:0}#x-trends #x-inspect,#x-trends #x-runMeter,#x-trends .calculation{margin-inline:0}#x-trends #x-statSummary span{white-space:nowrap}
 #extraCards:empty,#scoreCard:empty,#scoreStat:empty{display:none}
-.scoreCard{display:block;width:100%;padding:9px 13px 10px;margin:0 0 8px;text-align:left;color:var(--ink);font-weight:400}
-.scoreHead{display:flex;align-items:center;gap:11px}.scoreHead>span{flex:1}.scoreHead b{display:block;font-size:15.5px}.scoreHead small{font-size:12.5px;color:var(--muted)}.scoreHead>i{font-style:normal;font-size:19px;color:var(--muted)}
+.scoreCard{padding:8px 11px;margin:0 0 8px}
+.scoreHead{display:flex;align-items:center}.scoreHead .total{display:flex;align-items:center;gap:11px;flex:1;text-align:left;font-size:15.5px;font-weight:700;padding:2px;border-radius:12px}.scoreMore{min-height:44px;padding:0 3px;font-size:13px;color:var(--muted)}
 .scoreTop>span{flex:1;min-width:0}.ring{width:60px;height:60px;flex:none;fill:none;stroke:#e5efe9;stroke-width:7}.ring text{stroke:none;font-weight:750;font-size:20px;text-anchor:middle}.scoreCard .ring{width:44px;height:44px}.scoreCard .ring text{font-size:23px}
-.goals{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:14px;margin-top:6px}.goals>span+span{border-left:1px solid var(--line);padding-left:14px}.goals>span>small,.scoreGroup{display:block;font-size:12px;color:var(--muted);font-weight:600}
-.goals li{display:flex;align-items:center;gap:7px;height:23px;font-size:13.5px;white-space:nowrap}.goals ul{list-style:none;margin:0;padding:0}.goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:5.2em}.goals .bar{flex:1;min-width:28px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
-.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .get .goalMark{margin-left:auto}.scoreGroup{margin-top:12px}
+.goals{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:8px;margin-top:4px}.goals>div+div{border-left:1px solid var(--line);padding-left:8px}
+.goals button{display:flex;align-items:center;gap:7px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.scoreCard button[aria-pressed=true]{background:#e2f4ec}
+.goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:5.2em}.goals .bar{flex:1;min-width:28px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
+.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .get .goalMark{margin-left:auto}
 .scoreTop{display:flex;align-items:center;gap:14px;margin-bottom:4px}.scoreTop b{font-size:16px}.scoreTop small,.scoreRow small{display:block;color:var(--muted)}
 .scoreRow{padding:9px 0;border-bottom:1px solid var(--line)}.scoreRow>div{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
 .scoreSet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}.scoreSet>b,.scoreSet>p{grid-column:1/-1;margin:0}.scoreSet.two{grid-template-columns:1fr 1fr}
@@ -566,9 +551,7 @@ dialog .level{margin-top:10px;font-size:12px}dialog .level .tabs{margin:4px 0 0}
 <section id="day">
 <button id="grip" aria-label="Показать или скрыть график" aria-controls="above"></button>
 <div id="scoreCard"></div>
-<div class="card summary"><button id="cal" data-k="0" aria-controls="above"></button>
-<div id="mac"></div></div>
-<section id="log" class="card" aria-label="Дневник"><table><thead><tr><th>Продукт</th><th>г</th><th>ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead><tbody id="food"></tbody><tfoot><tr id="sum"></tr></tfoot></table></section>
+<section id="log" class="card" aria-label="Дневник"><div id="cal"></div><div id="mac"></div><table><thead><tr><th>Продукт</th><th>г</th><th>ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead><tbody id="food"></tbody><tfoot><tr id="sum"></tr></tfoot></table></section>
 
 <div id="empty" class="empty">Добавь первый продукт в поле внизу или нажми «+» для поиска в базе.</div>
 </section></main>
@@ -996,7 +979,7 @@ function catalogProductRow(p){
   (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+(p.abv?'<span class="mass">'+fmt(p.abv)+' %</span>':'')+'</span></span>'+icon('edit')+'</button>';
 }
 
-const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#00826e','#ddf6ee'],['Алкоголь','г','#8a3a68','#f8e8f1'],['Добавленный сахар','г','#96600a','#fdf1d9'],['Ультрапереработанное','%','#4a5aa8','#eaedfa'],['Клетчатка','г','#4d7a1f','#eaf4dd'],['Оценка питания','б.','#087555','#e2f4ec']];
+const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#7144af','#f2ecfc'],['Алкоголь','г','#8a3a68','#f8e8f1'],['Добавленный сахар','г','#96600a','#fdf1d9'],['Ультрапереработанное','%','#4a5aa8','#eaedfa'],['Клетчатка','г','#4d7a1f','#eaf4dd'],['Оценка питания','б.','#087555','#e2f4ec']];
 // Алкоголь считаем в граммах чистого спирта. Миллилитры напитка в дневнике записаны как граммы.
 const ALC=4,SUGAR=5,ULTRA=6,FIBER=7,SCORE=8,metricKeys=[...K,'alc','sugar','ultra','fiber','score'];
 const has=name=>localDemo||!!cache.features?.includes(name);
@@ -1008,7 +991,8 @@ const prefs=()=>({...defaultPrefs(),...db.prefs});
 // Условия оценки. group: get — норму нужно набрать, avoid — нужно не превысить.
 // Каждое условие даёт все баллы или ноль, без данных не участвует. Алкоголь баллов не даёт, но снижает весь итог.
 // state: ok, bad, wait (ещё можно выполнить), none (нет данных). fill — полоска в процентах; у условия «да/нет» её нет.
-// Чтобы добавить новое условие (шаги, тренировка, без курения), достаточно ещё одного add.
+// Чтобы добавить новое условие (шаги, тренировка, без курения), достаточно ещё одного add: карточка и график недели берут всё отсюда.
+// line — норма на графике недели, rule — её подпись.
 function scoreOf(b,live=false){
  const c=prefs(),goal=db.goals,share=100*b.kcal/goal.kcal,enough=share>=50,parts=[];
  const add=x=>{
@@ -1016,18 +1000,22 @@ function scoreOf(b,live=false){
   const known=x.value!=null,state=!known?'none':x.ok?'ok':x.wait?'wait':'bad';
   parts.push({...x,known,state,points:state==='ok'?x.max:0,text:known?x.text:'Мало данных о продуктах, условие не учитывается'});
  };
- const get=(name,title,max,value,need,text)=>add({group:'get',name,title,max,value,ok:value>=need,wait:live,fill:value==null?0:100*value/need,text});
- const avoid=(name,title,max,value,top,text,settled)=>add({group:'avoid',name:value==null?name[0]:value<=top?name[1]:name[2],title,max,value,ok:enough&&value<=top,wait:value<=top||live&&!enough&&!settled,text:text+(enough?'':'. Баллы начисляются, когда съедена половина нормы калорий')});
- add({group:'get',name:'Калории',title:'Калории',max:c.ptKcal,value:b.kcal,ok:share>=c.kcalMin&&share<=c.kcalMax,wait:live&&share<c.kcalMin,fill:c.kcalMin>0?100*share/c.kcalMin:100,
-  text:spaced(b.kcal)+' ккал, норма '+spaced(Math.round(goal.kcal*c.kcalMin/100))+'–'+spaced(Math.round(goal.kcal*c.kcalMax/100))});
- get('Белок','Белок',c.ptProtein,b.p,goal.p,fmt(b.p)+' г, норма от '+fmt(goal.p)+' г');
- get('Клетчатка','Клетчатка',c.ptFiber,b.fiber,c.fiber,fmt(b.fiber)+' г, норма от '+fmt(c.fiber)+' г');
- avoid(['Ультра','Мало ультра','Много ультра'],'Ультрапереработанное',c.ptUltra,b.ultra,c.ultra,fmt(b.ultra)+'% калорий, норма до '+fmt(c.ultra)+'%',false);
- avoid(['Сахар','Мало сахара','Много сахара'],'Добавленный сахар',c.ptSugar,b.sugar,c.sugar,fmt(b.sugar)+' г, норма до '+fmt(c.sugar)+' г',true);
+ const get=(id,name,title,max,value,need,unit)=>add({id,group:'get',name,short:name,title,max,value,line:need,unit,ok:value>=need,wait:live,fill:value==null?0:100*value/need,rule:'от '+fmt(need)+unit,text:fmt(value)+unit+', норма от '+fmt(need)+unit});
+ const avoid=(id,names,title,max,value,top,unit,settled)=>{
+  const ok=enough&&value<=top,wait=value<=top||live&&!enough&&!settled;
+  add({id,group:'avoid',name:value!=null&&(ok||wait)?names[1]:names[0],short:names[0],title,max,value,line:top,unit,ok,wait,rule:'до '+fmt(top)+unit,
+   text:fmt(value)+unit+(id==='ultra'?' калорий':'')+', норма до '+fmt(top)+unit+(enough?'':'. Баллы начисляются, когда съедена половина нормы калорий')});
+ };
+ const from=Math.round(goal.kcal*c.kcalMin/100),to=Math.round(goal.kcal*c.kcalMax/100),range=spaced(from)+'–'+spaced(to);
+ add({id:'kcal',group:'get',name:'Калории',short:'Калории',title:'Калории',max:c.ptKcal,value:b.kcal,line:to,unit:' ккал',ok:share>=c.kcalMin&&share<=c.kcalMax,wait:live&&share<c.kcalMin,fill:c.kcalMin>0?100*share/c.kcalMin:100,rule:range,text:spaced(b.kcal)+' ккал, норма '+range});
+ get('p','Белок','Белок',c.ptProtein,b.p,goal.p,' г');
+ get('fiber','Клетчатка','Клетчатка',c.ptFiber,b.fiber,c.fiber,' г');
+ avoid('ultra',['Ультра','Без ультра'],'Ультрапереработанное',c.ptUltra,b.ultra,c.ultra,'%',false);
+ avoid('sugar',['Сахар','Без сахара'],'Добавленный сахар',c.ptSugar,b.sugar,c.sugar,' г',true);
  const sum=parts.reduce((s,x)=>s+(x.known?x.max:0),0),base=sum?100*parts.reduce((s,x)=>s+x.points,0)/sum:null;
  const extra=b.alc-c.alcFree,drunk=extra>0,limit=drunk?Math.min(100,Math.max(c.alcFloor,c.alcCap-c.alcGram*extra)):100;
- parts.push({group:'avoid',name:drunk?'Алкоголь':b.alc>0?'Мало алкоголя':'Без алкоголя',title:'Алкоголь',state:drunk?'bad':'ok',known:true,penalty:true,limit:Math.round(limit),
-  text:fmt(b.alc)+' г спирта, норма '+(c.alcFree?'до '+fmt(c.alcFree)+' г':'0 г')+(drunk?'. Вся оценка снижена':'')});
+ parts.push({id:'alc',group:'avoid',name:drunk?'Алкоголь':'Без алкоголя',short:'Алкоголь',title:'Алкоголь',value:b.alc,line:c.alcFree,unit:' г',state:drunk?'bad':'ok',known:true,penalty:true,limit:Math.round(limit),
+  rule:c.alcFree?'до '+fmt(c.alcFree)+' г спирта':'0 г спирта',text:fmt(b.alc)+' г спирта, норма '+(c.alcFree?'до '+fmt(c.alcFree)+' г':'0 г')+(drunk?'. Вся оценка снижена':'')});
  return {parts,total:base===null?null:Math.round(base*limit/100)};
 }
 const extraGoal=k=>k===ALC||k===SCORE?0:prefs()[metricKeys[k]];
@@ -1044,7 +1032,7 @@ const topDay=()=>$('day').offsetTop;
 const opened=()=>feed.scrollTop<topDay()/2;
 function highlight(){
  const open=opened();$('grip').setAttribute('aria-expanded',open);$('close').tabIndex=open?0:-1;
- document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-expanded',open&&Number(b.dataset.k)===index));
+ document.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.goal===weekGoal));
 }
 // Показатели 100 г продукта или блюда. Блюдо считаем по ингредиентам, у удалённых ингредиентов данных нет.
 // kcal — все калории, kS и kF — калории с известными сахаром и клетчаткой, food — калории без алкоголя, n — они же по степеням.
@@ -1096,31 +1084,34 @@ function aggregate(){
   bucket.score=scoreOf(bucket).total;
  }
 }
-function chartData(end,n){
- return Array.from({length:n},(_,i)=>shift(end,i-n+1)).map(date=>({date,amount:dates.get(date)?.[K[index]]??0}));
+// График под свайпом: оценка за 7 дней или одно её условие.
+let weekGoal='';
+function weekPoint(date,id){
+ const b=dates.get(date);if(!b)return {date,value:null};
+ const s=scoreOf(b,date===today());
+ if(!id)return {date,value:s.total,color:scoreColor(s.total),ink:scoreInk(s.total)};
+ const x=s.parts.find(x=>x.id===id);
+ return {date,value:x.value??null,color:stateColor[x.state],ink:x.state==='bad'?'#c32e37':x.state==='ok'?'#087555':'var(--muted)',unit:x.unit};
 }
-function graph(el,series){
- const [title,unit,col,bg]=meta[index],goal=db.goals[K[index]];
- const max=series.reduce((m,p)=>Math.max(m,p.amount),goal)*1.11;
- const h=76;
- el.style.setProperty('--goal',(h*(1-goal/max))+'px');
- el.style.setProperty('--n',series.length);el.classList.toggle('week',series.length===7);
- el.innerHTML=series.map(({date,amount:v})=>{
-  const over=index===0&&v>goal;
-  const lab=ruDay(date,{weekday:'short',day:'numeric'}).replace(/^[а-яё]/,x=>x.toUpperCase());
-  const caption=series.length>7?date.slice(8)+'.'+date.slice(5,7):lab;
-  return '<button aria-pressed="'+(date===day)+'" class="col '+(over?'over ':'')+(date===today()?'cur ':'')+(date===day?'chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+' '+fmt(v)+' '+unit+'">'+(v?fmt(v):'–')+'<span class="shaft"><i style="height:'+v/max*100+'%"></i></span><small>'+caption+'</small></button>';
+function drawWeek(){
+ // Без нового скрипта оценки нет, остаются калории. Условие могли отключить в настройках.
+ const all=scoreOf(emptyDay).parts;
+ if(!all.some(x=>x.id===weekGoal))weekGoal='';
+ const id=canNutri()?weekGoal:all.some(x=>x.id==='kcal')?'kcal':'alc';
+ const goal=all.find(x=>x.id===id),points=Array.from({length:7},(_,i)=>weekPoint(shift(today(),i-6),id));
+ const line=goal?.line||0,top=id?Math.max(line,...points.map(p=>p.value||0))*1.11||1:100;
+ $('title').textContent=(goal?goal.short:'Оценка')+' · 7 дней';$('goal').textContent=goal?'Норма '+goal.rule:'';
+ $('bars').style.setProperty('--top',76*(1-line/top)+'px');
+ $('bars').innerHTML=(line?'<span class="line"></span>':'')+points.map(({date,value:v,color,ink,unit})=>{
+  const text=v===null?'–':id==='kcal'?String(v):fmt(v>=100?Math.round(v):v);
+  return '<button aria-pressed="'+(date===day)+'" class="col'+(date===day?' chosen':'')+'" data-date="'+date+'" aria-label="'+ruDay(date)+', '+(v===null?'нет данных':text+(unit||' из 100'))+'"><span'+(v===null?'':' style="color:'+ink+'"')+'>'+text+'</span><span class="shaft"><i style="height:'+(v||0)/top*100+'%;background:'+color+'"></i></span><small>'+ruDay(date,{weekday:'short',day:'numeric'}).replace(/^[а-яё]/,x=>x.toUpperCase())+'</small></button>';
  }).join('');
+ highlight();
 }
 function plot(k){
- index=k;const [title,unit,col,bg]=meta[index];
+ index=k;const [,,col,bg]=meta[index];
  const st=document.documentElement.style;
  st.setProperty('--pick',col);st.setProperty('--light',bg);
- $('title').textContent=title+' · 7 дней';
- $('goal').textContent='Цель '+spaced(db.goals[K[k]])+' '+unit;
- graph($('bars'),chartData(today(),7));
- $('log').querySelectorAll('tr').forEach(row=>[...row.children].forEach((cell,i)=>cell.classList.toggle('mark',i===k+2)));
- highlight();
 }
 // Полоска до нормы. Если съедено больше, штрих показывает, где была норма, а лишнее красное.
 function normBar(value,goal,color,over){
@@ -1132,17 +1123,16 @@ function drawDay(){
  const goal=db.goals.kcal,used=bucket.kcal,diff=round(used-goal),past=day!==today();
  $('today').textContent=past?'Дневник':'Сегодня';
  $('tx').placeholder=past?'Добавить за '+ruDay(day):'Что съел?';$('tx').setAttribute('aria-label',$('tx').placeholder);
- $('cal').innerHTML='<b style="color:'+(diff>0?'var(--red)':meta[0][2])+'">'+spaced(used)+'</b><small>из '+spaced(goal)+' ккал'+(past?' · '+shortDay(day):'')+'</small>'+normBar(used,goal,'#399c77',diff>0);
- $('cal').setAttribute('aria-label','Калории: '+spaced(used)+' из '+spaced(goal)+(past?', '+ruDay(day):''));
+ $('cal').innerHTML='<b style="color:'+(diff>0?'var(--red)':meta[0][2])+'">'+spaced(used)+'</b><small>из '+spaced(goal)+' ккал'+(past&&!canNutri()?' · '+shortDay(day):'')+'</small>'+normBar(used,goal,'#399c77',diff>0);
  $('sum').classList.toggle('excess',diff>0);
  $('sum').innerHTML='<td>Итого</td>'+[round(items.reduce((s,r)=>s+r.g,0)),...K.map(k=>bucket[k])].map(n=>'<td>'+fmt(n)+'</td>').join('');
  $('mac').innerHTML=meta.slice(1,ALC).map(([label,u,c],i)=>{
   const key=K[i+1],ate=bucket[key],target=db.goals[key],over=i>0&&round(ate-target)>0;
-  return '<button data-k="'+(i+1)+'" aria-controls="above" aria-label="'+label+': '+fmt(ate)+' из '+fmt(target)+' г"><span class="used"><span>'+label+'</span><span><b style="color:'+(over?'var(--red)':c)+'">'+Math.round(ate)+'</b>/'+fmt(target)+'</span></span>'+normBar(ate,target,['#4389cb','#e29a31','#2bb490'][i],over)+'</button>';
+  return '<div><span class="used"><span>'+label+'</span><span><b style="color:'+(over?'var(--red)':c)+'">'+Math.round(ate)+'</b>/'+fmt(target)+'</span></span>'+normBar(ate,target,['#4389cb','#e29a31','#9b7bd4'][i],over)+'</div>';
  }).join('');
  $('food').innerHTML=diaryRows(items);
  $('empty').hidden=!!items.length;
- drawScore();plot(index);
+ drawScore();plot(index);drawWeek();
 }
 function segments(labels,current,id){
  return '<div class="tabs">'+labels.map(([key,label,count])=>'<button class="'+(key===current?'sel':'')+'" aria-pressed="'+(key===current)+'" data-'+id+'="'+key+'">'+esc(label)+(count==null?'':' <span class="toReview'+(count?'':' zero')+'">'+count+'</span>')+'</button>').join('')+'</div>';
@@ -1288,7 +1278,7 @@ function chooseRange(){
 // У недельных точек единицы те же, что у дневной цели.
 const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
 const isSuccess=(amount,k,goal)=>k===ALC?amount===0:k===SCORE?amount>=75:atLeast(k)?amount>=goal:amount<=goal;
-const statColors=['#399c77','#5892d0','#dc9439','#30ac92','#b25c8d','#d99a2b','#7584cf','#7fae45','#399c77'];
+const statColors=['#399c77','#5892d0','#dc9439','#9b7bd4','#b25c8d','#d99a2b','#7584cf','#7fae45','#399c77'];
 // Цвет оценки: от 75 хорошо, от 50 средне, ниже плохо.
 const scoreColor=v=>v>=75?'#399c77':v>=50?'#e0a93a':'#df4a55',scoreInk=v=>v>=75?'#087555':v>=50?'#8f6000':'#c32e37';
 const barPaint=(k,v,goal)=>k===SCORE?scoreColor(v):isOver(k,v,goal)?'#df4a55':statColors[k];
@@ -1338,7 +1328,7 @@ function buildStats(records,first,end,span,k,goal,bars){
 }
 
 let showWeight=true;
-const violet='#7951ba';
+const weightColor='#4f6069';
 function addWeights(m,recent){
  const eligible=!m.bars;
  $('overlayControls').hidden=!eligible;
@@ -1359,14 +1349,14 @@ function addWeights(m,recent){
 function weightCurve(m,x){
  const {mid,pad,y}=m.scale;
  let svg='',path='',dots='',prev=-2;
- for(const v of [mid+pad,mid,mid-pad])svg+=svText(fmt(v),404,y(v)+4,12,violet,600,'end');
+ for(const v of [mid+pad,mid,mid-pad])svg+=svText(fmt(v),404,y(v)+4,12,weightColor,600,'end');
  m.points.forEach(({kg},i)=>{
   if(kg==null)return;
   const a=x(i),b=y(kg);
   path+=(prev===i-1?'L':'M')+a+' '+b;prev=i;
-  if(m.points.length<=45||m.points[i-1]?.kg==null||m.points[i+1]?.kg==null)dots+=svDot(a,b,2.8,violet,1);
+  if(m.points.length<=45||m.points[i-1]?.kg==null||m.points[i+1]?.kg==null)dots+=svDot(a,b,2.8,weightColor,1);
  });
- return svg+svPath(path,violet,2.3,'stroke-linejoin="round"')+dots;
+ return svg+svPath(path,weightColor,2.3,'stroke-linejoin="round"')+dots;
 }
 const plotLeft=43,baseY=175,plotRight=m=>m.scale?354:390;
 const coord=x=>Math.round(x*100)/100;
@@ -1462,7 +1452,7 @@ function marker(model,i){
   if(bars)s+='<rect x="'+coord(xx-barWidth/2)+'" y="'+y(v)+'" width="'+barWidth+'" height="'+(baseY-y(v))+'" rx="4" fill="'+c+'"/>';
   else s+=svDot(xx,y(v),5.3,c,2.1);
  }
- if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,violet,2);
+ if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,weightColor,2);
  return s;
 }
 let focusDate='';
@@ -1513,15 +1503,11 @@ function goalMark(state){
  const empty=state==='wait'||state==='none';
  return '<svg class="goalMark" viewBox="0 0 16 16" role="img" aria-label="'+stateName[state]+'" style="background:'+(empty?'none;box-shadow:inset 0 0 0 1.5px #9db3a9':stateColor[state])+'"><path d="'+(state==='ok'?'M4.5 8.3 7 10.7 11.5 5.6':state==='bad'?'m5.3 5.3 5.4 5.4m0-5.4-5.4 5.4':'')+'"/>'+(state==='none'?'<path stroke="#9db3a9" d="M5.5 8h5"/>':'')+'</svg>';
 }
-const scoreGroups=[['get','Набрать'],['avoid','Избегать']];
 function scoreDetail(date){
  const live=date===today(),b=dates.get(date)||(live?emptyDay:null);if(!b)return '<p>За этот день нет записей.</p>';
  const s=scoreOf(b,live),points=x=>x.penalty?(x.state==='bad'?'не выше '+x.limit:'без штрафа'):x.known?fmt(x.points)+' из '+fmt(x.max):'—';
- return '<div class="scoreTop">'+ring(s.total)+'<span><b>'+(s.total===null?'Мало данных':s.total+' из 100')+'</b><small>'+(live?'День ещё идёт, оценка изменится':'Итог дня')+'</small></span></div>'+
- scoreGroups.map(([id,title])=>{
-  const rows=s.parts.filter(x=>x.group===id);
-  return rows.length?'<div class="scoreGroup">'+title+'</div>'+rows.map(x=>'<div class="scoreRow"><div><span>'+x.title+'</span><b style="color:'+({ok:'#087555',bad:'#c32e37'}[x.state]||'var(--muted)')+'">'+points(x)+'</b></div><small>'+x.text+'</small></div>').join(''):'';
- }).join('');
+ return '<div class="scoreTop">'+ring(s.total)+'<span><b>'+(s.total===null?'Мало данных':s.total+' из 100')+'</b></span></div>'+
+ s.parts.map(x=>'<div class="scoreRow"><div><span>'+x.title+'</span><b style="color:'+({ok:'#087555',bad:'#c32e37'}[x.state]||'var(--muted)')+'">'+points(x)+'</b></div><small>'+x.text+'</small></div>').join('');
 }
 function scoreDialog(date){
  showDialog('Оценка · '+ruDay(date));
@@ -1533,11 +1519,11 @@ function drawScore(){
  const live=day===today(),data=dates.get(day),b=canNutri()?data||(live?emptyDay:null):null;
  if(!b){$('scoreCard').innerHTML='';return}
  const s=scoreOf(b,live),total=data?s.total:null;
- const row=x=>x.group==='get'?
-  '<li><span class="name">'+x.name+'</span>'+(x.fill==null?'':'<span class="bar"><i style="width:'+Math.min(100,x.fill)+'%;background:'+stateColor[x.state]+'"></i></span>')+goalMark(x.state)+'</li>':
-  '<li>'+goalMark(x.state)+'<span class="name"'+(x.state==='bad'?' style="color:#c32e37"':'')+'>'+x.name+'</span></li>';
- $('scoreCard').innerHTML='<button class="card scoreCard"><span class="scoreHead">'+ring(total)+'<span><b>Оценка дня</b><small>'+(total===null?live?'Пока нет записей':'Мало данных':live?'День ещё идёт':'Итог дня')+'</small></span><i>›</i></span><span class="goals">'+
- scoreGroups.map(([id,title])=>{const rows=s.parts.filter(x=>x.group===id);return rows.length?'<span class="'+id+'"><small>'+title+'</small><ul>'+rows.map(row).join('')+'</ul></span>':''}).join('')+'</span></button>';
+ const row=x=>'<button data-goal="'+x.id+'" aria-controls="above">'+(x.group==='get'?
+  '<span class="name">'+x.name+'</span>'+(x.fill==null?'':'<span class="bar"><i style="width:'+Math.min(100,x.fill)+'%;background:'+stateColor[x.state]+'"></i></span>')+goalMark(x.state):
+  goalMark(x.state)+'<span class="name"'+(x.state==='bad'?' style="color:#c32e37"':'')+'>'+x.name+'</span>')+'</button>';
+ $('scoreCard').innerHTML='<div class="card scoreCard"><div class="scoreHead"><button class="total" data-goal="" aria-controls="above" aria-label="Оценка дня '+(total??'неизвестна')+'. Показать за 7 дней">'+ring(total)+'<span>'+(live?'Оценка дня':'Оценка · '+shortDay(day))+'</span></button><button id="scoreMore" class="scoreMore">Подробнее ›</button></div><div class="goals">'+
+ ['get','avoid'].map(id=>{const rows=s.parts.filter(x=>x.group===id);return rows.length?'<div class="'+id+'">'+rows.map(row).join('')+'</div>':''}).join('')+'</div></div>';
 }
 const scoreFields=[
  ['Калории','ptKcal',['kcalMin','От, % нормы'],['kcalMax','До, % нормы']],['Белок','ptProtein'],
@@ -2601,9 +2587,6 @@ function bind(){
   el.dispatchEvent(new Event('input',{bubbles:true}));
  });
  $('close').onclick=()=>reveal(false);$('grip').onclick=()=>reveal(!opened());
- document.querySelector('.summary').onclick=e=>{
-  const b=e.target.closest('[data-k]');if(b){plot(+b.dataset.k);reveal(true)}
- };
  bindTrends(mainChart);
  $('toggleWeight').onclick=()=>{showWeight=!showWeight;stats()};
  $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b){day=b.dataset.date;drawDay();reveal(true,false)}});
@@ -2619,7 +2602,13 @@ function bind(){
   else if(b.dataset.drink){productForm(by(db.products,b.dataset.drink));$('nabv').focus()}
   else fillForm();
  });
- $('fillAI').onclick=fillForm;$('scoreStat').onclick=()=>openDetail(SCORE);$('scoreCard').onclick=e=>{if(e.target.closest('button'))scoreDialog(day)};
+ $('fillAI').onclick=fillForm;$('scoreStat').onclick=()=>openDetail(SCORE);
+ $('scoreCard').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='scoreMore'){scoreDialog(day);return}
+  // Повторное нажатие на выбранное условие возвращает общую оценку.
+  const id=b.dataset.goal;weekGoal=opened()&&id===weekGoal?'':id;drawWeek();reveal(true);
+ };
  $('food').onclick=e=>{
   const b=e.target.closest('[data-entry]');if(!b)return;
   const r=by(db.log,b.dataset.entry);
