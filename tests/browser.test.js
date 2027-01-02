@@ -148,7 +148,8 @@ test('приложение',opt,async t=>{
   await p.fill('#set_kcalMin','120');await p.click('#saveBtn');assert.match(await p.innerText('#scoreError'),/Нижняя граница/);
   await p.fill('#set_kcalMin','5');await p.fill('#set_ptProtein','0');await p.click('#saveBtn');await closed(p);await idle(p);
   assert.deepEqual(JSON.parse(b.props.TRACKER_PREFS),{kcalMin:5,ptProtein:0});assert.match(await p.innerText('#scoreCard'),/100/);
-  await p.click('#stats');for(const period of [7,14,30,90,0]){await p.click('[data-period="'+period+'"]');await p.click('[data-extra="8"]');await p.click('#x-rules');await p.click('#backToChart');await p.click('#x-openPoint');await p.click('#dismiss');await closed(p)}
+  await p.click('#stats');for(const period of [7,14,30,90,0]){await p.click('[data-period="'+period+'"]');assert.equal(await p.locator('[data-extra="8"] linearGradient').count(),period===7||period===14?0:1);await p.click('[data-extra="8"]');await p.click('#x-rules');await p.click('#backToChart');await p.click('#x-openPoint');await p.click('#dismiss');await closed(p)}
+  const mini=await p.innerHTML('#extraCards');await p.click('#trends [data-metric="1"]');assert.match(await p.innerText('#statSummary'),/Цель 110/);assert.equal(await p.innerHTML('#extraCards'),mini);
   await p.click('#settings');await p.click('#scoreOpen');await p.click('#scoreDefault');await p.click('#saveBtn');await closed(p);await idle(p);assert.equal(JSON.parse(b.props.TRACKER_PREFS).kcalMin,75);assert.deepEqual(p.errors,[]);
  }),
  T('ИИ заполняет базу только после проверки',async()=>{

@@ -1,5 +1,5 @@
 // Кешируем только оболочку, не запросы и ответы Apps Script.
-const prefix='green-v2:'+self.registration.scope+'::',key=prefix+'e50dca9d734d';
+const prefix='green-v2:'+self.registration.scope+'::',key=prefix+'bc3adad9d76e';
 const assets=['index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(key).then(c=>c.addAll(assets.map(path=>new Request(new URL(path,self.registration.scope),{cache:'reload'}))))));
 // Новая версия включается сразу только по кнопке «Обновить».

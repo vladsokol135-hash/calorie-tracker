@@ -139,7 +139,8 @@ button.n100:disabled{opacity:1}
 .tabs{background:var(--line);border-radius:14px;padding:3px;display:flex;align-items:stretch;margin-bottom:10px}
 .tabs button{flex:auto;min-width:0;border-radius:11px;color:var(--muted);font-size:13px;font-weight:550;min-height:36px;padding:3px}
 .tabs .sel{box-shadow:var(--sh);background:var(--surface);color:var(--green);font-weight:700}
-#statControls .tabs:first-child .sel{color:var(--pick)}
+#metricControls .sel{color:var(--pick)}
+#metricControls{margin:0 10px 10px}#metricControls .tabs{margin:0}
 .panel{padding:14px;margin:14px 0}
 h2{font-size:20px;line-height:1.2;margin:0;letter-spacing:-.45px;overflow-wrap:anywhere}
 h3{margin:17px 0 5px;font-size:16px}
@@ -581,6 +582,7 @@ dialog .level{margin-top:10px;font-size:12px}dialog .level .tabs{margin:4px 0 0}
 <div id="statControls"></div>
 <div id="scoreStat"></div>
 <section class="card panel" id="trends">
+ <div id="metricControls"></div>
  <div class="apart periodLine"><span id="fixedDates"></span><button id="calendar" aria-label="Выбрать период статистики"></button><span id="grouping"></span></div>
  <div id="statSummary" class="apart"></div>
  <div id="overlayControls" hidden><span id="metricLegend"></span><button id="toggleWeight" aria-pressed="true">Вес, кг</button></div>
@@ -958,7 +960,7 @@ function demoData(){
  const parts=d.products.slice(13).map((p,i)=>({...p,pid:p.id,g:[300,400,300,400,100,150,50,20][i]}));
  apply(d,{id:idNew(),dish:{id:'dish-'+idNew(),name:'Борщ домашний',total:3000,parts,at:shift(t,-1)+'T10:00:00'}});
  d.products.push({id:'demo-yogurt',name:'Йогурт греческий',synonyms:'йогурта, греческого йогурта',kcal:76,p:8,f:2,c:6,unit:0,est:true});
- const facts={'Плов':[0,1.5,1],'Апельсин':[0,2.4,1],'Паста с курицей':[1.5,1.6,3],'Йогурт':[9,0,3],'Гречка варёная':[0,2.7,1],'Банан':[0,2.6,1],'Яблоко':[0,2.4,1],'Капуста':[0,2.5,1],'Картофель':[0,2.2,1],'Свёкла':[0,2.8,1],'Лук':[0,1.7,1],'Морковь':[0,2.8,1],'Томатная паста':[0,4,2]};
+ const facts={'Плов':[0,1.5,1],'Апельсин':[0,2.4,1],'Паста с курицей':[1.5,1.6,2],'Йогурт':[9,0,3],'Гречка варёная':[0,2.7,1],'Банан':[0,2.6,1],'Яблоко':[0,2.4,1],'Капуста':[0,2.5,1],'Картофель':[0,2.2,1],'Свёкла':[0,2.8,1],'Лук':[0,1.7,1],'Морковь':[0,2.8,1],'Томатная паста':[0,4,2]};
  for(const p of d.products){const [sugar,fiber,nova]=facts[p.name]||[0,0,1];Object.assign(p,{sugar,fiber,nova})}
  const drinks=[{id:'demo-beer',name:'Пиво светлое',kcal:43,p:.5,f:0,c:3.6,unit:500,est:false,synonyms:'пива',sugar:0,fiber:0,abv:5},{id:'demo-wine',name:'Вино красное сухое',kcal:83,p:.1,f:0,c:2.6,unit:150,est:false,synonyms:'вина',sugar:0,fiber:0,abv:13}];
  d.products.push(...drinks);
@@ -1628,7 +1630,8 @@ function stats(){
  const bars=!customRange&&(period===7||period===14);
  const m=mainChart.model=buildStats(dates,customRange?.start||start,customRange?.end||today(),span,index,db.goals[K[index]],bars);
  const [title,unit]=meta[index];
- $('statControls').innerHTML=segments(meta.slice(0,ALC).map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric')+segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
+ $('metricControls').innerHTML=segments(meta.slice(0,ALC).map((x,i)=>[i,i?x[0]:'Ккал']),index,'metric');
+ $('statControls').innerHTML=segments([[7,'7 дней'],[14,'14 дней'],[30,'30 дней'],[90,'90 дней'],[0,'Все']],customRange?-1:period,'period');
  $('fixedDates').hidden=!bars;
  $('fixedDates').textContent=dateLabel(m.start,m.end);
  $('calendar').hidden=bars;
@@ -1675,10 +1678,27 @@ function miniSVG(m){
  const top=k===SCORE?100:Math.max(goal,points.reduce((a,p)=>Math.max(a,p.amount||0),0))||1,y=v=>coord(base-70*v/top),x=i=>L+step*(i+.5);
  const width=Math.min(30,step*.68);let s='';
  if(goal)s+=svPath('M'+L+' '+y(goal)+'H'+(W-L),c,1.2,'stroke-dasharray="4 4" opacity=".75"');
- points.forEach(({amount:v},i)=>{
+ const label=(v,i)=>'<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-(m.bars||v===null?6:9),n>7?11:12,v===null?muted:barInk(k,v,goal),650,'middle')+'</g>';
+ if(m.bars)points.forEach(({amount:v},i)=>{
   if(v)s+='<rect x="'+coord(x(i)-width/2)+'" y="'+y(v)+'" width="'+coord(width)+'" height="'+coord(base-y(v))+'" rx="'+coord(Math.min(4,width/3))+'" fill="'+barPaint(k,v,goal)+'"/>';
-  if(n<=14)s+='<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-6,n>7?11:12,v===null?muted:barInk(k,v,goal),650,'middle')+'</g>';
  });
+ else{
+  // Как на большом графике: от 30 дней линия, пропуски остаются разрывами.
+  const id='mini'+k,red=limited(k)&&goal,edges='stroke-linejoin="round" stroke-linecap="round"',sw=n>150?1.4:n>60?1.8:2.4;
+  s+='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+statColors[k]+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+statColors[k]+'" stop-opacity=".03"/></linearGradient>'+(red?'<clipPath id="'+id+'c"><rect width="'+W+'" height="'+y(goal)+'"/></clipPath>':'')+'</defs>';
+  for(let a=0;a<n;){
+   if(points[a].amount===null){a++;continue}
+   let b=a;while(b<n-1&&points[b+1].amount!==null)b++;
+   if(b>a){
+    const d='M'+points.slice(a,b+1).map((p,j)=>coord(x(a+j))+' '+y(p.amount)).join('L'),line=meta[k][2];
+    s+='<path fill="url(#'+id+')" d="'+d+'L'+coord(x(b))+' '+base+'H'+coord(x(a))+'Z"/>'+svPath(d,line,sw,edges);
+    if(red)s+=svPath(d,'#df4a55',sw,edges+' clip-path="url(#'+id+'c)"');
+   }
+   if(a===b||n<=16)for(let j=a;j<=b;j++){const v=points[j].amount;s+=svDot(coord(x(j)),y(v),3.6,k===SCORE?scoreColor(v):isOver(k,v,goal)?'#df4a55':meta[k][2],1.4)}
+   a=b+1;
+  }
+ }
+ if(n<=14)points.forEach((p,i)=>{s+=label(p.amount,i)});
  for(const i of graphTicks(m)){
   const d=points[i].from,anchor=n<=7?'middle':i===0?'start':i===n-1?'end':'middle';
   s+=svText(n===7?statDow[dow(d)]+' '+Number(d.slice(8)):m.length>365?statMonth[+d.slice(5,7)-1]+' '+d.slice(2,4):shortDay(d),anchor==='start'?L:anchor==='end'?W-L:x(i),109,11,muted,500,anchor);
@@ -2566,7 +2586,7 @@ function bind(){
  bindTrends(mainChart);
  $('toggleWeight').onclick=()=>{showWeight=!showWeight;stats()};
  $('bars').onclick=act(e=>{const b=e.target.closest('[data-date]');if(b){day=b.dataset.date;drawDay();reveal(true,false)}});
- $('statControls').onclick=e=>{
+ $('statControls').onclick=$('metricControls').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.metric!=null)plot(+b.dataset.metric);
   if(b.dataset.period!=null&&(customRange||period!==+b.dataset.period)){customRange=null;period=+b.dataset.period;focusDate=''}
