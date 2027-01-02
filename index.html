@@ -506,12 +506,12 @@ td:last-child{padding-right:4px}
 .scoreCard{padding:0 11px 8px}
 /* График и оценка — одна плашка. Пока график спрятан, у оценки свои скругления. */
 #day{padding-top:10px}#drawer{position:relative;overflow:visible;margin-bottom:8px}#drawer.pulled{border-radius:0 0 19px 19px}#drawer.pulled:before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:#fff}
-#above .card{border-radius:19px 19px 0 0;box-shadow:none;padding-bottom:0}#grip{height:16px}
+#above .card{border-radius:19px 19px 0 0;box-shadow:none;padding-bottom:0}#grip{height:16px}#grip:after{transition:opacity .2s}.pulled #grip:after{opacity:0}
 #drawer:has(#scoreCard:empty){border-radius:0 0 19px 19px;margin-top:-10px}
 .scoreHead{display:flex;align-items:center}.scoreHead .total{display:flex;align-items:center;gap:11px;flex:1;text-align:left;font-size:15.5px;font-weight:700;padding:2px;border-radius:12px}.scoreMore{display:grid;place-items:center;width:44px;height:44px;margin-right:-3px;color:var(--green)}.scoreMore svg{width:36px;height:35px;padding:9px;background:var(--bg);border-radius:12px}
 .scoreTop>span{flex:1;min-width:0}.ring{width:60px;height:60px;flex:none;fill:none;stroke:#e5efe9;stroke-width:7}.ring text{stroke:none;font-weight:750;font-size:20px;text-anchor:middle}.scoreCard .ring{width:44px;height:44px}.scoreCard .ring text{font-size:23px}
 .goals{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:5px;margin-top:4px}.goals>div+div{border-left:1px solid var(--line);padding-left:5px}
-.goals button{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.scoreCard button[aria-pressed=true]{background:#e2f4ec}
+.goals button{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.goals button[aria-pressed=true]{background:#e2f4ec}
 .goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:4.9em}.goals .bar{flex:1;min-width:20px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
 .goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .goalMark{margin-left:auto}.goalIcon{width:19px;height:19px;flex:none}
 @media(max-width:370px){.goals{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:3px}.goals>div+div{padding-left:3px}.goals button{gap:4px;padding-inline:3px;font-size:12.5px}.goalIcon{width:17px;height:17px}.goals .bar{min-width:14px}}
@@ -1097,7 +1097,7 @@ let weekGoal='';
 function weekPoint(date,id){
  const b=dates.get(date);if(!b)return {date,value:null};
  const s=scoreOf(b,date===today());
- if(!id)return {date,value:s.total,color:calm,ink:calmInk};
+ if(!id)return {date,value:s.total,color:scoreBar(s.total,date),ink:scoreBarInk(s.total,date)};
  const x=s.parts.find(x=>x.id===id);
  return {date,value:x.value??null,color:partColor(x),limit:partOver(x)?100*x.line/x.value:0,ink:x.state==='bad'?alarmInk:'var(--muted)',unit:x.unit};
 }
@@ -1295,7 +1295,10 @@ function scoreColor(v){
  const at=Math.min(100,Math.max(0,v)),i=toneStops.findIndex((s,n)=>n&&at<=s[0]),a=toneStops[i-1],b=toneStops[i],t=(at-a[0])/(b[0]-a[0]),mix=n=>a[n]+(b[n]-a[n])*t;
  return 'hsl('+Math.round(mix(1))%360+','+Math.round(mix(2))+'%,'+Math.round(mix(3))+'%)';
 }
-const barInk=(k,v,goal)=>k===ALC&&!v?calmInk:isOver(k,v,goal)?alarmInk:meta[k][2];
+const barInk=(k,v,goal,date)=>k===SCORE&&date?scoreBarInk(v,date):k===ALC&&!v?calmInk:isOver(k,v,goal)?alarmInk:meta[k][2];
+// Столбик оценки: от 75 хороший день, от 50 средний, ниже плохой. Сегодня серый, потому что день не закончен.
+const scoreBar=(v,date)=>date===today()?'#c3cdd1':v>=75?calm:v>=50?'#a9d3c1':alarm;
+const scoreBarInk=(v,date)=>date===today()?'#5b6870':v<50?alarmInk:calmInk;
 // Столбик от base вверх до top. Часть выше нормы (limit) красная.
 function barSVG(x,top,width,base,radius,color,limit=null,over=alarm){
  const rect='<rect x="'+coord(x)+'" y="'+top+'" width="'+coord(width)+'" height="'+coord(base-top)+'" rx="'+coord(radius)+'" fill="'+(limit===null?color:over)+'"/>';
@@ -1414,11 +1417,11 @@ function trendSVG(model){
   if(!goal||v!==goal)s+=svPath('M43 '+yy+'H'+plotRight(model),'#dfebe4',1);
  }
  if(bars){
-  points.forEach(({amount:v},j)=>{
+  points.forEach(({amount:v,from},j)=>{
    if(v===null){s+=svText('–',x(j),168,14,muted,500,'middle');return}
    const yy=y(v);
-   if(v)s+=barSVG(x(j)-barWidth/2,yy,barWidth,baseY,Math.min(4,barWidth/3,(baseY-yy)/2),statColors[k],high(v)?gy:null);
-   if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,barInk(k,v,goal),660,'middle');
+   if(v)s+=barSVG(x(j)-barWidth/2,yy,barWidth,baseY,Math.min(4,barWidth/3,(baseY-yy)/2),k===SCORE?scoreBar(v,from):statColors[k],high(v)?gy:null);
+   if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,barInk(k,v,goal,from),660,'middle');
   });
  }else{
   s+='<defs><linearGradient id="trendFill'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip'+k+'"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
@@ -1457,7 +1460,7 @@ function trendSVG(model){
 }
 function marker(model,i){
  const {k,goal,bars,points}=model,{x,y,barWidth,n}=plotGeo(model),xx=x(i),v=points[i].amount;
- const c=barInk(k,v??100,goal);
+ const c=barInk(k,v??100,goal,bars&&v!==null?points[i].from:'');
  const label=v===null?'—':spaced(v);
  const w=Math.max(40,Math.round(label.length*7.4)+17),bx=Math.max(40,Math.min(402-w,xx-w/2));
  let s='';
@@ -1467,7 +1470,7 @@ function marker(model,i){
   s+='<rect x="'+bx+'" y="7" width="'+w+'" height="23" rx="7" fill="'+c+'"/>'+svText(label,bx+w/2,23,13,'white',650,'middle');
  }
  if(v!==null){
-  if(bars){if(v)s+=barSVG(xx-barWidth/2,y(v),barWidth,baseY,Math.min(4,barWidth/3,(baseY-y(v))/2),meta[k][2],isOver(k,v,goal)?y(goal):null,alarmInk)}
+  if(bars){if(v)s+=barSVG(xx-barWidth/2,y(v),barWidth,baseY,Math.min(4,barWidth/3,(baseY-y(v))/2),k===SCORE?c:meta[k][2],isOver(k,v,goal)?y(goal):null,alarmInk)}
   else s+=svDot(xx,y(v),5.3,c,2.1);
  }
  if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,weightColor,2);
@@ -1707,9 +1710,9 @@ function miniSVG(m){
  const top=k===SCORE?100:Math.max(goal,points.reduce((a,p)=>Math.max(a,p.amount||0),0))||1,y=v=>coord(base-70*v/top),x=i=>L+step*(i+.5);
  const width=Math.min(30,step*.68);let s='';
  if(goal)s+=svPath('M'+L+' '+y(goal)+'H'+(W-L),c,1.2,'stroke-dasharray="4 4" opacity=".75"');
- const label=(v,i)=>'<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-(m.bars||v===null?6:9),n>7?11:12,v===null?muted:barInk(k,v,goal),650,'middle')+'</g>';
- if(m.bars)points.forEach(({amount:v},i)=>{
-  if(v)s+=barSVG(x(i)-width/2,y(v),width,base,Math.min(4,width/3,(base-y(v))/2),statColors[k],isOver(k,v,goal)?y(goal):null);
+ const label=(v,i)=>'<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-(m.bars||v===null?6:9),n>7?11:12,v===null?muted:barInk(k,v,goal,m.bars?points[i].from:''),650,'middle')+'</g>';
+ if(m.bars)points.forEach(({amount:v,from},i)=>{
+  if(v)s+=barSVG(x(i)-width/2,y(v),width,base,Math.min(4,width/3,(base-y(v))/2),k===SCORE?scoreBar(v,from):statColors[k],isOver(k,v,goal)?y(goal):null);
  });
  else{
   // Как на большом графике: от 30 дней линия, пропуски остаются разрывами.
