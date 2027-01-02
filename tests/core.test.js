@@ -79,8 +79,8 @@ test('ноль и «неизвестно» различаются, старое 
  for(const bad of [{sugar:101},{fiber:-1},{nova:4}])assert.ok(b.post({rev,ops:[{id:'x',products:[{value:{...d.products[0],...bad},before:c.version(d.products[0])}]}]}).rejected);
 });
 test('цели показателей общие для всех устройств',()=>{
- const b=backend();assert.equal(b.post({rev:-1,force:true}).db.prefs.fiber,25);
- b.post({rev:0,ops:[{id:'a',prefs:{fiber:30}}]});const {prefs}=b.post({rev:-1,force:true}).db;assert.equal(prefs.fiber,30);assert.equal(prefs.sugar,50);
+ const b=backend();assert.equal(Object.keys(b.post({rev:-1,force:true}).db.prefs).length,0);
+ b.post({rev:0,ops:[{id:'a',prefs:{fiber:30}}]});const {prefs}=b.post({rev:-1,force:true}).db;assert.equal(prefs.fiber,30);assert.equal(prefs.sugar,undefined);
  assert.ok(b.post({rev:1,ops:[{id:'b',prefs:{fiber:'много'}}]}).rejected);
 });
 test('оценка ИИ не меняет таблицу и отбрасывает лишнее',()=>{

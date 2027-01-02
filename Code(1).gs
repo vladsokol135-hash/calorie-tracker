@@ -2,8 +2,7 @@
 const K=['kcal','p','f','c'];
 // Необязательные данные продукта. Пустое значение — «неизвестно», ноль — известный ноль.
 const EXTRA=['sugar','fiber','nova','abv'];
-const initPrefs=()=>({sugar:50,ultra:20,fiber:25});
-const initData=()=>({prefs:initPrefs(),products:[],log:[],dishes:[],weights:[],goals:{kcal:2000,p:110,f:65,c:220}});
+const initData=()=>({prefs:{},products:[],log:[],dishes:[],weights:[],goals:{kcal:2000,p:110,f:65,c:220}});
 const copy=v=>JSON.parse(JSON.stringify(v));
 const round=x=>Math.round((x+1e-9)*10)/10;
 const norm=s=>String(s||'').trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ');

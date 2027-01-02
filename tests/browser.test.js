@@ -109,7 +109,7 @@ test('приложение',opt,async t=>{
  T('алкоголь: компактный график без нормы, подробности в окне',async()=>{
   const b=backend();b.T.Products.push(['9','Пиво светлое','',43,.5,0,3.6,'','']);const p=await start(b);await say(p,'пиво светлое 500 мл');
   await p.evaluate(`commit({id:idNew(),add:[{id:idNew(),pid:'9',g:1500,at:shift(today(),-1)+'T20:00:00'},{id:idNew(),pid:'1',g:100,at:shift(today(),-2)+'T20:00:00'}]})`);
-  await p.click('#stats');assert.equal(await p.locator('[data-metric]').count(),4);assert.equal(await p.locator('[data-extra]').count(),0);
+  await p.click('#stats');assert.equal(await p.locator('[data-metric]').count(),4);assert.equal(await p.locator('#extraCards [data-extra]').count(),0);
   await p.click('[data-drink]');await p.fill('#nabv','5');await p.click('#saveBtn');await closed(p);await idle(p);
   assert.equal(b.T.Products[4][9],5);assert.match(await p.innerText('[data-extra="4"]'),/Алкоголь[\s\S]*78,9 г/);assert.equal(await p.locator('#alcoholHint').count(),0);
   for(const period of [7,14,30,90,0]){
@@ -131,12 +131,25 @@ test('приложение',opt,async t=>{
   await p.evaluate(`commit({id:idNew(),add:[{id:idNew(),pid:'dish-1',g:400,at:shift(today(),-1)+'T20:00:00'},{id:idNew(),pid:'2',g:300,at:shift(today(),-2)+'T20:00:00'}]})`);await idle(p);
   const day=n=>p.evaluate(n=>{const d=dates.get(shift(today(),n));return [d.sugar,d.fiber,d.ultra]},n);
   assert.deepEqual(await day(-1),[2,5.2,77]);assert.deepEqual(await day(-2),[null,null,null]);
-  await p.click('#stats');assert.equal(await p.locator('[data-extra]').count(),3);assert.match(await p.innerText('[data-extra="6"]'),/77%[\s\S]*Нет данных для 39% калорий/);
+  await p.click('#stats');assert.equal(await p.locator('#extraCards [data-extra]').count(),3);assert.match(await p.innerText('[data-extra="6"]'),/77%[\s\S]*Нет данных для 39% калорий/);
   await p.click('[data-extra="6"]');assert.match(await p.innerText('.levelKey'),/Простое 23%[\s\S]*Ультра 77%/);await p.click('#x-openPoint');assert.match(await p.innerText('#dialog'),/Ультрапереработанного 77%/);await p.click('#dismiss');await closed(p);
-  await p.click('#settings');await p.fill('#prefFiber','30');await p.click('#saveBtn');await closed(p);await idle(p);assert.equal(JSON.parse(b.props.TRACKER_PREFS).fiber,30);
+  await p.click('#settings');await p.click('#scoreOpen');await p.fill('#set_fiber','30');await p.click('#saveBtn');await closed(p);await idle(p);assert.equal(JSON.parse(b.props.TRACKER_PREFS).fiber,30);
   await p.click('[data-extra="7"]');assert.match(await p.innerText('#x-statSummary'),/Не меньше 30 г/);await p.click('#dismiss');await closed(p);
   await p.click('#prod');await p.click('[data-product="2"]');await p.click('.level [data-level="1"]');await p.fill('#nsugar','0');await p.fill('#nfiber','0');await p.click('#saveBtn');await closed(p);await idle(p);
   assert.deepEqual([...b.T.Products[2]].slice(10,13),[0,0,'простое']);assert.deepEqual(await day(-2),[0,0,0]);assert.deepEqual(p.errors,[]);
+ }),
+ T('оценка дня считается по настройкам, алкоголь её снижает',async()=>{
+  const b=backend(),p=await start(b);
+  const score=(x,prefs={})=>p.evaluate(([x,prefs])=>{const was=db.prefs;db.prefs=prefs;try{const s=scoreOf({kcal:1900,p:110,ultra:10,sugar:30,fiber:25,alc:0,...x});return s.total}finally{db.prefs=was}},[x,prefs]);
+  for(const [x,want,prefs] of [[{},100],[{kcal:1500},100],[{kcal:2000},100],[{kcal:1499},80],[{kcal:2001},80],[{p:109},80],[{ultra:21},80],[{sugar:51},80],[{fiber:24},80],[{kcal:900},40],
+   [{alc:15},70],[{alc:20,fiber:10},52],[{alc:200},20],[{ultra:null,sugar:null,fiber:null},100],[{fiber:10},100,{fiber:10}],[{alc:20},100,{alcFree:20}],[{fiber:0},89,{ptKcal:100}],[{fiber:0},100,{ptFiber:0}],[{sugar:30},80,{sugar:25}]])
+   assert.equal(await score(x,prefs),want,JSON.stringify([x,prefs]));
+  await say(p,'банан 150 г');await p.click('#scoreCard button');assert.match(await p.innerText('#dialog'),/Мало данных о продуктах/);await p.click('#scoreRules');
+  await p.fill('#set_kcalMin','120');await p.click('#saveBtn');assert.match(await p.innerText('#scoreError'),/Нижняя граница/);
+  await p.fill('#set_kcalMin','5');await p.fill('#set_ptProtein','0');await p.click('#saveBtn');await closed(p);await idle(p);
+  assert.deepEqual(JSON.parse(b.props.TRACKER_PREFS),{kcalMin:5,ptProtein:0});assert.match(await p.innerText('#scoreCard'),/100/);
+  await p.click('#stats');for(const period of [7,14,30,90,0]){await p.click('[data-period="'+period+'"]');await p.click('[data-extra="8"]');await p.click('#x-rules');await p.click('#backToChart');await p.click('#x-openPoint');await p.click('#dismiss');await closed(p)}
+  await p.click('#settings');await p.click('#scoreOpen');await p.click('#scoreDefault');await p.click('#saveBtn');await closed(p);await idle(p);assert.equal(JSON.parse(b.props.TRACKER_PREFS).kcalMin,75);assert.deepEqual(p.errors,[]);
  }),
  T('ИИ заполняет базу только после проверки',async()=>{
   const b=backend();b.T.Products[1].splice(9,4,'',0,'','');const p=await start(b);await p.click('#prod');assert.match(await p.innerText('#fillAI'),/· 3/);
@@ -157,7 +170,7 @@ test('приложение',opt,async t=>{
  T('со старым скриптом новые показатели скрыты',async()=>{
   const b=backend(),raw=b.raw;b.raw=x=>raw(x).replace(',"abv","nutri"]',']');const p=await start(b);await p.click('#stats');
   assert.equal(await p.innerText('#extraCards'),'');await p.evaluate('productForm(db.products[0]);0');assert.equal(await p.locator('#nabv,#nsugar,#nnova').count(),0);await p.fill('#nkcal','90');await p.click('#saveBtn');await closed(p);
-  await p.click('#settings');assert.equal(await p.locator('#prefSugar').count(),0);assert.deepEqual(p.errors,[]);
+  await p.click('#settings');assert.equal(await p.locator('#scoreOpen,#scoreCard button').count(),0);assert.deepEqual(p.errors,[]);
  }),
  T('клавиатура не закрывает поля',async()=>{
   // В тестовом браузере клавиатуры нет, поэтому подменяем размеры видимой части экрана.
