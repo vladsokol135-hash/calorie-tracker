@@ -503,13 +503,17 @@ td:last-child{padding-right:4px}
 .mealDetail small{display:block;margin-top:4px}
 #x-trends{padding:0;margin:0}#x-trends #x-inspect,#x-trends #x-runMeter,#x-trends .calculation{margin-inline:0}#x-trends #x-statSummary span{white-space:nowrap}
 #extraCards:empty,#scoreCard:empty,#scoreStat:empty{display:none}
-.scoreCard{padding:8px 11px;margin:0 0 8px}
+.scoreCard{padding:0 11px 8px}
+/* График и оценка — одна плашка. Пока график спрятан, у оценки свои скругления. */
+#day{padding-top:10px}#drawer{position:relative;overflow:visible;margin-bottom:8px}#drawer.pulled{border-radius:0 0 19px 19px}#drawer.pulled:before{content:"";position:absolute;left:0;right:0;top:-11px;height:12px;background:#fff}
+#above .card{border-radius:19px 19px 0 0;box-shadow:none;padding-bottom:0}#grip{height:16px}
+#drawer:has(#scoreCard:empty){border-radius:0 0 19px 19px;margin-top:-10px}
 .scoreHead{display:flex;align-items:center}.scoreHead .total{display:flex;align-items:center;gap:11px;flex:1;text-align:left;font-size:15.5px;font-weight:700;padding:2px;border-radius:12px}.scoreMore{min-height:44px;padding:0 3px;font-size:13px;color:var(--muted)}
 .scoreTop>span{flex:1;min-width:0}.ring{width:60px;height:60px;flex:none;fill:none;stroke:#e5efe9;stroke-width:7}.ring text{stroke:none;font-weight:750;font-size:20px;text-anchor:middle}.scoreCard .ring{width:44px;height:44px}.scoreCard .ring text{font-size:23px}
 .goals{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:5px;margin-top:4px}.goals>div+div{border-left:1px solid var(--line);padding-left:5px}
 .goals button{display:flex;align-items:center;gap:6px;width:100%;height:30px;padding:0 5px;border-radius:9px;font-size:13.5px;white-space:nowrap;text-align:left}.scoreCard button[aria-pressed=true]{background:#e2f4ec}
 .goals .name{overflow:hidden;text-overflow:ellipsis}.goals .get .name{flex:0 0 auto;min-width:4.9em}.goals .bar{flex:1;min-width:20px;height:6px;border-radius:3px;background:#e5efe9;overflow:hidden}.goals .bar i{display:block;height:100%;border-radius:3px}
-.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .goalMark{margin-left:auto}.goalIcon{width:19px;height:19px;flex:none;color:#5d7a6e}
+.goalMark{width:16px;height:16px;flex:none;border-radius:50%;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.goals .goalMark{margin-left:auto}.goalIcon{width:19px;height:19px;flex:none}
 @media(max-width:370px){.goals{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);column-gap:3px}.goals>div+div{padding-left:3px}.goals button{gap:4px;padding-inline:3px;font-size:12.5px}.goalIcon{width:17px;height:17px}.goals .bar{min-width:14px}}
 .scoreTop{display:flex;align-items:center;gap:14px;margin-bottom:4px}.scoreTop b{font-size:16px}.scoreTop small,.scoreRow small{display:block;color:var(--muted)}
 .scoreRow{padding:9px 0;border-bottom:1px solid var(--line)}.scoreRow>div{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
@@ -550,8 +554,8 @@ dialog .level{margin-top:10px;font-size:12px}dialog .level .tabs{margin:4px 0 0}
 <div class="top"><b id="title"></b><span id="goal"></span><button id="close" aria-label="Скрыть график"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button></div><div id="bars"></div>
 </div></section>
 <section id="day">
-<button id="grip" aria-label="Показать или скрыть график" aria-controls="above"></button>
-<div id="scoreCard"></div>
+<div id="drawer" class="card"><button id="grip" aria-label="Показать или скрыть график" aria-controls="above"></button>
+<div id="scoreCard"></div></div>
 <section id="log" class="card" aria-label="Дневник"><div id="cal"></div><div id="mac"></div><table><thead><tr><th>Продукт</th><th>г</th><th>ккал</th><th>Б</th><th>Ж</th><th>У</th></tr></thead><tbody id="food"></tbody><tfoot><tr id="sum"></tr></tfoot></table></section>
 
 <div id="empty" class="empty">Добавь первый продукт в поле внизу или нажми «+» для поиска в базе.</div>
@@ -980,7 +984,7 @@ function catalogProductRow(p){
   (p.unit?'<span class="mass">Порция '+fmt(p.unit)+' г</span>':'')+(p.abv?'<span class="mass">'+fmt(p.abv)+' %</span>':'')+'</span></span>'+icon('edit')+'</button>';
 }
 
-const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#7144af','#f2ecfc'],['Алкоголь','г','#c32e37','#fdeaeb'],['Добавленный сахар','г','#087555','#e2f4ec'],['Ультрапереработанное','%','#087555','#e2f4ec'],['Клетчатка','г','#087555','#e2f4ec'],['Оценка питания','б.','#087555','#e2f4ec']];
+const meta=[['Калории','ккал','#087555','#e2f4ec'],['Белки','г','#2165b1','#eaf3ff'],['Жиры','г','#a65c04','#fff3dc'],['Углеводы','г','#7144af','#f2ecfc'],['Алкоголь','г','#c32e37','#fdeaeb'],['Добавленный сахар','г','#5b6870','#edf0f1'],['Ультрапереработанное','%','#5b6870','#edf0f1'],['Клетчатка','г','#4d7a1f','#eef6e1'],['Оценка питания','б.','#087555','#e2f4ec']];
 // Алкоголь считаем в граммах чистого спирта. Миллилитры напитка в дневнике записаны как граммы.
 const ALC=4,SUGAR=5,ULTRA=6,FIBER=7,SCORE=8,metricKeys=[...K,'alc','sugar','ultra','fiber','score'];
 const has=name=>localDemo||!!cache.features?.includes(name);
@@ -1022,7 +1026,7 @@ function scoreOf(b,live=false){
 const extraGoal=k=>k===ALC||k===SCORE?0:prefs()[metricKeys[k]];
 // У этих показателей цель — не меньше, у остальных — не больше.
 const atLeast=k=>k===1||k===FIBER;
-const levelNames=['Простое','Обработанное','Ультра'],levelColors=['#399c77','#a5d0bc','#df4a55'];
+const levelNames=['Простое','Обработанное','Ультра'],levelColors=['#399c77','#c9d2d6','#7f8d95'];
 const spirit=(g,abv)=>g*(abv||0)*.789/100;
 const limited=k=>[0,SUGAR,ULTRA].includes(k);
 const isOver=(k,v,goal)=>limited(k)&&v>goal;
@@ -1032,7 +1036,7 @@ let dates=new Map(),counts=new Map(),firstDay='',prodLimit=60;
 const topDay=()=>$('day').offsetTop;
 const opened=()=>feed.scrollTop<topDay()/2;
 function highlight(){
- const open=opened();$('grip').setAttribute('aria-expanded',open);$('close').tabIndex=open?0:-1;
+ const open=opened();$('drawer').classList.toggle('pulled',feed.scrollTop<topDay()-1);$('grip').setAttribute('aria-expanded',open);$('close').tabIndex=open?0:-1;
  document.querySelectorAll('[data-goal]').forEach(b=>b.setAttribute('aria-pressed',open&&b.dataset.goal===weekGoal));
 }
 // Показатели 100 г продукта или блюда. Блюдо считаем по ингредиентам, у удалённых ингредиентов данных нет.
@@ -1085,17 +1089,17 @@ function aggregate(){
   bucket.score=scoreOf(bucket).total;
  }
 }
-// Съедено больше нормы: до неё полоска зелёная, дальше красная. Недобор бледный, алкоголь сверх нормы целиком красный.
+// Съедено больше нормы: до неё полоска своего цвета, дальше красная. Алкоголь сверх нормы красный целиком.
 const partOver=x=>x.line>0&&x.value>x.line&&(x.group==='avoid'||x.id==='kcal');
-const partColor=x=>x.state==='ok'||partOver(x)||x.group==='avoid'&&x.state==='wait'?calm:x.group==='avoid'?alarm:pale;
+const partColor=x=>x.penalty&&x.state==='bad'?alarm:x.group==='avoid'?'#94a2a9':x.id==='p'?statColors[1]:x.id==='fiber'?statColors[FIBER]:calm;
 // График под свайпом: оценка за 7 дней или одно её условие.
 let weekGoal='';
 function weekPoint(date,id){
  const b=dates.get(date);if(!b)return {date,value:null};
  const s=scoreOf(b,date===today());
- if(!id)return {date,value:s.total,color:calm,ink:calmInk};
+ if(!id)return {date,value:s.total,color:scoreColor(s.total),ink:scoreInk(s.total)};
  const x=s.parts.find(x=>x.id===id);
- return {date,value:x.value??null,color:partColor(x),limit:partOver(x)?100*x.line/x.value:0,ink:x.state==='bad'?alarmInk:x.state==='ok'?calmInk:'var(--muted)',unit:x.unit};
+ return {date,value:x.value??null,color:partColor(x),limit:partOver(x)?100*x.line/x.value:0,ink:x.state==='bad'?alarmInk:'var(--muted)',unit:x.unit};
 }
 function drawWeek(){
  // Без нового скрипта оценки нет, остаются калории. Условие могли отключить в настройках.
@@ -1282,10 +1286,20 @@ function chooseRange(){
 // У недельных точек единицы те же, что у дневной цели.
 const daysWord=n=>n%100>=11&&n%100<=14?'дней':n%10===1?'день':n%10>=2&&n%10<=4?'дня':'дней';
 const isSuccess=(amount,k,goal)=>k===ALC?amount===0:k===SCORE?amount>=75:atLeast(k)?amount>=goal:amount<=goal;
-const statColors=['#399c77','#5892d0','#dc9439','#9b7bd4','#df4a55','#399c77','#399c77','#399c77','#399c77'];
-// Свои цвета есть только у белков, жиров и углеводов. Всё остальное зелёное, красным — лишь то, что вышло за норму, и алкоголь.
-const calm='#399c77',calmInk='#087555',pale='#a5d0bc',alarm='#df4a55',alarmInk='#c32e37';
-const barInk=(k,v,goal)=>k===ALC&&!v?calmInk:isOver(k,v,goal)?alarmInk:meta[k][2];
+const statColors=['#399c77','#5892d0','#dc9439','#9b7bd4','#df4a55','#94a2a9','#94a2a9','#93c047','#399c77'];
+// Калории зелёные, белок синий, клетчатка салатовая, вредное серое. Красное — только то, что вышло за норму, поэтому алкоголь красный.
+const calm='#399c77',calmInk='#087555',alarm='#df4a55',alarmInk='#c32e37';
+// Оценка плавно переходит от красного через жёлтый к зелёному.
+const toneStops=[[0,356,70,58],[50,402,76,50],[75,430,58,45],[100,512,46,42]];
+function scoreTone(v,dark){
+ const at=Math.min(100,Math.max(0,v)),i=toneStops.findIndex((s,n)=>n&&at<=s[0]),a=toneStops[i-1],b=toneStops[i],t=(at-a[0])/(b[0]-a[0]),mix=n=>a[n]+(b[n]-a[n])*t;
+ return 'hsl('+Math.round(mix(1))%360+','+Math.round(mix(2)+(dark?12:0))+'%,'+Math.round(mix(3)*(dark?.58:1)+(dark&&at<50?(50-at)*.18:0))+'%)';
+}
+const scoreColor=v=>scoreTone(v),scoreInk=v=>scoreTone(v,true);
+const barColor=(k,v)=>k===SCORE?scoreColor(v):statColors[k];
+const barInk=(k,v,goal)=>k===SCORE?scoreInk(v):k===ALC&&!v?calmInk:isOver(k,v,goal)?alarmInk:meta[k][2];
+// Линия оценки окрашена по высоте: top и base — место 100 и 0 баллов.
+const scoreGradient=(id,top,base)=>'<linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="'+base+'" y2="'+top+'">'+[0,25,50,75,100].map(v=>'<stop offset="'+v+'%" stop-color="'+scoreColor(v)+'"/>').join('')+'</linearGradient>';
 // Столбик от base вверх до top. Часть выше нормы (limit) красная.
 function barSVG(x,top,width,base,radius,color,limit=null,over=alarm){
  const rect='<rect x="'+coord(x)+'" y="'+top+'" width="'+coord(width)+'" height="'+coord(base-top)+'" rx="'+coord(radius)+'" fill="'+(limit===null?color:over)+'"/>';
@@ -1407,11 +1421,12 @@ function trendSVG(model){
   points.forEach(({amount:v},j)=>{
    if(v===null){s+=svText('–',x(j),168,14,muted,500,'middle');return}
    const yy=y(v);
-   if(v)s+=barSVG(x(j)-barWidth/2,yy,barWidth,baseY,Math.min(4,barWidth/3,(baseY-yy)/2),paint,high(v)?gy:null);
+   if(v)s+=barSVG(x(j)-barWidth/2,yy,barWidth,baseY,Math.min(4,barWidth/3,(baseY-yy)/2),barColor(k,v),high(v)?gy:null);
    if(labelled)labels+=svText(fmt(v),x(j),(yy>gy&&yy-gy<23?gy-9:yy-9),12.4,barInk(k,v,goal),660,'middle');
   });
  }else{
-  s+='<defs><linearGradient id="trendFill'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip'+k+'"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
+  const lineColor=k===SCORE?'url(#scoreLine)':accent;
+  s+='<defs>'+(k===SCORE?scoreGradient('scoreLine',y(100),baseY):'')+'<linearGradient id="trendFill'+k+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+paint+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+paint+'" stop-opacity=".028"/></linearGradient><clipPath id="limitClip'+k+'"><rect x="39" width="356" height="'+gy+'"/></clipPath></defs>';
   const sw=n>150?1.6:n>60?2.1:2.7,edges='stroke-linejoin="round" stroke-linecap="round"';
   // Неизвестные значения оставляем разрывами. Одиночное значение остаётся точкой.
   for(let a=0;a<n;){
@@ -1423,10 +1438,10 @@ function trendSVG(model){
     const area=d+'L'+x(b)+' '+baseY+'H'+x(a)+'Z';
     s+='<path fill="url(#trendFill'+k+')" d="'+area+'"/>';
     if(limited(k))s+='<path d="'+area+'" clip-path="url(#limitClip'+k+')" fill="#ffe0e2"/>';
-    s+=svPath(d,accent,sw,edges);
+    s+=svPath(d,lineColor,sw,edges);
     if(limited(k))s+=svPath(d,danger,sw,edges+' clip-path="url(#limitClip'+k+')"');
    }
-   if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:accent);
+   if(a===b||n<=16||b-a<3)for(let j=a;j<=b;j++)s+=svDot(x(j),y(points[j].amount),4.1,high(points[j].amount)?danger:k===SCORE?scoreColor(points[j].amount):accent);
    a=b+1;
   }
  }
@@ -1457,7 +1472,7 @@ function marker(model,i){
   s+='<rect x="'+bx+'" y="7" width="'+w+'" height="23" rx="7" fill="'+c+'"/>'+svText(label,bx+w/2,23,13,'white',650,'middle');
  }
  if(v!==null){
-  if(bars){if(v)s+=barSVG(xx-barWidth/2,y(v),barWidth,baseY,Math.min(4,barWidth/3,(baseY-y(v))/2),meta[k][2],isOver(k,v,goal)?y(goal):null,alarmInk)}
+  if(bars){if(v)s+=barSVG(xx-barWidth/2,y(v),barWidth,baseY,Math.min(4,barWidth/3,(baseY-y(v))/2),k===SCORE?scoreInk(v):meta[k][2],isOver(k,v,goal)?y(goal):null,alarmInk)}
   else s+=svDot(xx,y(v),5.3,c,2.1);
  }
  if(model.scale&&points[i].kg!=null)s+=svDot(xx,model.scale.y(points[i].kg),5,weightColor,2);
@@ -1503,7 +1518,7 @@ const chartBack=c=>c===mainChart?'':'<button class="link" id="backToChart">‹ �
 const bindBack=c=>{if($('backToChart'))$('backToChart').onclick=()=>openDetail(c.model.k)};
 function ring(v){
  const r=27,len=2*Math.PI*r;
- return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'"/>'+(v?'<circle cx="32" cy="32" r="'+r+'" style="stroke:'+calmInk+'" stroke-linecap="round" stroke-dasharray="'+coord(len*v/100)+' '+coord(len)+'" transform="rotate(-90 32 32)"/>':'')+'<text x="32" y="39" fill="'+(v===null?'#597267':calmInk)+'">'+(v??'—')+'</text></svg>';
+ return '<svg class="ring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="'+r+'"/>'+(v?'<circle cx="32" cy="32" r="'+r+'" style="stroke:'+scoreColor(v)+'" stroke-linecap="round" stroke-dasharray="'+coord(len*v/100)+' '+coord(len)+'" transform="rotate(-90 32 32)"/>':'')+'<text x="32" y="39"'+(v===100?' style="font-size:18px"':'')+' fill="'+(v===null?'#597267':scoreInk(v))+'">'+(v??'—')+'</text></svg>';
 }
 const stateColor={ok:calm,bad:alarm};
 const goalIcons={kcal:'M12 3c1 4 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1 2.3 2 2.5C10.5 8.5 11 5.5 12 3Z',p:'M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3ZM9 13a3 3 0 0 0 3 3',fiber:'M5.5 18C4 10 9 5 20 4c0 10-4 15-12 14M5 21c1-5 4-8 8-10',
@@ -1531,10 +1546,10 @@ function drawScore(){
  const s=scoreOf(b,live),total=data?s.total:null;
  const row=x=>{
   const limit=partOver(x)?100*x.line/x.value:0,color=partColor(x);
-  return '<button data-goal="'+x.id+'" aria-controls="above"><svg class="goalIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(goalIcons[x.id]||'')+'"/></svg><span class="name">'+x.name+'</span>'+
+  return '<button data-goal="'+x.id+'" aria-controls="above"><svg class="goalIcon" viewBox="0 0 24 24" aria-hidden="true" style="color:'+(x.group==='avoid'?'#76858d':color)+'"><path d="'+(goalIcons[x.id]||'')+'"/></svg><span class="name">'+x.name+'</span>'+
   (x.fill==null?'':'<span class="bar"><i style="width:'+Math.min(100,x.fill)+'%;background:'+(limit?'linear-gradient(to right,'+color+' '+limit+'%,'+alarm+' 0)':color)+'"></i></span>')+goalMark(x.state)+'</button>';
  };
- $('scoreCard').innerHTML='<div class="card scoreCard"><div class="scoreHead"><button class="total" data-goal="" aria-controls="above" aria-label="Оценка дня '+(total??'неизвестна')+'. Показать за 7 дней">'+ring(total)+'<span>'+(live?'Оценка дня':'Оценка · '+shortDay(day))+'</span></button><button id="scoreMore" class="scoreMore">Подробнее ›</button></div><div class="goals">'+
+ $('scoreCard').innerHTML='<div class="scoreCard"><div class="scoreHead"><button class="total" data-goal="" aria-controls="above" aria-label="Оценка дня '+(total??'неизвестна')+'. Показать за 7 дней">'+ring(total)+'<span>'+(live?'Оценка дня':'Оценка · '+shortDay(day))+'</span></button><button id="scoreMore" class="scoreMore">Подробнее ›</button></div><div class="goals">'+
  ['get','avoid'].map(id=>{const rows=s.parts.filter(x=>x.group===id);return rows.length?'<div class="'+id+'">'+rows.map(row).join('')+'</div>':''}).join('')+'</div></div>';
 }
 const scoreFields=[
@@ -1699,21 +1714,21 @@ function miniSVG(m){
  if(goal)s+=svPath('M'+L+' '+y(goal)+'H'+(W-L),c,1.2,'stroke-dasharray="4 4" opacity=".75"');
  const label=(v,i)=>'<g stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+svText(v===null?'–':n>7?String(Math.round(v)):fmt(v),x(i),(v===null?base:y(v))-(m.bars||v===null?6:9),n>7?11:12,v===null?muted:barInk(k,v,goal),650,'middle')+'</g>';
  if(m.bars)points.forEach(({amount:v},i)=>{
-  if(v)s+=barSVG(x(i)-width/2,y(v),width,base,Math.min(4,width/3,(base-y(v))/2),statColors[k],isOver(k,v,goal)?y(goal):null);
+  if(v)s+=barSVG(x(i)-width/2,y(v),width,base,Math.min(4,width/3,(base-y(v))/2),barColor(k,v),isOver(k,v,goal)?y(goal):null);
  });
  else{
   // Как на большом графике: от 30 дней линия, пропуски остаются разрывами.
   const id='mini'+k,red=limited(k)&&goal,edges='stroke-linejoin="round" stroke-linecap="round"',sw=n>150?1.4:n>60?1.8:2.4;
-  s+='<defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+statColors[k]+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+statColors[k]+'" stop-opacity=".03"/></linearGradient>'+(red?'<clipPath id="'+id+'c"><rect width="'+W+'" height="'+y(goal)+'"/></clipPath>':'')+'</defs>';
+  s+='<defs>'+(k===SCORE?scoreGradient(id+'s',y(100),base):'')+'<linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="'+statColors[k]+'" stop-opacity=".34"/><stop offset="100%" stop-color="'+statColors[k]+'" stop-opacity=".03"/></linearGradient>'+(red?'<clipPath id="'+id+'c"><rect width="'+W+'" height="'+y(goal)+'"/></clipPath>':'')+'</defs>';
   for(let a=0;a<n;){
    if(points[a].amount===null){a++;continue}
    let b=a;while(b<n-1&&points[b+1].amount!==null)b++;
    if(b>a){
-    const d='M'+points.slice(a,b+1).map((p,j)=>coord(x(a+j))+' '+y(p.amount)).join('L'),line=meta[k][2];
+    const d='M'+points.slice(a,b+1).map((p,j)=>coord(x(a+j))+' '+y(p.amount)).join('L'),line=k===SCORE?'url(#'+id+'s)':meta[k][2];
     s+='<path fill="url(#'+id+')" d="'+d+'L'+coord(x(b))+' '+base+'H'+coord(x(a))+'Z"/>'+svPath(d,line,sw,edges);
     if(red)s+=svPath(d,'#df4a55',sw,edges+' clip-path="url(#'+id+'c)"');
    }
-   if(a===b||n<=16)for(let j=a;j<=b;j++){const v=points[j].amount;s+=svDot(coord(x(j)),y(v),3.6,isOver(k,v,goal)?alarm:meta[k][2],1.4)}
+   if(a===b||n<=16)for(let j=a;j<=b;j++){const v=points[j].amount;s+=svDot(coord(x(j)),y(v),3.6,isOver(k,v,goal)?alarm:k===SCORE?scoreColor(v):meta[k][2],1.4)}
    a=b+1;
   }
  }
@@ -1730,7 +1745,7 @@ function extraCards(){
  const any=f=>db.products.some(f),cards=[];let html='';
  const miniCard=k=>{
   const m=extraModel(k),s=extraSummary(m),part=coverage(m).part;
-  return '<button class="card mini" data-extra="'+k+'" style="--pick:'+(k===ALC&&!m.average?calmInk:meta[k][2])+'" aria-label="'+meta[k][0]+', '+s.value+' '+s.note+'. Открыть подробности"><span class="miniTop"><b>'+meta[k][0]+' <i>›</i></b><span><strong>'+s.value+'</strong> '+s.note+'</span></span>'+miniSVG(m)+
+  return '<button class="card mini" data-extra="'+k+'" style="--pick:'+(m.average===null?meta[k][2]:barInk(k,m.average,0/0))+'" aria-label="'+meta[k][0]+', '+s.value+' '+s.note+'. Открыть подробности"><span class="miniTop"><b>'+meta[k][0]+' <i>›</i></b><span><strong>'+s.value+'</strong> '+s.note+'</span></span>'+miniSVG(m)+
   (part<.95?'<small>Нет данных для '+Math.round(100-100*part)+'% калорий</small>':'')+'</button>';
  };
  $('scoreStat').innerHTML='';
