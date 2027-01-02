@@ -57,15 +57,40 @@ test('ИИ: неверная оценка не отменяет фразу, пр
  b.ai.gemini=items;let r=ask();assert.equal(r.items.length,2);assert.equal(r.items[0].quantity,2);assert.equal(r.items[1].quantity,null);assert.equal(r.notice,undefined);
  b.ai.gemini=null;b.ai.deepseek=items;b.props.DEEPSEEK_API_KEY='k';assert.match(ask().notice,/DeepSeek.*Gemini \(400\)/);
 });
-test('столбец крепости добавляется сам и не портит данные',()=>{
- const title='Крепость, %';
- for(const extra of [null,'','моё']){
-  const b=backend();b.T.Products.forEach((r,i)=>{r.length=9;if(extra!==null)r[9]=i===1?extra:''});
-  const r=b.post({rev:-1,force:true});assert.equal(r.ok,true);assert.equal(b.T.Products[0][9],title);assert.equal('abv' in r.db.products[0],false);
-  if(extra)assert.equal(b.T.Products[1][10],extra);
-  b.T.Products[1][9]=5;assert.equal(b.post({rev:-1,force:true}).db.products[0].abv,5);assert.equal(b.T.Products[0].filter(x=>x===title).length,1);
-  b.ctx.setupTracker();assert.equal(b.T.Products[0].filter(x=>x===title).length,1);
+test('новые столбцы добавляются сами и не портят данные',()=>{
+ const titles=['Крепость, %','Добавленный сахар, г','Клетчатка, г','Переработка'];
+ // 9 — таблица до версии 2.6, 10 — после неё. Справа могут быть личные заметки.
+ for(const width of [9,10])for(const mine of [null,'моё']){
+  const b=backend();b.T.Products.forEach((r,i)=>{r.length=width;if(mine)r[width]=i===1?mine:''});
+  if(width===10)b.T.Products[1][9]=5;
+  const r=b.post({rev:-1,force:true});assert.equal(r.ok,true);assert.deepEqual([...b.T.Products[0].slice(9,13)],titles);
+  assert.equal(r.db.products[0].abv,width===10?5:undefined);assert.equal('sugar' in r.db.products[0],false);
+  if(mine)assert.equal(b.T.Products[1][13],mine);
+  b.T.Products[1].splice(10,3,0,'2,5','Ультра');const p=b.post({rev:-1,force:true}).db.products[0];assert.deepEqual([p.sugar,p.fiber,p.nova],[0,2.5,3]);
+  b.ctx.setupTracker();for(const t of titles)assert.equal(b.T.Products[0].filter(x=>x===t).length,1);
  }
+});
+test('ноль и «неизвестно» различаются, старое приложение не стирает новые поля',()=>{
+ const b=backend();let d=b.post({rev:-1,force:true}).db,rev=0;
+ const save=v=>{const p=d.products[0],r=b.post({rev,ops:[{id:'o'+rev,products:[{value:{id:p.id,name:p.name,synonyms:'',unit:p.unit+1,est:false,kcal:p.kcal,p:p.p,f:p.f,c:p.c,...v},before:c.version(p)}]}]});
+  assert.equal(r.rejected,undefined);rev=r.rev;d=b.post({rev,force:true}).db;const q=d.products[0];return [q.sugar,q.fiber,q.nova]};
+ assert.deepEqual(save({sugar:0,fiber:2.6,nova:2}),[0,2.6,2]);assert.deepEqual(b.T.Products[1].slice(10,13),[0,2.6,'обработанное']);
+ assert.deepEqual(save({}),[0,2.6,2]);assert.deepEqual(save({sugar:null,fiber:null,nova:null}),[undefined,undefined,undefined]);
+ for(const bad of [{sugar:101},{fiber:-1},{nova:4}])assert.ok(b.post({rev,ops:[{id:'x',products:[{value:{...d.products[0],...bad},before:c.version(d.products[0])}]}]}).rejected);
+});
+test('цели показателей общие для всех устройств',()=>{
+ const b=backend();assert.equal(b.post({rev:-1,force:true}).db.prefs.fiber,25);
+ b.post({rev:0,ops:[{id:'a',prefs:{fiber:30}}]});const {prefs}=b.post({rev:-1,force:true}).db;assert.equal(prefs.fiber,30);assert.equal(prefs.sugar,50);
+ assert.ok(b.post({rev:1,ops:[{id:'b',prefs:{fiber:'много'}}]}).rejected);
+});
+test('оценка ИИ не меняет таблицу и отбрасывает лишнее',()=>{
+ const b=backend(),items=[{id:'p1',name:'Кола',kcal:42,p:0,f:0,c:10.6},{id:'p2',name:'Хлеб',kcal:250,p:8,f:3,c:48}],before=JSON.stringify(b.T);
+ const ask=()=>b.post({action:'enrich',items});
+ b.ai.gemini=[{id:1,sugar:35,fiber:0,nova:3,abv:null},{id:'2',sugar:'2,5',fiber:6,nova:9},{id:7,sugar:1}];
+ assert.deepEqual(JSON.parse(JSON.stringify(ask().items)),[{id:'p1',sugar:10.6,fiber:0,nova:3,abv:null},{id:'p2',sugar:2.5,fiber:6,nova:null,abv:null}]);
+ assert.equal(JSON.stringify(b.T),before);
+ b.ai.gemini=null;b.ai.deepseek=[{id:1,sugar:10,fiber:0,nova:3}];b.props.DEEPSEEK_API_KEY='d';assert.equal(ask().items.length,1);
+ b.ai.deepseek=null;assert.equal(ask().ok,false);assert.equal(b.post({action:'enrich',items:[]}).ok,false);
 });
 test('крепость сохраняется, старое приложение её не стирает, пустое поле убирает',()=>{
  const b=backend();let d=b.post({rev:-1,force:true}).db,rev=0;
@@ -87,9 +112,9 @@ test('случайные операции одинаковы на устройс
    for(let k=0;k<3;k++){
     const o={id:id('o')},t=R(),p=pick(local.products),e=pick(local.log),d=pick(local.dishes),w=pick(local.weights);
     const parts=()=>[{name:p.name,pid:p.id,g:num(400),kcal:p.kcal,p:p.p,f:p.f,c:p.c}];
-    if(t<.15||!p)o.products=[{value:{id:id('p'),name:'Продукт '+n,synonyms:'',unit:pick([0,55.5]),est:R()<.5,kcal:num(900),p:num(30,100),f:num(30,100),c:num(30,100),...(R()<.3?{abv:num(50)}:{})},before:null}];
+    if(t<.15||!p)o.products=[{value:{id:id('p'),name:'Продукт '+n,synonyms:'',unit:pick([0,55.5]),est:R()<.5,kcal:num(900),p:num(30,100),f:num(30,100),c:num(30,100),...(R()<.3?{abv:num(50)}:{}),...(R()<.4?{sugar:pick([0,num(50)]),fiber:num(50),nova:pick([1,2,3])}:{})},before:null}];
     else if(t<.4)o.add=[{id:o.id+'.0',pid:pick([...local.products,...local.dishes]).id,g:num(300),at}];
-    else if(t<.5)o.products=[{value:{...p,kcal:num(900),est:false,abv:pick([0,12.5])},before:c.version(p)}];
+    else if(t<.5)o.products=[{value:{...p,kcal:num(900),est:false,abv:pick([0,12.5]),sugar:pick([null,0,7.5]),nova:pick([null,3])},before:c.version(p)}];
     else if(t<.6&&e)o.entry={id:e.id,g:num(300),at,before:c.version(e)};
     else if(t<.65&&e)o.entry={id:e.id,remove:true,before:c.version(e)};
     else if(t<.75)o.dish={id:id('dish-'),name:'Блюдо',total:num(2000)+500,at,parts:parts()};
